@@ -7,6 +7,7 @@ import {
   type MouseEvent,
 } from 'react';
 import { businessTrucks } from './business-trucks';
+import { CommissionSettings } from './CommissionSettings';
 import { managedBusinesses } from './managed-businesses';
 import { useRouter } from 'next/navigation';
 import {
@@ -65,6 +66,7 @@ import './owner-dashboard.css';
 import { DateTile, Status, ownerStatus } from './BookingPresentation';
 
 type BusinessOption = Option & {
+  commissionBps?: number;
   organizationNumber: string;
   foodtruckCount?: number;
   canManage?: boolean;
@@ -133,6 +135,7 @@ export function OwnerDashboard() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
+  const [canSetCommission,setCanSetCommission]=useState(false);
   const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
   const [business, setBusiness] = useState('');
   const [creatingTruck, setCreatingTruck] = useState(false);
@@ -178,12 +181,14 @@ export function OwnerDashboard() {
     trucks.find((item) => String(item.id) === truck)?.name ?? 'Din foodtruck';
   async function loadBusinesses() {
     try {
-      const result = await api<{ data: BusinessOption[] }>('owner/businesses');
+      const result = await api<{ data: BusinessOption[]; canSetCommission?:boolean }>('owner/businesses');
+      setCanSetCommission(result.canSetCommission === true);
       const managed = await managedBusinesses(result.data);
       setBusinesses(managed);
       setBusiness('');
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
+        setCanSetCommission(false);
         setBusinesses([]);
         setBusiness('');
         return;
@@ -326,6 +331,7 @@ export function OwnerDashboard() {
     } catch (e) {
       setError(errorMessage(e));
       if (e instanceof ApiError && e.status === 401) {
+        setCanSetCommission(false);
         setBusinesses([]);
         setBusiness('');
         setTruck('');
@@ -442,7 +448,8 @@ export function OwnerDashboard() {
       await post('owner/logout', {});
       setCreatingTruck(false);
       setUser(null);
-      setBusinesses([]);
+      setCanSetCommission(false);
+        setBusinesses([]);
       setBusiness('');
       setTruck('');
       setBookings([]);
@@ -631,6 +638,7 @@ export function OwnerDashboard() {
             </button>
           </header>
           <h1>Velg bedrift</h1>
+          {canSetCommission && <CommissionSettings onSaved={(id,commissionBps)=>setBusinesses(list=>list.map(b=>Number(b.id)===id?{...b,commissionBps}:b))}/>}
           {notices}
           {checking || busy ? (
             <p role="status">Henter bedrifter …</p>
@@ -1562,6 +1570,7 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'menu' && (
                   <MenuBuilder
+                    commissionBps={selectedBusiness.commissionBps ?? 1500}
                     key={base}
                     fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
                     initial={settings?.menuBuilder ?? emptyMenu}
