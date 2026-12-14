@@ -342,8 +342,8 @@ function cost(group: Group, price: number) {
   return price
     ? '+ ' +
         formatNok(price) +
-        (group.type === 'quantity' ? ' per enhet' : ' per person')
-    : 'Inkludert';
+        (group.type === 'quantity' ? ' ekstra per enhet' : ' ekstra per person')
+    : 'Inkludert i grunnprisen';
 }
 function MenuPreview({ plan }: { plan: MenuPlan }) {
   const [lang, setLang] = useState<Language>('nb');

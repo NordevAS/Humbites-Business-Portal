@@ -28,7 +28,12 @@ const icons = {
   quantity: Hash,
   automatic: CheckCheck,
 };
-const blank = { name: '', price: '0', names: {} as MenuTexts };
+const blank = {
+  name: '',
+  price: '0',
+  hasSupplement: false,
+  names: {} as MenuTexts,
+};
 export function ChoiceGroupForm({
   initial,
   save,
@@ -67,6 +72,7 @@ export function ChoiceGroupForm({
       name: o.name,
       names: o.names ?? {},
       price: kroner(o.priceMinor),
+      hasSupplement: o.priceMinor > 0,
     })) ?? [blank],
   );
   const [message, setMessage] = useState('');
@@ -231,6 +237,10 @@ export function ChoiceGroupForm({
           {rule({ type, min, max })}
         </section>
         <h3>Alternativer</h3>
+        <p>
+          Alternativene er inkludert i grunnprisen per person. Legg til et
+          pristillegg der kunden skal betale ekstra.
+        </p>
         <small>
           Sett prisen til 0 for å inkludere alternativet. Ved lagring vises
           inkluderte alternativer først. Bruk pilene til å sortere innenfor hver
@@ -270,15 +280,35 @@ export function ChoiceGroupForm({
                   onChange={(e) => patch(i, { name: e.target.value })}
                 />
               </label>
-              <label>
-                Kr per {type === 'quantity' ? 'enhet' : 'person'}
-                <input
-                  required
-                  inputMode="decimal"
-                  value={o.price}
-                  onChange={(e) => patch(i, { price: e.target.value })}
-                />
-              </label>
+              <div>
+                {o.hasSupplement && (
+                  <label>
+                    Tillegg utover grunnprisen (kr per{' '}
+                    {type === 'quantity' ? 'enhet' : 'person'})
+                    <input
+                      required
+                      inputMode="decimal"
+                      placeholder="Beløp i kroner"
+                      value={o.price}
+                      onChange={(e) => patch(i, { price: e.target.value })}
+                    />
+                  </label>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    patch(i, {
+                      hasSupplement: !o.hasSupplement,
+                      price: o.hasSupplement ? '0' : '',
+                    });
+                    changed();
+                  }}
+                >
+                  {o.hasSupplement
+                    ? 'Fjern pristillegg'
+                    : '+ Legg til pristillegg'}
+                </button>
+              </div>
               <button
                 type="button"
                 disabled={options.length === 1}
