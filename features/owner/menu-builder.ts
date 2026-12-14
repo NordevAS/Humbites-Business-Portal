@@ -21,6 +21,8 @@ export function cleanTexts(texts: MenuTexts) {
   return Object.keys(result).length ? result : undefined;
 }
 export type Group = {
+  serving?: 'one' | 'each' | 'perGuest' | 'unlimited' | 'event';
+  portions?: number;
   names?: MenuTexts;
   descriptions?: MenuTexts;
   enabled?: boolean;
@@ -29,9 +31,21 @@ export type Group = {
   type: keyof typeof kinds;
   min: number;
   max: number | null;
-  options: { name: string; names?: MenuTexts; priceMinor: number }[];
+  options: {
+    description?: string;
+    image?: string;
+    allergens?: string[];
+    available?: number;
+    method?: 'person' | 'portion' | 'fixed';
+    name: string;
+    names?: MenuTexts;
+    priceMinor: number;
+  }[];
 };
 export type MenuPlan = {
+  pricing?:
+    | { model: 'attendance'; fee: number }
+    | { model: 'package'; fee: number; capacity: number; extra?: number };
   basePriceMinor: number;
   minimumTotalMinor?: number;
   groups: Group[];
@@ -126,6 +140,7 @@ export function preview(
   guests: number,
   choices: number[][],
   fixedFeeMinor = 0,
+  upgrades: number[][] = [],
 ) {
   let perPerson = plan.basePriceMinor;
   let fixed = fixedFeeMinor;
@@ -139,20 +154,44 @@ export function preview(
       const valid =
         count >= group.min && (group.max === null || count <= group.max);
       group.options.forEach((o, j) => {
-        if (group.type === 'quantity') fixed += o.priceMinor * counts[j];
-        else perPerson += o.priceMinor * counts[j];
+        if (!counts[j]) return;
+        const method =
+          o.method ?? (group.type === 'quantity' ? 'portion' : 'person');
+        if (method === 'person') perPerson += o.priceMinor;
+        else
+          fixed +=
+            o.priceMinor *
+            (method === 'fixed'
+              ? 1
+              : group.type === 'quantity'
+                ? counts[j]
+                : (upgrades[i]?.[j] ?? 0));
       });
       return { group, counts, count, valid };
     });
-  const regular = fixed + perPerson * guests;
+  const pricing = plan.pricing;
+  const base =
+    pricing?.model === 'package'
+      ? pricing.fee +
+        Math.max(0, guests - pricing.capacity) * (pricing.extra ?? 0)
+      : plan.basePriceMinor * guests + (pricing?.fee ?? 0);
+  const extras =
+    fixed - fixedFeeMinor + (perPerson - plan.basePriceMinor) * guests;
+  const regular = base + fixedFeeMinor + extras;
   const minimum = plan.minimumTotalMinor ?? 0;
-  const included = perPerson
-    ? Math.max(0, Math.floor((minimum - fixed) / perPerson))
+  const included = plan.basePriceMinor
+    ? Math.max(
+        0,
+        Math.floor(
+          (minimum - fixedFeeMinor - (pricing?.fee ?? 0)) / plan.basePriceMinor,
+        ),
+      )
     : 0;
   return {
     rows,
     regular,
-    total: Math.max(regular, minimum),
+    extras,
+    total: Math.max(base + fixedFeeMinor, minimum) + extras,
     included,
     perPerson,
     fixed,

@@ -29,6 +29,11 @@ const icons = {
   automatic: CheckCheck,
 };
 const blank = {
+  description: '',
+  image: '',
+  allergens: '',
+  available: '',
+  method: 'portion' as 'portion' | 'person' | 'fixed',
   name: '',
   price: '0',
   hasSupplement: false,
@@ -56,7 +61,11 @@ export function ChoiceGroupForm({
   const [descriptions, setDescriptions] = useState<MenuTexts>(
     initial?.descriptions ?? {},
   );
-  const [type, setType] = useState<Group['type']>(initial?.type ?? 'single');
+  const [type, setType] = useState<Group['type']>(initial?.type ?? 'automatic');
+  const [serving, setServing] = useState<NonNullable<Group['serving']>>(
+    initial?.serving ?? 'one',
+  );
+  const [portions, setPortions] = useState(String(initial?.portions ?? 1));
   const [required, setRequired] = useState(initial ? initial.min > 0 : true);
   const [limit, setLimit] = useState(
     initial?.max == null ||
@@ -73,6 +82,13 @@ export function ChoiceGroupForm({
       names: o.names ?? {},
       price: kroner(o.priceMinor),
       hasSupplement: o.priceMinor > 0,
+      description: o.description ?? '',
+      image: o.image ?? '',
+      allergens: o.allergens?.join(', ') ?? '',
+      available: o.available?.toString() ?? '',
+      method:
+        o.method ??
+        (!o.priceMinor || initial?.type === 'quantity' ? 'portion' : 'person'),
     })) ?? [blank],
   );
   const [message, setMessage] = useState('');
@@ -120,6 +136,10 @@ export function ChoiceGroupForm({
             names: cleanTexts(names),
             descriptions: cleanTexts(descriptions),
             description: description.trim(),
+            serving,
+            ...(serving === 'perGuest' || serving === 'event'
+              ? { portions: Number(portions) }
+              : {}),
             type,
             min,
             max,
@@ -127,6 +147,20 @@ export function ChoiceGroupForm({
               name: o.name.trim(),
               names: cleanTexts(o.names),
               priceMinor: amount(o.price),
+              ...(amount(o.price) > 0 ? { method: o.method } : {}),
+              ...(o.description.trim()
+                ? { description: o.description.trim() }
+                : {}),
+              ...(o.image.trim() ? { image: o.image.trim() } : {}),
+              ...(o.available ? { available: Number(o.available) } : {}),
+              ...(o.allergens.trim()
+                ? {
+                    allergens: o.allergens
+                      .split(',')
+                      .map((v) => v.trim())
+                      .filter(Boolean),
+                  }
+                : {}),
             })),
           };
           validate(group);
@@ -236,6 +270,56 @@ export function ChoiceGroupForm({
           <strong>{name || 'Ny valggruppe'}</strong>
           {rule({ type, min, max })}
         </section>
+        <h3>Servering per gjest</h3>
+        <label>
+          Hva er inkludert?
+          <select
+            value={serving}
+            onChange={(e) => {
+              setServing(e.target.value as typeof serving);
+              changed();
+            }}
+          >
+            <option value="one">Én valgfri rett per gjest</option>
+            <option value="perGuest">
+              Et bestemt antall porsjoner per gjest
+            </option>
+            <option value="each">
+              Én porsjon av hver valgte rett per gjest
+            </option>
+            <option value="unlimited">Fri servering</option>
+            <option value="event">
+              Fast antall porsjoner for arrangementet
+            </option>
+          </select>
+        </label>
+        {(serving === 'perGuest' || serving === 'event') && (
+          <label>
+            Antall porsjoner
+            <input
+              required
+              type="number"
+              min="1"
+              max="1000000"
+              value={portions}
+              onChange={(e) => setPortions(e.target.value)}
+            />
+          </label>
+        )}
+        <small>
+          {serving === 'unlimited'
+            ? 'Gjestene kan forsyne seg fritt av de valgte rettene.'
+            : 'Eksempel med 100 gjester og ' +
+              options.length +
+              ' tilgjengelige retter: ' +
+              {
+                one: 100,
+                each: 100 * options.length,
+                perGuest: 100 * Number(portions),
+                event: Number(portions),
+              }[serving] +
+              ' porsjoner totalt.'}
+        </small>
         <h3>Alternativer</h3>
         <p>
           Alternativene er inkludert i grunnprisen per person. Legg til et
@@ -283,8 +367,7 @@ export function ChoiceGroupForm({
               <div>
                 {o.hasSupplement && (
                   <label>
-                    Tillegg utover grunnprisen (kr per{' '}
-                    {type === 'quantity' ? 'enhet' : 'person'})
+                    Tillegg utover grunnprisen (NOK)
                     <input
                       required
                       inputMode="decimal"
@@ -292,6 +375,22 @@ export function ChoiceGroupForm({
                       value={o.price}
                       onChange={(e) => patch(i, { price: e.target.value })}
                     />
+                  </label>
+                )}
+                {Number(o.price.replace(/\s/g, '').replace(',', '.')) > 0 && (
+                  <label>
+                    Beregn pristillegget
+                    <select
+                      value={o.method}
+                      onChange={(e) => {
+                        patch(i, { method: e.target.value as typeof o.method });
+                        changed();
+                      }}
+                    >
+                      <option value="portion">Per porsjon</option>
+                      <option value="person">Per person</option>
+                      <option value="fixed">Fast per arrangement</option>
+                    </select>
                   </label>
                 )}
                 <button
@@ -309,6 +408,62 @@ export function ChoiceGroupForm({
                     : '+ Legg til pristillegg'}
                 </button>
               </div>
+              <details>
+                <summary>Detaljer om retten</summary>
+                <label>
+                  Beskrivelse
+                  <textarea
+                    value={o.description}
+                    maxLength={500}
+                    onChange={(e) => patch(i, { description: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Bildeadresse (HTTPS)
+                  <input
+                    type="url"
+                    pattern="https://.+"
+                    value={o.image}
+                    onChange={(e) => patch(i, { image: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Allergener (skill med komma)
+                  <input
+                    value={o.allergens}
+                    onChange={(e) => patch(i, { allergens: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Maks tilgjengelige porsjoner
+                  <input
+                    type="number"
+                    min="1"
+                    value={o.available}
+                    onChange={(e) => patch(i, { available: e.target.value })}
+                  />
+                </label>
+              </details>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = options.slice();
+                  next.splice(i + 1, 0, {
+                    ...o,
+                    name: o.name.slice(0, 90) + ' (kopi)',
+                    names: Object.fromEntries(
+                      Object.entries(o.names).map(([k, v]) => [
+                        k,
+                        v.slice(0, 90) + ' (kopi)',
+                      ]),
+                    ),
+                  });
+                  setOptions(next);
+                  changed();
+                }}
+              >
+                Dupliser rett
+              </button>
               <button
                 type="button"
                 disabled={options.length === 1}

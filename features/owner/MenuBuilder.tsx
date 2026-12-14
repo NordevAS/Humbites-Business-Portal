@@ -42,6 +42,36 @@ export function MenuBuilder({
     kroner(Math.max(initial.minimumTotalMinor ?? 0, initialFeeMinor)),
   );
   const [price, setPrice] = useState(kroner(initial.basePriceMinor));
+  function priceFields(p: MenuPlan) {
+    const pricing = p.pricing;
+    const pack = pricing?.model === 'package' ? pricing : undefined;
+    return {
+      model: pricing?.model ?? 'person',
+      fee: kroner(pricing?.fee ?? 0),
+      capacity: String(pack?.capacity ?? 40),
+      allowExtra: pack?.extra !== undefined,
+      extra: kroner(pack?.extra ?? 0),
+    };
+  }
+  const [fields, setFields] = useState(priceFields(initial));
+  function updateFields(patch: Partial<typeof fields>) {
+    setFields({ ...fields, ...patch });
+    onDirty(true);
+  }
+  function draftPricing(): MenuPlan['pricing'] {
+    if (fields.model === 'person') return undefined;
+    const fee = amount(fields.fee);
+    if (fields.model === 'attendance') return { model: 'attendance', fee };
+    const capacity = Number(fields.capacity);
+    if (!Number.isSafeInteger(capacity) || capacity < 1 || capacity > 100000)
+      throw Error('Oppgi kapasitet mellom 1 og 100 000 gjester.');
+    return {
+      model: 'package',
+      fee,
+      capacity,
+      ...(fields.allowExtra ? { extra: amount(fields.extra) } : {}),
+    };
+  }
   const [editing, setEditing] = useState<number>();
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
@@ -52,7 +82,9 @@ export function MenuBuilder({
     Math.max(plan.minimumTotalMinor ?? 0, fixedFeeMinor),
   );
   const priceChanged =
-    price !== kroner(plan.basePriceMinor) || minimum !== savedMinimum;
+    JSON.stringify(fields) !== JSON.stringify(priceFields(plan)) ||
+    price !== kroner(plan.basePriceMinor) ||
+    minimum !== savedMinimum;
   function edit(i?: number) {
     setEditing(i);
     setError('');
@@ -64,9 +96,11 @@ export function MenuBuilder({
     setNotice('');
     setError('');
     try {
-      const minimumTotalMinor = amount(minimum.trim() || '0');
+      const minimumTotalMinor =
+        fields.model === 'package' ? 0 : amount(minimum.trim() || '0');
       const menuBuilder = {
-        basePriceMinor: amount(price),
+        pricing: draftPricing(),
+        basePriceMinor: fields.model === 'package' ? 0 : amount(price),
         ...(minimumTotalMinor ? { minimumTotalMinor } : {}),
         groups: next.map(includedFirst),
       };
@@ -83,6 +117,7 @@ export function MenuBuilder({
       const saved = response.data.menuBuilder;
       if (!saved) throw Error('Serveren støtter ikke valggrupper ennå.');
       setPlan(saved);
+      setFields(priceFields(saved));
       setFixedFeeMinor(response.data.fixedFeeMinor);
       setPrice(kroner(saved.basePriceMinor));
       setMinimum(kroner(saved.minimumTotalMinor ?? 0));
@@ -137,50 +172,117 @@ export function MenuBuilder({
     <div className={s.builder}>
       <fieldset disabled={busy} className={s.panel}>
         <h2>Pris per oppdrag</h2>
-        <div className={s.grid}>
+        <label>
+          Prismodell
+          <select
+            value={fields.model}
+            onChange={(e) => updateFields({ model: e.target.value })}
+          >
+            <option value="person">Pris per person</option>
+            <option value="attendance">
+              Fast oppmøtepris + pris per person
+            </option>
+            <option value="package">Fast pris per arrangement</option>
+          </select>
+        </label>
+        {fields.model !== 'person' && (
           <label>
-            Pris per person (NOK)
+            {fields.model === 'package'
+              ? 'Fast arrangementspris'
+              : 'Fast oppmøtepris'}{' '}
+            (NOK)
             <input
               inputMode="decimal"
-              value={price}
-              onChange={(e) => {
-                setPrice(e.target.value);
-                setNotice('');
-                onDirty(
-                  e.target.value !== kroner(plan.basePriceMinor) ||
-                    minimum !== savedMinimum,
-                );
-              }}
+              value={fields.fee}
+              onChange={(e) => updateFields({ fee: e.target.value })}
             />
           </label>
-          <label>
-            Minstepris per oppdrag (NOK)
-            <input
-              inputMode="decimal"
-              placeholder="0"
-              value={minimum}
-              onChange={(e) => {
-                setMinimum(e.target.value);
-                setNotice('');
-                onDirty(
-                  e.target.value !== savedMinimum ||
-                    price !== kroner(plan.basePriceMinor),
-                );
-              }}
-            />
-          </label>
-        </div>
-        <small>
-          Minsteprisen inkluderer leie, transport og rigg. Kunden betaler minst
-          dette beløpet. Sett prisen til 0 for å slå av minsteprisen.
-        </small>
+        )}
+        {fields.model === 'package' && (
+          <div className={s.grid}>
+            <label>
+              Antall gjester inkludert
+              <input
+                type="number"
+                min="1"
+                value={fields.capacity}
+                onChange={(e) => updateFields({ capacity: e.target.value })}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={fields.allowExtra}
+                onChange={(e) => updateFields({ allowExtra: e.target.checked })}
+              />
+              Tillat ekstra gjester
+            </label>
+            {fields.allowExtra && (
+              <label>
+                Pris per ekstra gjest (NOK)
+                <input
+                  inputMode="decimal"
+                  value={fields.extra}
+                  onChange={(e) => updateFields({ extra: e.target.value })}
+                />
+              </label>
+            )}
+          </div>
+        )}
+        {fields.model !== 'package' && (
+          <div className={s.grid}>
+            <label>
+              Pris per person (NOK)
+              <input
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  setNotice('');
+                  onDirty(
+                    e.target.value !== kroner(plan.basePriceMinor) ||
+                      minimum !== savedMinimum,
+                  );
+                }}
+              />
+            </label>
+            <label>
+              Minstepris per oppdrag (NOK)
+              <input
+                inputMode="decimal"
+                placeholder="0"
+                value={minimum}
+                onChange={(e) => {
+                  setMinimum(e.target.value);
+                  setNotice('');
+                  onDirty(
+                    e.target.value !== savedMinimum ||
+                      price !== kroner(plan.basePriceMinor),
+                  );
+                }}
+              />
+            </label>
+          </div>
+        )}
+        {fields.model !== 'package' && (
+          <small>
+            Minsteprisen inkluderer leie, transport og rigg. Kunden betaler
+            minst dette beløpet før pristillegg. Sett prisen til 0 for å slå av
+            minsteprisen.
+          </small>
+        )}
         {!!fixedFeeMinor && (
           <small>
             Den tidligere leieprisen er tatt med i forslaget. Lagre priser for å
             samle beløpet i minsteprisen.
           </small>
         )}
-        <PricingExample price={price} minimum={minimum} plan={plan} />
+        <PricingExample
+          price={fields.model === 'package' ? '0' : price}
+          minimum={fields.model === 'package' ? '0' : minimum}
+          plan={plan}
+          pricing={draftPricing}
+        />
         <div className={s.actions}>
           <button
             className={s.primary}
@@ -194,6 +296,7 @@ export function MenuBuilder({
               onClick={() => {
                 setPrice(kroner(plan.basePriceMinor));
                 setMinimum(savedMinimum);
+                setFields(priceFields(plan));
                 onDirty(false);
                 setError('');
               }}
@@ -244,14 +347,17 @@ export function MenuBuilder({
                   {kinds[g.type][0]} · {rule(g)}
                 </small>
                 {g.description && <p>{g.description}</p>}
-                <ul className={s.menuItems}>
-                  {g.options.map((o) => (
-                    <li key={o.name}>
-                      <span>{o.name}</span>
-                      <span>{cost(g, o.priceMinor)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <details>
+                  <summary>Vis retter ({g.options.length})</summary>
+                  <ul className={s.menuItems}>
+                    {g.options.map((o) => (
+                      <li key={o.name}>
+                        <span>{o.name}</span>
+                        <span>{cost(g, o)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
                 <div className={s.actions}>
                   <button onClick={() => edit(i)}>Rediger</button>
                   <button
@@ -338,18 +444,30 @@ export function MenuBuilder({
     </div>
   );
 }
-function cost(group: Group, price: number) {
+function cost(group: Group, option: Group['options'][number]) {
+  const price = option.priceMinor;
+  const method =
+    option.method ?? (group.type === 'quantity' ? 'portion' : 'person');
   return price
     ? '+ ' +
         formatNok(price) +
-        (group.type === 'quantity' ? ' ekstra per enhet' : ' ekstra per person')
+        {
+          portion: ' ekstra per porsjon',
+          fixed: ' ekstra per arrangement',
+          person: ' ekstra per person',
+        }[method]
     : 'Inkludert i grunnprisen';
 }
 function MenuPreview({ plan }: { plan: MenuPlan }) {
   const [lang, setLang] = useState<Language>('nb');
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
-  const { rows, total, regular } = preview(plan, guests, choices);
+  const [upgrades, setUpgrades] = useState<number[][]>([]);
+  const { rows, total, regular } = preview(plan, guests, choices, 0, upgrades);
+  const overCapacity =
+    plan.pricing?.model === 'package' &&
+    plan.pricing.extra === undefined &&
+    guests > plan.pricing.capacity;
   return (
     <section className={s.note}>
       <h3>Forhåndsvisning</h3>
@@ -401,7 +519,27 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
                   : g.max - count + counts[j];
               return (
                 <label className={s.between} key={j}>
-                  {o.names?.[lang] ?? o.name} · {cost(g, o.priceMinor)}
+                  {o.names?.[lang] ?? o.name} · {cost(g, o)}
+                  {o.method === 'portion' &&
+                    g.type !== 'quantity' &&
+                    !!counts[j] && (
+                      <input
+                        type="number"
+                        aria-label={'Oppgraderte porsjoner av ' + o.name}
+                        min={0}
+                        max={o.available}
+                        value={upgrades[i]?.[j] ?? 0}
+                        onChange={(e) => {
+                          const next = upgrades.slice();
+                          next[i] = [...(upgrades[i] ?? [])];
+                          next[i][j] = Math.max(
+                            0,
+                            Math.floor(Number(e.target.value)),
+                          );
+                          setUpgrades(next);
+                        }}
+                      />
+                    )}
                   {g.type === 'quantity' ? (
                     <input
                       type="number"
@@ -445,7 +583,11 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
       })}
       <strong aria-live="polite">
         Totalpris for {guests} personer ·{' '}
-        {Number.isSafeInteger(total) ? formatNok(total) : 'Beløpet er for høyt'}
+        {overCapacity
+          ? 'Pakkens kapasitet er overskredet'
+          : Number.isSafeInteger(total)
+            ? formatNok(total)
+            : 'Beløpet er for høyt'}
       </strong>
       {regular < total && (
         <small>
@@ -458,50 +600,69 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
 }
 
 function PricingExample({
+  pricing,
   price,
   minimum,
   plan,
 }: {
+  pricing: () => MenuPlan['pricing'];
   price: string;
   minimum: string;
   plan: MenuPlan;
 }) {
+  const [guests, setGuests] = useState(40);
   let draft: MenuPlan;
   try {
     draft = {
       ...plan,
+      pricing: pricing(),
       basePriceMinor: amount(price),
       minimumTotalMinor: amount(minimum.trim() || '0'),
     };
   } catch {
     return null;
   }
-  if (!draft.minimumTotalMinor) return null;
-  const { included, perPerson, fixed, total } = preview(draft, 1, []);
-  const next = included + 1;
+  const result = preview(draft, guests, []);
+  const pack = draft.pricing?.model === 'package' ? draft.pricing : undefined;
   return (
-    <section className={s.example} aria-live="polite">
-      <strong>
-        {included > 0 ? (
-          <>
-            Opptil {included} {included === 1 ? 'person' : 'personer'} for{' '}
-            {formatNok(total)}
-          </>
-        ) : (
-          <>Minstepris {formatNok(draft.minimumTotalMinor)}</>
-        )}
-      </strong>
-      {included > 0 && (
+    <section className={s.example}>
+      <label>
+        Priseksempel · antall gjester
+        <input
+          type="number"
+          min="1"
+          max="100000"
+          value={guests || ''}
+          onChange={(e) =>
+            setGuests(
+              Math.min(100000, Math.max(0, Math.floor(Number(e.target.value)))),
+            )
+          }
+        />
+      </label>
+      <span>
+        Grunnpris · {formatNok(pack?.fee ?? draft.basePriceMinor * guests)}
+      </span>
+      {draft.pricing?.model === 'attendance' && (
+        <span>Oppmøte · {formatNok(draft.pricing.fee)}</span>
+      )}
+      {pack && guests > pack.capacity && (
         <span>
-          Fra person nummer {next} betaler kunden beregnet pris. {next} personer
-          koster {formatNok(preview(draft, next, []).total)}.
+          {pack.extra === undefined
+            ? 'Antall gjester overstiger kapasiteten.'
+            : 'Ekstra gjester · ' +
+              formatNok((guests - pack.capacity) * pack.extra)}
         </span>
       )}
-      <small>
-        {formatNok(perPerson)} per person
-        {fixed > 0 ? ' + ' + formatNok(fixed) + ' i faste kostnader' : ''}.
-        Eksempelet inkluderer automatiske valg. Andre tillegg kan øke prisen.
-      </small>
+      {!!draft.minimumTotalMinor && (
+        <span>
+          Minstepris før tillegg · {formatNok(draft.minimumTotalMinor)}
+        </span>
+      )}
+      <span>Automatiske pristillegg · {formatNok(result.extras)}</span>
+      {!(pack && guests > pack.capacity && pack.extra === undefined) && (
+        <strong aria-live="polite">Totalt · {formatNok(result.total)}</strong>
+      )}
     </section>
   );
 }

@@ -6,15 +6,13 @@ bestemmer visningen. Bedriften velger selv navn på hver gruppe og legger til al
 navn og pris direkte i gruppen. Tidligere lagrede retter og kategorier ligger
 fortsatt i databasen.
 
-Prøv menyen viser grunnpris og tillegg per person. Ved valg med antall gjelder
-prisen per enhet og grensene totalt for gruppen. En tom øvre grense lagres som
-null. Automatiske alternativer telles én gang per person. Leie med transport
-og rigg inngår i totalen.
+Pris per person kan kombineres med en oppmøtepris. Arrangementspakker har en fast pris og en inkludert kapasitet. Eieren kan tillate flere gjester og angi prisen per ekstra gjest.
+
+Menyvalgene bestemmer hvilke retter som tilbys. Serveringsregelen bestemmer antall inkluderte porsjoner. Hver rett kan ha et eget tillegg per gjest, per oppgradert porsjon eller per arrangement. Oppgraderte porsjoner inngår i den valgte serveringsmengden.
 
 ## Minstepris per oppdrag
 
-Feltet `minimumTotalMinor` er valgfritt. Null eller utelatt felt gir vanlig pris.
-Kunden betaler det høyeste av minsteprisen og summen av mat, tillegg og leie.
+Feltet `minimumTotalMinor` er valgfritt. Grunnpris og oppmøte løftes til eventuell minstepris før valgte pristillegg legges til. Dette gjelder også tidligere lagrede menyer.
 Ved 125 kr per person og 5 000 kr i minstepris uten andre kostnader dekker
 minsteprisen opptil 40 personer. For 41 personer blir summen 5 125 kr.
 

@@ -85,16 +85,16 @@ test('the booking minimum covers the first 40 guests at 125 kr each', () => {
   assert.equal(preview({ ...plan, basePriceMinor: 0 }, 10, []).total, 500000);
 });
 
-test('extras and transport count towards the minimum', () => {
+test('transport counts towards the minimum before extras', () => {
   const plan = {
     basePriceMinor: 12500,
     minimumTotalMinor: 500000,
     groups: [group],
   };
   const result = preview(plan, 30, [[0, 1]], 50000);
-  assert.equal(result.included, 28);
-  assert.equal(result.total, 530000);
-  assert.equal(preview(plan, 10, [[0, 1]], 50000).total, 500000);
+  assert.equal(result.included, 36);
+  assert.equal(result.total, 605000);
+  assert.equal(preview(plan, 10, [[0, 1]], 50000).total, 535000);
 });
 
 test('disabled seasonal groups do not affect prices or the position of active choices', () => {
@@ -160,4 +160,21 @@ test('arrows skip other price tiers and incomplete prices', () => {
     { up: 0, down: -1 },
     { up: 1, down: -1 },
   ]);
+});
+
+test('package and attendance examples use the configured prices', () => {
+  const plan = { basePriceMinor: 15000, groups: [] };
+  assert.equal(
+    preview({ ...plan, pricing: { model: 'attendance', fee: 300000 } }, 40, [])
+      .total,
+    900000,
+  );
+  const pricing = {
+    model: 'package' as const,
+    fee: 600000,
+    capacity: 40,
+    extra: 15000,
+  };
+  assert.equal(preview({ ...plan, pricing }, 20, []).total, 600000);
+  assert.equal(preview({ ...plan, pricing }, 41, []).total, 615000);
 });
