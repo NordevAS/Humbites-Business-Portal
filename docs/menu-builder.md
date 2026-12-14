@@ -2,8 +2,9 @@
 
 Under Meny lagres grunnpris og valggrupper for den valgte matvognen via PATCH av
 booking-settings med feltet menuBuilder. Beløp lagres i øre. Rekkefølgen i groups
-bestemmer visningen. En gruppe kan inneholde egne alternativer eller kopier av navn
-og pris fra rettene. Kopiene oppdateres ikke når originalretten endres.
+bestemmer visningen. Bedriften velger selv navn på hver gruppe og legger til alternativer med
+navn og pris direkte i gruppen. Tidligere lagrede retter og kategorier ligger
+fortsatt i databasen.
 
 Prøv menyen viser grunnpris og tillegg per person. Ved valg med antall gjelder
 prisen per enhet og grensene totalt for gruppen. En tom øvre grense lagres som

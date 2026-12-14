@@ -13,29 +13,24 @@ import {
   preview,
   rule,
 } from './menu-builder';
-import type { OwnerItem } from './MenuEditor';
 import s from './MenuBuilder.module.css';
 
 export function MenuBuilder({
   initial,
   fixedFeeMinor,
   path,
-  items,
   busy,
   onBusy,
   onDirty,
   onSaved,
-  locked,
 }: {
   initial: MenuPlan;
   fixedFeeMinor: number;
   path: string;
-  items: OwnerItem[];
   busy: boolean;
   onBusy: (v: boolean) => void;
   onDirty: (v: boolean) => void;
   onSaved: () => Promise<void>;
-  locked: boolean;
 }) {
   const confirm = useConfirmation();
   const [plan, setPlan] = useState(initial);
@@ -104,7 +99,6 @@ export function MenuBuilder({
       <div className={s.builder}>
         <ChoiceGroupForm
           initial={groups[editing]}
-          items={items}
           busy={busy}
           error={error}
           changed={() => setDirty(true)}
@@ -129,7 +123,7 @@ export function MenuBuilder({
     );
   return (
     <div className={s.builder}>
-      <fieldset disabled={busy || locked} className={s.panel}>
+      <fieldset disabled={busy} className={s.panel}>
         <h2>Pris per oppdrag</h2>
         <div className={s.grid}>
           <label>

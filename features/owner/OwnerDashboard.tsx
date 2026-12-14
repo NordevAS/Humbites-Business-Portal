@@ -53,7 +53,8 @@ import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
-import { MenuEditor, type OwnerItem } from './MenuEditor';
+import { MenuBuilder } from './MenuBuilder';
+import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
 import { TruckLogoManager } from './TruckLogoManager';
 import {
@@ -141,13 +142,6 @@ export function OwnerDashboard() {
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [items, setItems] = useState<OwnerItem[]>([]);
-  const [categories, setCategories] = useState<{ id: number; name: string }[]>(
-    [],
-  );
-  const [allergens, setAllergens] = useState<{ id: number; name: string }[]>(
-    [],
-  );
   const [tab, setTab] = useState<Tab>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [error, setError] = useState('');
@@ -254,23 +248,13 @@ export function OwnerDashboard() {
   const loadCore = useCallback(async () => {
     if (!base) return;
     const sequence = ++coreSequence.current;
-    const [summary, configuration, menu, options] = await Promise.all([
+    const [summary, configuration] = await Promise.all([
       api<{ data: OwnerOverview }>(`${base}/overview`),
       api<{ data: Settings | null }>(`${base}/booking-settings`),
-      api<{ data: OwnerItem[] }>(`${base}/menu`),
-      api<{
-        data: {
-          allergens: { id: number; name: string }[];
-          categories: { id: number; name: string }[];
-        };
-      }>(`${base}/menu-options`),
     ]);
     if (sequence !== coreSequence.current) return;
     setOverview(summary.data);
     setSettings(configuration.data);
-    setItems(menu.data);
-    setAllergens(options.data.allergens);
-    setCategories(options.data.categories);
     reloadCatalogue();
   }, [base, reloadCatalogue]);
   const loadInbox = useCallback(async () => {
@@ -292,8 +276,6 @@ export function OwnerDashboard() {
     setError('');
     setOverview(null);
     setSettings(null);
-    setItems([]);
-    setCategories([]);
     if (!base) return;
     let alive = true;
     setLoading(true);
@@ -1237,8 +1219,11 @@ export function OwnerDashboard() {
                         <span>
                           <strong>En meny som frister</strong>
                           <small>
-                            {items.filter((item) => item.enabled).length} aktive
-                            retter · rediger menyen
+                            {settings?.menuBuilder?.groups.length ?? 0}{' '}
+                            {settings?.menuBuilder?.groups.length === 1
+                              ? 'valggruppe'
+                              : 'valggrupper'}{' '}
+                            · rediger menyen
                           </small>
                         </span>
                         <ArrowUpRight size={20} />
@@ -1589,26 +1574,14 @@ export function OwnerDashboard() {
                   </>
                 )}
                 {tab === 'menu' && (
-                  <MenuEditor
-                    fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
-                    menuBuilder={settings?.menuBuilder}
+                  <MenuBuilder
                     key={base}
-                    businessName={
-                      selectedBusiness.name ??
-                      selectedBusiness.businessName ??
-                      `Bedrift ${business}`
-                    }
-                    truckName={truckName}
-                    isDraft={
-                      trucks.find((item) => String(item.id) === truck)?.isDraft
-                    }
-                    onDirtyChange={setDirty}
-                    onBusyChange={setEditorBusy}
-                    path={`${base}/menu`}
-                    mediaPath={`${base}/media`}
-                    items={items}
-                    allergens={allergens}
-                    categories={categories}
+                    fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
+                    initial={settings?.menuBuilder ?? emptyMenu}
+                    path={`${base}/booking-settings`}
+                    busy={editorBusy}
+                    onBusy={setEditorBusy}
+                    onDirty={setDirty}
                     onSaved={loadCore}
                   />
                 )}

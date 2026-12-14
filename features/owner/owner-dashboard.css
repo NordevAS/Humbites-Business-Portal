@@ -1591,9 +1591,3 @@ span.truck-badge {
   max-width: none;
   font-size: clamp(16px, 1.5vw, 21px);
 }
-
-.menu-list-editor { display:grid; gap:20px; }
-.menu-list-editor > button { justify-self:start; }
-.owner-workspace:has([data-dish-editor]) > :is(.owner-topbar,.owner-switcher,.owner-page-heading,.owner-footer) {
-  display:none;
-}
