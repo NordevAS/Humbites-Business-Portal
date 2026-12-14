@@ -25,6 +25,7 @@ export function PlaceAutocomplete({
   searchProvider = 'kartverket',
   onUseMyLocation,
   locating = false,
+  standalone = false,
 }: {
   location: EventLocation;
   onChange: (location: EventLocation) => void;
@@ -40,11 +41,13 @@ export function PlaceAutocomplete({
   searchProvider?: 'kartverket' | 'osm';
   onUseMyLocation?: () => void;
   locating?: boolean;
+  standalone?: boolean;
 }) {
   const generatedId = useId();
   const id = inputProps.id ?? generatedId;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const root = useRef<HTMLDivElement>(null);
   const options = useRef<HTMLUListElement>(null);
   const addressSearch = useAddressSuggestions(
     location.label,
@@ -74,6 +77,17 @@ export function PlaceAutocomplete({
     if (active >= 0)
       options.current?.children[active]?.scrollIntoView({ block: 'nearest' });
   }, [active]);
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !root.current?.contains(event.target)) {
+        setOpen(false);
+        setActive(-1);
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () => document.removeEventListener('pointerdown', closeOutside, true);
+  }, [open]);
   function choose(index: number) {
     const place = suggestions[index];
     if (!place) return;
@@ -116,7 +130,8 @@ export function PlaceAutocomplete({
   }
   return (
     <div
-      className={`${styles.root} ${variant === 'field' ? styles.field : ''}`}
+      ref={root}
+      className={`${styles.root} ${variant === 'field' ? styles.field : ''} ${standalone ? styles.standalone : ''}`}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}

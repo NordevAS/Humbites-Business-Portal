@@ -143,3 +143,34 @@
 .field .searchControl input {
   width: 100%;
 }
+
+.standalone .searchControl > label {
+  pointer-events: none;
+}
+.standalone .searchControl > label > span {
+  padding-right: 0;
+}
+.standalone .searchControl input {
+  pointer-events: auto;
+}
+.standalone .locationButton {
+  position: static;
+  transform: none;
+  flex: 0 0 36px;
+}
+.root.standalone .searchControl input:focus,
+.root.standalone .searchControl input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.standalone .searchControl:focus-within {
+  box-shadow: 0 2px 0 var(--action, #bf4927);
+}
+.root.standalone .popup {
+  background: #fffdf8;
+}
+.standalone .popup li:hover,
+.standalone .popup li[aria-selected='true'] {
+  outline: none;
+  background: #f6e9d7;
+}
