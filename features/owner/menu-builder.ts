@@ -17,11 +17,21 @@ export type Group = {
   max: number | null;
   options: { name: string; priceMinor: number }[];
 };
-export type MenuPlan = { basePriceMinor: number; groups: Group[] };
+export type MenuPlan = {
+  basePriceMinor: number;
+  minimumTotalMinor?: number;
+  groups: Group[];
+};
 export const emptyMenu: MenuPlan = { basePriceMinor: 0, groups: [] };
 export const kroner = (minor: number) => String(minor / 100).replace('.', ',');
 export function amount(value: string) {
-  const n = parseMoney(value);
+  // Norwegian thousands separators, including pasted amounts such as 5.000 or 5 000.
+  const input = value.trim();
+  const n = parseMoney(
+    /^\d{1,3}([.\s]\d{3})+(,\d{1,2})?$/.test(input)
+      ? input.replace(/[.\s]/g, '')
+      : input,
+  );
   if (n > 100000000) throw Error('Prisen kan være maks 1 000 000 kr.');
   return n;
 }
@@ -58,8 +68,14 @@ export function validate(group: Group) {
   if (type === 'multiple' && (max ?? min) > options.length)
     throw Error('Legg til flere alternativer eller reduser antall valg.');
 }
-export function preview(plan: MenuPlan, guests: number, choices: number[][]) {
-  let total = plan.basePriceMinor * guests;
+export function preview(
+  plan: MenuPlan,
+  guests: number,
+  choices: number[][],
+  fixedFeeMinor = 0,
+) {
+  let perPerson = plan.basePriceMinor;
+  let fixed = fixedFeeMinor;
   const rows = plan.groups.map((group, i) => {
     const counts = group.options.map((_, j) =>
       group.type === 'automatic' ? 1 : (choices[i]?.[j] ?? 0),
@@ -68,10 +84,22 @@ export function preview(plan: MenuPlan, guests: number, choices: number[][]) {
     const valid =
       count >= group.min && (group.max === null || count <= group.max);
     group.options.forEach((o, j) => {
-      total +=
-        o.priceMinor * counts[j] * (group.type === 'quantity' ? 1 : guests);
+      if (group.type === 'quantity') fixed += o.priceMinor * counts[j];
+      else perPerson += o.priceMinor * counts[j];
     });
     return { counts, count, valid };
   });
-  return { rows, total };
+  const regular = fixed + perPerson * guests;
+  const minimum = plan.minimumTotalMinor ?? 0;
+  const included = perPerson
+    ? Math.max(0, Math.floor((minimum - fixed) / perPerson))
+    : 0;
+  return {
+    rows,
+    regular,
+    total: Math.max(regular, minimum),
+    included,
+    perPerson,
+    fixed,
+  };
 }

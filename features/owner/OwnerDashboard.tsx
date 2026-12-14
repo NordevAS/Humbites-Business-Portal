@@ -1590,6 +1590,7 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'menu' && (
                   <MenuEditor
+                    fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
                     menuBuilder={settings?.menuBuilder}
                     key={base}
                     businessName={

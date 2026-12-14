@@ -7,6 +7,14 @@ og pris fra rettene. Kopiene oppdateres ikke når originalretten endres.
 
 Prøv menyen viser grunnpris og tillegg per person. Ved valg med antall gjelder
 prisen per enhet og grensene totalt for gruppen. En tom øvre grense lagres som
-null. Automatiske alternativer telles én gang per person. Leie og transport
-inngår ikke i forhåndsvisningen. Kundeportalen og bestillings-API-et bruker
-fortsatt den eksisterende rettlisten.
+null. Automatiske alternativer telles én gang per person. Leie med transport
+og rigg inngår i totalen.
+
+## Minstepris per oppdrag
+
+Feltet `minimumTotalMinor` er valgfritt. Null eller utelatt felt gir vanlig pris.
+Kunden betaler det høyeste av minsteprisen og summen av mat, tillegg og leie.
+Ved 125 kr per person og 5 000 kr i minstepris uten andre kostnader dekker
+minsteprisen opptil 40 personer. For 41 personer blir summen 5 125 kr.
+
+Lagring krever en backend som støtter feltet. Aktiver den før bedriftsportalen.

@@ -178,3 +178,14 @@
     flex: auto;
   }
 }
+.example {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  background: #fff6d5;
+  border-left: 4px solid #ffcf36;
+  border-radius: 12px;
+}
+.example strong {
+  font-size: 1.15rem;
+}

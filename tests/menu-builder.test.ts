@@ -65,3 +65,31 @@ test('rejects impossible limits, empty options and ambiguous names', () => {
     validate({ ...group, type: 'quantity', min: 10, max: null }),
   );
 });
+
+test('the booking minimum covers the first 40 guests at 125 kr each', () => {
+  const plan = {
+    basePriceMinor: amount('125'),
+    minimumTotalMinor: amount('5.000'),
+    groups: [],
+  };
+  assert.equal(plan.minimumTotalMinor, 500000);
+  for (const guests of [5, 10, 20, 40, 41]) {
+    const result = preview(plan, guests, []);
+    assert.equal(result.included, 40);
+    assert.equal(result.total, guests === 41 ? 512500 : 500000);
+  }
+  assert.equal(preview(plan, 1, [], 50000).included, 36);
+  assert.equal(preview({ ...plan, basePriceMinor: 0 }, 10, []).total, 500000);
+});
+
+test('extras and transport count towards the minimum', () => {
+  const plan = {
+    basePriceMinor: 12500,
+    minimumTotalMinor: 500000,
+    groups: [group],
+  };
+  const result = preview(plan, 30, [[0, 1]], 50000);
+  assert.equal(result.included, 28);
+  assert.equal(result.total, 530000);
+  assert.equal(preview(plan, 10, [[0, 1]], 50000).total, 500000);
+});

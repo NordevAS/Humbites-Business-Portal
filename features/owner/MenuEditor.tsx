@@ -25,6 +25,7 @@ export type OwnerItem = {
 export function MenuEditor({
   path,
   mediaPath,
+  fixedFeeMinor,
   menuBuilder,
   businessName,
   truckName,
@@ -38,6 +39,7 @@ export function MenuEditor({
 }: {
   path: string;
   mediaPath: string;
+  fixedFeeMinor: number;
   menuBuilder?: MenuPlan;
   businessName: string;
   truckName: string;
@@ -140,6 +142,7 @@ export function MenuEditor({
   return (
     <section className="menu-list-editor">
       <MenuBuilder
+        fixedFeeMinor={fixedFeeMinor}
         initial={menuBuilder ?? emptyMenu}
         path={path.replace(/\/menu$/, '/booking-settings')}
         busy={busy}
