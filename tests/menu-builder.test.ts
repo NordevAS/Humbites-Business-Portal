@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   amount,
   cleanTexts,
+  includedFirst,
+  optionMoves,
   rule,
   preview,
   validate,
@@ -128,4 +130,34 @@ test('empty translations revert to the original and names stay distinct in each 
       ],
     }),
   );
+});
+
+test('saving puts included options first, preserving manual order and translations', () => {
+  const options = [
+    { name: 'B', priceMinor: 3500, names: { en: 'Side B' } },
+    { name: 'D', priceMinor: 0 },
+    { name: 'A', priceMinor: 1000 },
+    { name: 'C', priceMinor: 0 },
+  ];
+  const saved = includedFirst({ ...group, options });
+  assert.deepEqual(saved.options, [
+    options[1],
+    options[3],
+    options[0],
+    options[2],
+  ]);
+  assert.deepEqual(includedFirst(saved), saved);
+  assert.equal(options[0].name, 'B');
+});
+test('arrows skip other price tiers and incomplete prices', () => {
+  const moves = optionMoves(
+    ['0', '12,50', '', '0,00', '5'].map((price) => ({ price })),
+  );
+  assert.deepEqual(moves, [
+    { up: -1, down: 3 },
+    { up: -1, down: 4 },
+    { up: -1, down: -1 },
+    { up: 0, down: -1 },
+    { up: 1, down: -1 },
+  ]);
 });

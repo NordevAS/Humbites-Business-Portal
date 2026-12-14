@@ -1,7 +1,15 @@
 import { useState } from 'react';
-import { CircleDot, ListChecks, Hash, CheckCheck } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowDown,
+  CircleDot,
+  ListChecks,
+  Hash,
+  CheckCheck,
+} from 'lucide-react';
 import {
   cleanTexts,
+  optionMoves,
   Language,
   languages,
   MenuTexts,
@@ -78,6 +86,14 @@ export function ChoiceGroupForm({
       : unlimited
         ? null
         : Number(limit);
+  const moves = optionMoves(options);
+  function moveOption(from: number, to: number) {
+    if (to < 0) return;
+    const next = options.slice();
+    [next[from], next[to]] = [next[to], next[from]];
+    setOptions(next);
+    changed();
+  }
   function patch(index: number, fields: Partial<typeof blank>) {
     setOptions(options.map((o, i) => (i === index ? { ...o, ...fields } : o)));
   }
@@ -216,39 +232,65 @@ export function ChoiceGroupForm({
         </section>
         <h3>Alternativer</h3>
         <small>
-          Sett prisen til 0 for å inkludere alternativet i grunnprisen.
+          Sett prisen til 0 for å inkludere alternativet. Ved lagring vises
+          inkluderte alternativer først. Bruk pilene til å sortere innenfor hver
+          prisgruppe.
         </small>
         {options.map((o, i) => (
-          <div className={s.option} key={i}>
-            <label>
-              Navn
-              <input
-                required
-                maxLength={100}
-                value={o.name}
-                onChange={(e) => patch(i, { name: e.target.value })}
-              />
-            </label>
-            <label>
-              Kr per {type === 'quantity' ? 'enhet' : 'person'}
-              <input
-                required
-                inputMode="decimal"
-                value={o.price}
-                onChange={(e) => patch(i, { price: e.target.value })}
-              />
-            </label>
-            <button
-              type="button"
-              disabled={options.length === 1}
-              aria-label={'Fjern alternativ ' + (i + 1)}
-              onClick={() => {
-                changed();
-                setOptions(options.filter((_, j) => i !== j));
-              }}
-            >
-              Fjern
-            </button>
+          <div className={s.groupRow} key={i}>
+            <div className={s.move}>
+              <button
+                type="button"
+                disabled={moves[i].up === -1}
+                aria-label={
+                  'Flytt ' + (o.name || 'alternativ ' + (i + 1)) + ' opp'
+                }
+                onClick={() => moveOption(i, moves[i].up)}
+              >
+                <ArrowUp size={17} />
+              </button>
+              <button
+                type="button"
+                disabled={moves[i].down === -1}
+                aria-label={
+                  'Flytt ' + (o.name || 'alternativ ' + (i + 1)) + ' ned'
+                }
+                onClick={() => moveOption(i, moves[i].down)}
+              >
+                <ArrowDown size={17} />
+              </button>
+            </div>
+            <div className={s.option}>
+              <label>
+                Navn
+                <input
+                  required
+                  maxLength={100}
+                  value={o.name}
+                  onChange={(e) => patch(i, { name: e.target.value })}
+                />
+              </label>
+              <label>
+                Kr per {type === 'quantity' ? 'enhet' : 'person'}
+                <input
+                  required
+                  inputMode="decimal"
+                  value={o.price}
+                  onChange={(e) => patch(i, { price: e.target.value })}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={options.length === 1}
+                aria-label={'Fjern alternativ ' + (i + 1)}
+                onClick={() => {
+                  changed();
+                  setOptions(options.filter((_, j) => i !== j));
+                }}
+              >
+                Fjern
+              </button>
+            </div>
           </div>
         ))}
         <div className={s.actions}>

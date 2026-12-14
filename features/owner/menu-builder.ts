@@ -49,6 +49,36 @@ export function amount(value: string) {
   if (n > 100000000) throw Error('Prisen kan være maks 1 000 000 kr.');
   return n;
 }
+export function includedFirst(group: Group): Group {
+  return {
+    ...group,
+    options: [...group.options].sort(
+      (a, b) => Number(a.priceMinor > 0) - Number(b.priceMinor > 0),
+    ),
+  };
+}
+
+// A move across the price boundary would be undone on save.
+export function optionMoves(options: { price: string }[]) {
+  const moves = options.map(() => ({ up: -1, down: -1 }));
+  const last = [-1, -1];
+  options.forEach(({ price }, index) => {
+    let tier: number;
+    try {
+      tier = Number(amount(price) > 0);
+    } catch {
+      return;
+    }
+    const previous = last[tier];
+    if (previous !== -1) {
+      moves[index].up = previous;
+      moves[previous].down = index;
+    }
+    last[tier] = index;
+  });
+  return moves;
+}
+
 export function rule({ type, min, max }: Pick<Group, 'type' | 'min' | 'max'>) {
   if (type === 'automatic') return 'Alle alternativene følger med';
   const unit = type === 'quantity' ? ' totalt' : '';
