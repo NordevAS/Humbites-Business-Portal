@@ -150,7 +150,14 @@
   flex-direction: row;
   gap: 12px;
   margin: 0;
-  pointer-events: none;
+  cursor: text;
+  box-shadow: inset 0 -1px #a18b75;
+}
+.addressCaption {
+  display: block;
+  color: #574638;
+  font-size: 14px;
+  font-weight: 650;
 }
 .addressLabel > svg {
   flex: none;

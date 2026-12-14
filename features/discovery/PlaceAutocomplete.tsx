@@ -167,7 +167,7 @@ export function PlaceAutocomplete({
             <span
               className={
                 standalone
-                  ? 'sr-only'
+                  ? styles.addressCaption
                   : variant === 'search'
                     ? 'field-caption'
                     : undefined
