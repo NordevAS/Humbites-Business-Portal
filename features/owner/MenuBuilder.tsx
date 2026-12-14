@@ -6,6 +6,7 @@ import { formatNok } from '@/domain';
 import { ChoiceGroupForm } from './ChoiceGroupForm';
 import {
   amount,
+  includedFirst,
   languages,
   Language,
   Group,
@@ -64,7 +65,7 @@ export function MenuBuilder({
       const menuBuilder = {
         basePriceMinor: amount(price),
         ...(minimumTotalMinor ? { minimumTotalMinor } : {}),
-        groups: next,
+        groups: next.map(includedFirst),
       };
       onBusy(true);
       const response = await api<{ data: { menuBuilder: MenuPlan } }>(path, {

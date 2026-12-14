@@ -36,3 +36,9 @@ originalteksten igjen. «Prøv menyen» lar deg kontrollere tekstene på begge s
 
 Valggruppen lagrer `names` og `descriptions`, mens hvert alternativ kan ha
 `names`. Feltene er valgfrie objekter med språkkodene `nb` og `en`.
+
+## Rekkefølge på alternativer
+
+Under «Rediger valggruppe» flytter pilene et alternativ opp eller ned blant
+andre inkluderte alternativer eller andre alternativer med tillegg. Ved lagring
+kommer inkluderte alternativer først. Pris, navn og språkversjoner følger med.
