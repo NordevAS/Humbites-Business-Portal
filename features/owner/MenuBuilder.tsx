@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Copy, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import { formatNok } from '@/domain';
@@ -202,34 +202,12 @@ export function MenuBuilder({
         )}
         <fieldset disabled={priceChanged}>
           {groups.map((g, i) => (
-            <section className={s.note} key={i}>
-              <strong>{g.name}</strong>
-              <small>
-                {kinds[g.type][0]} · {rule(g)}
-              </small>
-              {g.description && <p>{g.description}</p>}
-              {g.options.map((o) => (
-                <div className={s.between} key={o.name}>
-                  <span>{o.name}</span>
-                  <span>{cost(g, o.priceMinor)}</span>
-                </div>
-              ))}
-              <div className={s.actions}>
-                <button onClick={() => edit(i)}>Rediger</button>
-                <button
-                  aria-label={'Dupliser ' + g.name}
-                  onClick={() => {
-                    const next = groups.slice();
-                    next.splice(i + 1, 0, {
-                      ...g,
-                      name: g.name.slice(0, 92) + ' (kopi)',
-                    });
-                    void persist(next);
-                  }}
-                >
-                  <Copy size={16} />
-                  Dupliser
-                </button>
+            <div key={i} className={s.groupRow}>
+              <div
+                className={s.move}
+                role="group"
+                aria-label={'Flytt ' + g.name}
+              >
                 {[-1, 1].map((n) => (
                   <button
                     key={n}
@@ -240,25 +218,86 @@ export function MenuBuilder({
                     {n === 1 ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
                   </button>
                 ))}
-                <button
-                  aria-label={'Slett ' + g.name}
-                  onClick={async () => {
-                    if (
-                      await confirm({
-                        title: 'Slette valggruppen?',
-                        message:
-                          g.name + ' og alle alternativene i gruppen fjernes.',
-                        confirmLabel: 'Slett',
-                      })
-                    )
-                      void persist(groups.filter((_, j) => i !== j));
-                  }}
-                >
-                  <Trash2 size={16} />
-                  Slett
-                </button>
               </div>
-            </section>
+              <section className={s.note} data-inactive={g.enabled === false}>
+                <div className={s.between}>
+                  <strong>{g.name}</strong>
+                  {g.enabled === false && (
+                    <span className={s.hiddenBadge}>
+                      Deaktivert · skjult for kunder
+                    </span>
+                  )}
+                </div>
+                <small>
+                  {kinds[g.type][0]} · {rule(g)}
+                </small>
+                {g.description && <p>{g.description}</p>}
+                {g.options.map((o) => (
+                  <div className={s.between} key={o.name}>
+                    <span>{o.name}</span>
+                    <span>{cost(g, o.priceMinor)}</span>
+                  </div>
+                ))}
+                <div className={s.actions}>
+                  <button onClick={() => edit(i)}>Rediger</button>
+                  <button
+                    aria-label={'Dupliser ' + g.name}
+                    onClick={() => {
+                      const next = groups.slice();
+                      next.splice(i + 1, 0, {
+                        ...g,
+                        name: g.name.slice(0, 92) + ' (kopi)',
+                      });
+                      void persist(next);
+                    }}
+                  >
+                    <Copy size={16} />
+                    Dupliser
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={
+                      (g.enabled === false ? 'Aktiver ' : 'Deaktiver ') + g.name
+                    }
+                    onClick={() => {
+                      const next = groups.slice();
+                      next[i] = { ...g, enabled: g.enabled === false };
+                      void persist(next);
+                    }}
+                  >
+                    {g.enabled === false ? (
+                      <>
+                        <Eye size={16} />
+                        Aktiver
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff size={16} />
+                        Deaktiver
+                      </>
+                    )}
+                  </button>
+                  <button
+                    aria-label={'Slett ' + g.name}
+                    onClick={async () => {
+                      if (
+                        await confirm({
+                          title: 'Slette valggruppen?',
+                          message:
+                            g.name +
+                            ' og alle alternativene i gruppen fjernes.',
+                          confirmLabel: 'Slett',
+                        })
+                      )
+                        void persist(groups.filter((_, j) => i !== j));
+                    }}
+                  >
+                    <Trash2 size={16} />
+                    Slett
+                  </button>
+                </div>
+              </section>
+            </div>
           ))}
           <div className={s.actions}>
             <button className={s.primary} onClick={() => edit(groups.length)}>
@@ -302,8 +341,8 @@ function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
           }
         />
       </label>
-      {plan.groups.map((g, i) => {
-        const { counts, count, valid } = rows[i];
+      {!rows.length && <small>Ingen aktive valggrupper.</small>}
+      {rows.map(({ group: g, counts, count, valid }, i) => {
         function choose(j: number, n: number) {
           const next = choices.slice();
           next[i] = counts.map((v, k) =>

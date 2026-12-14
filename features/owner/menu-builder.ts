@@ -10,6 +10,7 @@ export const kinds = {
   ],
 };
 export type Group = {
+  enabled?: boolean;
   name: string;
   description: string;
   type: keyof typeof kinds;
@@ -76,19 +77,21 @@ export function preview(
 ) {
   let perPerson = plan.basePriceMinor;
   let fixed = fixedFeeMinor;
-  const rows = plan.groups.map((group, i) => {
-    const counts = group.options.map((_, j) =>
-      group.type === 'automatic' ? 1 : (choices[i]?.[j] ?? 0),
-    );
-    const count = counts.reduce((a, b) => a + b, 0);
-    const valid =
-      count >= group.min && (group.max === null || count <= group.max);
-    group.options.forEach((o, j) => {
-      if (group.type === 'quantity') fixed += o.priceMinor * counts[j];
-      else perPerson += o.priceMinor * counts[j];
+  const rows = plan.groups
+    .filter((group) => group.enabled !== false)
+    .map((group, i) => {
+      const counts = group.options.map((_, j) =>
+        group.type === 'automatic' ? 1 : (choices[i]?.[j] ?? 0),
+      );
+      const count = counts.reduce((a, b) => a + b, 0);
+      const valid =
+        count >= group.min && (group.max === null || count <= group.max);
+      group.options.forEach((o, j) => {
+        if (group.type === 'quantity') fixed += o.priceMinor * counts[j];
+        else perPerson += o.priceMinor * counts[j];
+      });
+      return { group, counts, count, valid };
     });
-    return { counts, count, valid };
-  });
   const regular = fixed + perPerson * guests;
   const minimum = plan.minimumTotalMinor ?? 0;
   const included = perPerson

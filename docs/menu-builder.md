@@ -19,3 +19,10 @@ Ved 125 kr per person og 5 000 kr i minstepris uten andre kostnader dekker
 minsteprisen opptil 40 personer. For 41 personer blir summen 5 125 kr.
 
 Lagring krever en backend som støtter feltet. Aktiver den før bedriftsportalen.
+
+## Sesongvarer
+
+Pilene til venstre flytter en gruppe opp eller ned. Deaktiver skjuler gruppen
+for kunder og fjerner den fra forhåndsvisning og prisberegning. Alternativene,
+reglene og plasseringen beholdes. Velg Aktiver for å vise gruppen igjen.
+Grupper uten feltet `enabled` er aktive.

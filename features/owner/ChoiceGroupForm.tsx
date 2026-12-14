@@ -75,6 +75,7 @@ export function ChoiceGroupForm({
         e.preventDefault();
         try {
           const group = {
+            enabled: initial?.enabled ?? true,
             name: name.trim(),
             description: description.trim(),
             type,

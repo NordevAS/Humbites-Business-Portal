@@ -93,3 +93,21 @@ test('extras and transport count towards the minimum', () => {
   assert.equal(result.total, 530000);
   assert.equal(preview(plan, 10, [[0, 1]], 50000).total, 500000);
 });
+
+test('disabled seasonal groups do not affect prices or the position of active choices', () => {
+  const seasonal: Group = {
+    ...group,
+    name: 'Jul',
+    enabled: false,
+    type: 'automatic',
+    min: 2,
+  };
+  const plan = { basePriceMinor: 12500, groups: [seasonal, group] };
+  const result = preview(plan, 10, [[0, 1]]);
+  assert.equal(result.total, 160000);
+  assert.deepEqual(result.rows.map(row => row.group.name), ['Tilbehør']);
+  assert.equal(result.rows[0].valid, true);
+  assert.equal(preview(plan, 10, []).total, 125000);
+  seasonal.enabled = true;
+  assert.equal(preview(plan, 10, []).total, 160000);
+});

@@ -189,3 +189,43 @@
 .example strong {
   font-size: 1.15rem;
 }
+
+.groupRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.move {
+  display: grid;
+  gap: 8px;
+}
+.builder .move button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.note[data-inactive='true'] {
+  background: #f7f4ee;
+  border-style: dashed;
+  border-color: #b8ab98;
+}
+.hiddenBadge {
+  background: #e9e2d6;
+  color: #544839;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+@container (max-width: 500px) {
+  .groupRow {
+    gap: 6px;
+  }
+  .groupRow .note {
+    padding: 10px;
+  }
+  .builder .move button {
+    width: 36px;
+  }
+}
