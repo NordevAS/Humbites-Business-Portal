@@ -20,7 +20,7 @@ import s from './MenuBuilder.module.css';
 
 export function MenuBuilder({
   initial,
-  fixedFeeMinor,
+  fixedFeeMinor: initialFeeMinor,
   path,
   busy,
   onBusy,
@@ -36,6 +36,8 @@ export function MenuBuilder({
   onSaved: () => Promise<void>;
 }) {
   const confirm = useConfirmation();
+  const [fixedFeeMinor, setFixedFeeMinor] = useState(initialFeeMinor);
+  const [fee, setFee] = useState(kroner(initialFeeMinor));
   const [plan, setPlan] = useState(initial);
   const [minimum, setMinimum] = useState(
     kroner(initial.minimumTotalMinor ?? 0),
@@ -48,8 +50,11 @@ export function MenuBuilder({
   const [show, setShow] = useState(false);
   const { groups } = plan;
   const savedMinimum = kroner(plan.minimumTotalMinor ?? 0);
+  const feeChanged = fee !== kroner(fixedFeeMinor);
   const priceChanged =
-    price !== kroner(plan.basePriceMinor) || minimum !== savedMinimum;
+    feeChanged ||
+    price !== kroner(plan.basePriceMinor) ||
+    minimum !== savedMinimum;
   function edit(i?: number) {
     setEditing(i);
     setError('');
@@ -67,14 +72,22 @@ export function MenuBuilder({
         ...(minimumTotalMinor ? { minimumTotalMinor } : {}),
         groups: next.map(includedFirst),
       };
+      const feeMinor = amount(fee);
       onBusy(true);
-      const response = await api<{ data: { menuBuilder: MenuPlan } }>(path, {
+      const response = await api<{
+        data: { menuBuilder: MenuPlan; fixedFeeMinor: number };
+      }>(path, {
         method: 'PATCH',
-        body: JSON.stringify({ menuBuilder }),
+        body: JSON.stringify({
+          menuBuilder,
+          ...(feeChanged ? { fixedFeeMinor: feeMinor } : {}),
+        }),
       });
       const saved = response.data.menuBuilder;
       if (!saved) throw Error('Serveren støtter ikke valggrupper ennå.');
       setPlan(saved);
+      setFixedFeeMinor(response.data.fixedFeeMinor);
+      setFee(kroner(response.data.fixedFeeMinor));
       setPrice(kroner(saved.basePriceMinor));
       setMinimum(kroner(saved.minimumTotalMinor ?? 0));
       setEditing(undefined);
@@ -139,7 +152,8 @@ export function MenuBuilder({
                 setNotice('');
                 onDirty(
                   e.target.value !== kroner(plan.basePriceMinor) ||
-                    minimum !== savedMinimum,
+                    minimum !== savedMinimum ||
+                    feeChanged,
                 );
               }}
             />
@@ -155,7 +169,24 @@ export function MenuBuilder({
                 setNotice('');
                 onDirty(
                   e.target.value !== savedMinimum ||
-                    price !== kroner(plan.basePriceMinor),
+                    price !== kroner(plan.basePriceMinor) ||
+                    feeChanged,
+                );
+              }}
+            />
+          </label>
+          <label>
+            Leiepris inkl. transport og rigg (NOK)
+            <input
+              inputMode="decimal"
+              value={fee}
+              onChange={(e) => {
+                setFee(e.target.value);
+                setNotice('');
+                onDirty(
+                  e.target.value !== kroner(fixedFeeMinor) ||
+                    price !== kroner(plan.basePriceMinor) ||
+                    minimum !== savedMinimum,
                 );
               }}
             />
@@ -166,12 +197,7 @@ export function MenuBuilder({
           transport og rigg teller med. Kunden betaler minst beløpet du angir,
           også for små selskaper.
         </small>
-        <PricingExample
-          price={price}
-          minimum={minimum}
-          plan={plan}
-          fee={fixedFeeMinor}
-        />
+        <PricingExample price={price} minimum={minimum} plan={plan} fee={fee} />
         <div className={s.actions}>
           <button
             className={s.primary}
@@ -185,6 +211,7 @@ export function MenuBuilder({
               onClick={() => {
                 setPrice(kroner(plan.basePriceMinor));
                 setMinimum(savedMinimum);
+                setFee(kroner(fixedFeeMinor));
                 onDirty(false);
                 setError('');
               }}
@@ -447,10 +474,12 @@ function PricingExample({
   price: string;
   minimum: string;
   plan: MenuPlan;
-  fee: number;
+  fee: string;
 }) {
   let draft: MenuPlan;
+  let feeMinor: number;
   try {
+    feeMinor = amount(fee);
     draft = {
       ...plan,
       basePriceMinor: amount(price),
@@ -460,7 +489,7 @@ function PricingExample({
     return null;
   }
   if (!draft.minimumTotalMinor) return null;
-  const { included, perPerson, fixed, total } = preview(draft, 1, [], fee);
+  const { included, perPerson, fixed, total } = preview(draft, 1, [], feeMinor);
   const next = included + 1;
   return (
     <section className={s.example} aria-live="polite">
@@ -477,7 +506,7 @@ function PricingExample({
       {included > 0 && (
         <span>
           Fra person nummer {next} betaler kunden beregnet pris. {next} personer
-          koster {formatNok(preview(draft, next, [], fee).total)}.
+          koster {formatNok(preview(draft, next, [], feeMinor).total)}.
         </span>
       )}
       <small>
