@@ -263,3 +263,21 @@
     width: 36px;
   }
 }
+
+.languages {
+  border: 1px solid #ded3c4;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fffdfa;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.languages summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.languages > div {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}

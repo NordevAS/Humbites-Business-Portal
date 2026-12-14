@@ -6,6 +6,8 @@ import { formatNok } from '@/domain';
 import { ChoiceGroupForm } from './ChoiceGroupForm';
 import {
   amount,
+  languages,
+  Language,
   Group,
   kinds,
   kroner,
@@ -324,12 +326,26 @@ function cost(group: Group, price: number) {
     : 'Inkludert';
 }
 function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
+  const [lang, setLang] = useState<Language>('nb');
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
   const { rows, total, regular } = preview(plan, guests, choices, fee);
   return (
     <section className={s.note}>
       <h3>Forhåndsvisning</h3>
+      <label>
+        Språk for menytekster
+        <select
+          value={lang}
+          onChange={(e) => setLang(e.target.value as Language)}
+        >
+          {Object.entries(languages).map(([code, label]) => (
+            <option key={code} value={code}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
       <label>
         Antall personer
         <input
@@ -355,8 +371,8 @@ function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
         }
         return (
           <fieldset key={i}>
-            <strong>{g.name}</strong>
-            {g.description}
+            <strong>{g.names?.[lang] ?? g.name}</strong>
+            {g.descriptions?.[lang] ?? g.description}
             <small>{rule(g)}</small>
             {g.options.map((o, j) => {
               const limit =
@@ -365,7 +381,7 @@ function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
                   : g.max - count + counts[j];
               return (
                 <label className={s.between} key={j}>
-                  {o.name} · {cost(g, o.priceMinor)}
+                  {o.names?.[lang] ?? o.name} · {cost(g, o.priceMinor)}
                   {g.type === 'quantity' ? (
                     <input
                       type="number"

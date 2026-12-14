@@ -26,3 +26,13 @@ Pilene til venstre flytter en gruppe opp eller ned. Deaktiver skjuler gruppen
 for kunder og fjerner den fra forhåndsvisning og prisberegning. Alternativene,
 reglene og plasseringen beholdes. Velg Aktiver for å vise gruppen igjen.
 Grupper uten feltet `enabled` er aktive.
+
+## Flere språk
+
+Åpne en valggruppe og utvid «Flere språk» under alternativene. Velg norsk eller
+engelsk og fyll inn gruppenavn, beskrivelse og navn på alternativene der du
+ønsker egne tekster. Du kan bytte språk før du lagrer. Tøm et felt for å bruke
+originalteksten igjen. «Prøv menyen» lar deg kontrollere tekstene på begge språk.
+
+Valggruppen lagrer `names` og `descriptions`, mens hvert alternativ kan ha
+`names`. Feltene er valgfrie objekter med språkkodene `nb` og `en`.

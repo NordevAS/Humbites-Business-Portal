@@ -9,14 +9,27 @@ export const kinds = {
     'Alle alternativene følger med i bestillingen.',
   ],
 };
+export const languages = { nb: 'Norsk', en: 'Engelsk' };
+export type Language = keyof typeof languages;
+export type MenuTexts = Partial<Record<Language, string>>;
+export function cleanTexts(texts: MenuTexts) {
+  const result: MenuTexts = {};
+  for (const lang of Object.keys(languages) as Language[]) {
+    const value = texts[lang]?.trim();
+    if (value) result[lang] = value;
+  }
+  return Object.keys(result).length ? result : undefined;
+}
 export type Group = {
+  names?: MenuTexts;
+  descriptions?: MenuTexts;
   enabled?: boolean;
   name: string;
   description: string;
   type: keyof typeof kinds;
   min: number;
   max: number | null;
-  options: { name: string; priceMinor: number }[];
+  options: { name: string; names?: MenuTexts; priceMinor: number }[];
 };
 export type MenuPlan = {
   basePriceMinor: number;
@@ -60,6 +73,15 @@ export function validate(group: Group) {
     options.length
   )
     throw Error('Gi hvert alternativ et unikt navn.');
+  for (const lang of Object.keys(languages) as Language[]) {
+    const labels = options.map((o) =>
+      (o.names?.[lang] ?? o.name).trim().toLowerCase(),
+    );
+    if (new Set(labels).size !== labels.length)
+      throw Error(
+        'Gi alternativene ulike navn på ' + languages[lang].toLowerCase() + '.',
+      );
+  }
   if (
     !Number.isSafeInteger(min) ||
     min < 0 ||
