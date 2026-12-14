@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   amount,
+  cleanTexts,
   rule,
   preview,
   validate,
@@ -105,9 +106,26 @@ test('disabled seasonal groups do not affect prices or the position of active ch
   const plan = { basePriceMinor: 12500, groups: [seasonal, group] };
   const result = preview(plan, 10, [[0, 1]]);
   assert.equal(result.total, 160000);
-  assert.deepEqual(result.rows.map(row => row.group.name), ['Tilbehør']);
+  assert.deepEqual(
+    result.rows.map((row) => row.group.name),
+    ['Tilbehør'],
+  );
   assert.equal(result.rows[0].valid, true);
   assert.equal(preview(plan, 10, []).total, 125000);
   seasonal.enabled = true;
   assert.equal(preview(plan, 10, []).total, 160000);
+});
+
+test('empty translations revert to the original and names stay distinct in each language', () => {
+  assert.equal(cleanTexts({ en: '  ', nb: '' }), undefined);
+  assert.deepEqual(cleanTexts({ en: '  Salad ', nb: '' }), { en: 'Salad' });
+  assert.throws(() =>
+    validate({
+      ...group,
+      options: [
+        { ...group.options[0], names: { en: 'Brød' } },
+        group.options[1],
+      ],
+    }),
+  );
 });

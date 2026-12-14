@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { CircleDot, ListChecks, Hash, CheckCheck } from 'lucide-react';
-import { amount, Group, kinds, kroner, rule, validate } from './menu-builder';
+import {
+  cleanTexts,
+  Language,
+  languages,
+  MenuTexts,
+  amount,
+  Group,
+  kinds,
+  kroner,
+  rule,
+  validate,
+} from './menu-builder';
 import s from './MenuBuilder.module.css';
 
 const icons = {
@@ -9,7 +20,7 @@ const icons = {
   quantity: Hash,
   automatic: CheckCheck,
 };
-const blank = { name: '', price: '0' };
+const blank = { name: '', price: '0', names: {} as MenuTexts };
 export function ChoiceGroupForm({
   initial,
   save,
@@ -27,6 +38,11 @@ export function ChoiceGroupForm({
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
+  const [language, setLanguage] = useState<Language>('en');
+  const [names, setNames] = useState<MenuTexts>(initial?.names ?? {});
+  const [descriptions, setDescriptions] = useState<MenuTexts>(
+    initial?.descriptions ?? {},
+  );
   const [type, setType] = useState<Group['type']>(initial?.type ?? 'single');
   const [required, setRequired] = useState(initial ? initial.min > 0 : true);
   const [limit, setLimit] = useState(
@@ -41,6 +57,7 @@ export function ChoiceGroupForm({
   const [options, setOptions] = useState(
     initial?.options.map((o) => ({
       name: o.name,
+      names: o.names ?? {},
       price: kroner(o.priceMinor),
     })) ?? [blank],
   );
@@ -67,7 +84,8 @@ export function ChoiceGroupForm({
   return (
     <form
       className={s.panel}
-      onChange={() => {
+      onChange={(e) => {
+        if (e.target instanceof HTMLSelectElement) return;
         changed();
         setMessage('');
       }}
@@ -77,12 +95,15 @@ export function ChoiceGroupForm({
           const group = {
             enabled: initial?.enabled ?? true,
             name: name.trim(),
+            names: cleanTexts(names),
+            descriptions: cleanTexts(descriptions),
             description: description.trim(),
             type,
             min,
             max,
             options: options.map((o) => ({
               name: o.name.trim(),
+              names: cleanTexts(o.names),
               priceMinor: amount(o.price),
             })),
           };
@@ -241,6 +262,71 @@ export function ChoiceGroupForm({
             + Nytt alternativ
           </button>
         </div>
+        <details className={s.languages}>
+          <summary>Flere språk (valgfritt)</summary>
+          <div>
+            <small>
+              Legg inn egne tekster for hvert språk. Tomme felt viser
+              originalteksten. Pris og valgregler er felles.
+            </small>
+            <label>
+              Språk
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
+              >
+                {Object.entries(languages).map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Navn på valggruppe
+              <input
+                lang={language}
+                maxLength={100}
+                placeholder={name}
+                value={names[language] ?? ''}
+                onChange={(e) =>
+                  setNames({ ...names, [language]: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              Beskrivelse
+              <textarea
+                lang={language}
+                maxLength={500}
+                placeholder={description}
+                value={descriptions[language] ?? ''}
+                onChange={(e) =>
+                  setDescriptions({
+                    ...descriptions,
+                    [language]: e.target.value,
+                  })
+                }
+              />
+            </label>
+            {options.map((o, i) => (
+              <label key={i}>
+                {o.name || 'Alternativ ' + (i + 1)}
+                <input
+                  lang={language}
+                  maxLength={100}
+                  placeholder={o.name}
+                  value={o.names[language] ?? ''}
+                  onChange={(e) =>
+                    patch(i, {
+                      names: { ...o.names, [language]: e.target.value },
+                    })
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        </details>
         {(message || error) && <p role="alert">{message || error}</p>}
         <button className={s.primary}>
           {busy
