@@ -29,7 +29,7 @@ export function resolveTarget(method: string, path: string): Target | null {
       auth: 'guest',
       bookingId: guest[1],
     };
-  if (method === 'GET' && path === 'owner/businesses')
+  if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
   const media = path.match(
     /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
@@ -66,7 +66,7 @@ export function resolveTarget(method: string, path: string): Target | null {
   if (!owner) return null;
   const [, business, truck, section, item, action] = owner;
   const base = `me/businesses/${business}/foodtrucks${truck ? `/${truck}` : ''}`;
-  if (!section && method === 'GET' && !truck)
+  if (!section && ['GET', 'POST'].includes(method) && !truck)
     return { path: base, auth: 'owner' };
   if (!section && method === 'PATCH' && truck)
     return { path: base, auth: 'owner' };
@@ -93,11 +93,7 @@ export function resolveTarget(method: string, path: string): Target | null {
     return { path: `${base}/booking-settings/schedule`, auth: 'owner' };
   if (section === 'schedule-preview' && method === 'POST' && !item)
     return { path: `${base}/schedule-preview`, auth: 'owner' };
-  if (
-    section === 'schedule' &&
-    !item &&
-    ['GET', 'PUT'].includes(method)
-  )
+  if (section === 'schedule' && !item && ['GET', 'PUT'].includes(method))
     return { path: `${base}/schedule`, auth: 'owner' };
   if (section === 'schedule-preview' && method === 'GET' && !item)
     return { path: `${base}/schedule-preview`, auth: 'owner' };
@@ -144,14 +140,18 @@ export function permittedQuery(
   query: URLSearchParams,
 ): string | null {
   if (!query.size) return '';
+  const truckList = /^owner\/businesses\/\d+\/trucks$/.test(path);
   if (
     method !== 'GET' ||
-    !/^owner\/businesses\/\d+\/trucks\/\d+\/bookings$/.test(path)
+    (!truckList &&
+      !/^owner\/businesses\/\d+\/trucks\/\d+\/bookings$/.test(path))
   )
     return null;
   for (const key of query.keys())
     if (
-      !['page', 'limit', 'status', 'q'].includes(key) ||
+      !(
+        truckList ? ['page', 'limit'] : ['page', 'limit', 'status', 'q']
+      ).includes(key) ||
       query.getAll(key).length !== 1
     )
       return null;

@@ -1,10 +1,12 @@
 /** Edits menu assignments and prices through the owner API. Existing quotes may need recalculation after menu changes. */
 'use client';
 import { useConfirmation } from '@/components/ConfirmationProvider';
-import { useEffect, useRef, useState } from 'react';
-import { api, errorMessage, post } from '@/lib/booking/client';
+import { useEffect, useState } from 'react';
+import { api, errorMessage } from '@/lib/booking/client';
 import { formatNok } from '@/domain';
-import { parseMoney } from './SettingsForm';
+import { MenuBuilder } from './MenuBuilder';
+import { emptyMenu, type MenuPlan } from './menu-builder';
+import { DishForm } from './DishForm';
 import { CategoryManager } from './CategoryManager';
 import type { MenuCategory } from '@/domain';
 export type OwnerItem = {
@@ -23,6 +25,10 @@ export type OwnerItem = {
 export function MenuEditor({
   path,
   mediaPath,
+  menuBuilder,
+  businessName,
+  truckName,
+  isDraft,
   items,
   allergens,
   categories,
@@ -32,111 +38,60 @@ export function MenuEditor({
 }: {
   path: string;
   mediaPath: string;
+  menuBuilder?: MenuPlan;
+  businessName: string;
+  truckName: string;
+  isDraft?: boolean;
   items: OwnerItem[];
   allergens: { id: number; name: string }[];
   categories: MenuCategory[];
   onSaved: () => Promise<void>;
-  onDirtyChange?: (dirty: boolean) => void;
-  onBusyChange?: (busy: boolean) => void;
+  onDirtyChange: (dirty: boolean) => void;
+  onBusyChange: (busy: boolean) => void;
 }) {
   const confirm = useConfirmation();
-  const empty = {
-    id: '',
-    name: '',
-    description: '',
-    price: '',
-    enabled: true,
-    allergenIds: [] as number[],
-    categoryIds: [] as number[],
-  };
-  const [form, setForm] = useState(empty);
-  const [baseline, setBaseline] = useState(JSON.stringify(empty));
-  const [menuBusy, setBusy] = useState(false);
-  const [categoryBusy, setCategoryBusy] = useState(false);
+  const [editing, setEditing] = useState<OwnerItem | 'new'>();
+  const [menuDirty, setMenuDirty] = useState(false);
   const [categoryDirty, setCategoryDirty] = useState(false);
-  const busy = menuBusy || categoryBusy;
-  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [gallery, setGallery] = useState<{ id: string | number; url: string; isMain?: boolean }[]>([]);
-  const menuDirty =
-    JSON.stringify(form) !== baseline;
-  const dirty = menuDirty || categoryDirty;
-  const callbacks = useRef({ onDirtyChange, onBusyChange });
-  callbacks.current = { onDirtyChange, onBusyChange };
+  const [error, setError] = useState('');
   useEffect(() => {
-    onDirtyChange?.(dirty);
-  }, [dirty, onDirtyChange]);
+    if (!editing) onDirtyChange(categoryDirty || menuDirty);
+  }, [categoryDirty, menuDirty, editing, onDirtyChange]);
   useEffect(() => {
-    onBusyChange?.(busy);
-  }, [busy, onBusyChange]);
-  useEffect(() => {
-    void api<{ data: typeof gallery }>(`${mediaPath}/images`).then((result) => setGallery(result.data)).catch(() => setGallery([]));
-  }, [mediaPath]);
-  useEffect(
-    () => () => {
-      callbacks.current.onDirtyChange?.(false);
-      callbacks.current.onBusyChange?.(false);
-    },
-    [],
-  );
-  // Reuse the portal's guard for tab/truck navigation, and guard replacing a form here.
-  async function replaceForm(next: typeof empty) {
+    if (!editing) onBusyChange(busy);
+  }, [busy, editing, onBusyChange]);
+  async function open(item: OwnerItem | 'new') {
     if (
-      busy ||
-      (menuDirty &&
-        !(await confirm({
-          title: 'Forkaste menyutkastet?',
-          message:
-            'Du har endringer som ikke er lagret. Avbryt for å beholde dem.',
-          confirmLabel: 'Forkast utkastet',
-        })))
+      categoryDirty &&
+      !(await confirm({
+        title: 'Forkaste kategoriutkastet?',
+        message: 'Endringene i kategorien blir ikke lagret.',
+        confirmLabel: 'Forkast og fortsett',
+      }))
     )
       return;
-    setForm(next);
-    setBaseline(JSON.stringify(next));
-    setError('');
-  }
-  async function savePhoto(id: string | number, imageUrl: string) {
-    setBusy(true);
-    setError('');
-    try {
-      await api(`${path}/${id}`, { method: 'PATCH', body: JSON.stringify({ imageUrl }) });
-      await onSaved();
-      setNotice('Menybildet er oppdatert.');
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
+    setCategoryDirty(false);
     setError('');
     setNotice('');
+    setEditing(item);
+    window.scrollTo(0, 0);
+  }
+  async function refresh(message: string) {
+    setNotice(message);
+    setError('');
+    setBusy(true);
+    onBusyChange(true);
     try {
-      const body = {
-        name: form.name,
-        description: form.description,
-        basePrice: parseMoney(form.price) / 100,
-        enabled: form.enabled,
-        allergenIds: form.allergenIds,
-        categoryIds: form.categoryIds,
-      };
-      if (form.id)
-        await api(`${path}/${form.id}`, {
-          method: 'PATCH',
-          body: JSON.stringify(body),
-        });
-      else await post(path, body);
-      setForm(empty);
-      setBaseline(JSON.stringify(empty));
       await onSaved();
-      setNotice('Menyen er lagret.');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : errorMessage(e));
+    } catch {
+      setError(
+        'Endringen er lagret. Oppdater siden for å hente menyen på nytt.',
+      );
     } finally {
       setBusy(false);
+      onBusyChange(false);
     }
   }
   async function remove(id: string | number) {
@@ -144,226 +99,148 @@ export function MenuEditor({
       busy ||
       !(await confirm({
         title: 'Fjerne retten fra menyen?',
-        message:
-          'Retten tas bort fra denne demotrucken. Lagrede demoforespørsler beholder sitt opprinnelige prisgrunnlag.',
-        confirmLabel: 'Ja, fjern retten',
+        message: 'Retten fjernes fra menyen.',
+        confirmLabel: 'Fjern rett',
       }))
     )
       return;
     setBusy(true);
+    onBusyChange(true);
     setError('');
+    setNotice('');
     try {
       await api(`${path}/${id}`, { method: 'DELETE', body: '{}' });
-      if (form.id === String(id)) {
-        setForm(empty);
-        setBaseline(JSON.stringify(empty));
-      }
-      await onSaved();
+      await refresh('Retten er fjernet.');
     } catch (e) {
       setError(errorMessage(e));
-    } finally {
       setBusy(false);
+      onBusyChange(false);
     }
   }
-  return (
-    <section>
-      <CategoryManager
-        path={path.replace(/\/menu$/, '/menu-categories')}
+  if (editing)
+    return (
+      <DishForm
+        path={path}
+        mediaPath={mediaPath}
+        businessName={businessName}
+        truckName={truckName}
+        isDraft={isDraft}
+        item={editing === 'new' ? undefined : editing}
+        allergens={allergens}
         categories={categories}
-        assignments={items}
-        draftCategoryIds={form.categoryIds}
-        disabled={menuBusy}
-        onSaved={onSaved}
-        onDirtyChange={setCategoryDirty}
-        onBusyChange={setCategoryBusy}
+        onDirtyChange={onDirtyChange}
+        onBusyChange={onBusyChange}
+        onCancel={() => setEditing(undefined)}
+        onSaved={() => {
+          setEditing(undefined);
+          void refresh('Retten er lagret.');
+        }}
       />
-      <div className="service-card">
-        <h2>Truckens meny</h2>
-        <p>
-          Endring av en rett gjelder alle trucks som bruker samme rett. Fjerning
-          her tar den bare bort fra denne trucken.
-        </p>
-        {items.length === 0 && <p>Ingen retter er knyttet til trucken ennå.</p>}
-        {items.map((item) => (
-          <article className="owner-item" key={item.id}>
-            {(item.image || item.imageUrl) && (
-              <img
-                src={item.image || item.imageUrl || undefined}
-                alt={item.name}
-                width="120"
-                height="90"
-                style={{ objectFit: 'cover', borderRadius: 12 }}
-              />
-            )}
-            <h3>{item.name}</h3>
-            <p>
-              {formatNok(item.priceMinor)} / porsjon ·{' '}
-              {item.enabled ? 'Aktiv' : 'Deaktivert'}
-            </p>
-            <p>Allergener: {item.allergens.join(', ') || 'Ikke oppgitt'}</p>
-            <p>
-              Kategorier:{' '}
-              {categories
-                .filter((category) => item.categoryIds?.includes(category.id))
-                .map((category) => category.name)
-                .join(', ') || 'Uten kategori'}
-            </p>
-            <div className="service-actions">
-              <button
-                type="button"
-                disabled={busy}
-                className="button button-secondary"
-                onClick={() =>
-                  void replaceForm({
-                    id: String(item.id),
-                    name: item.name,
-                    description: item.description,
-                    price: String(item.priceMinor / 100),
-                    enabled: item.enabled,
-                    allergenIds: item.allergenIds ?? [],
-                    categoryIds: item.categoryIds ?? [],
-                  })
-                }
-              >
-                Rediger
-              </button>
-              <button
-                type="button"
-                className="text-link"
-                disabled={busy}
-                onClick={() => void remove(item.id)}
-              >
-                Fjern fra trucken
-              </button>
-            </div>
-            <label className="field">
-              <span>Bilde av {item.name}</span>
-              <select defaultValue={item.imageUrl || item.image || ''} onChange={(e) => void savePhoto(item.id, e.target.value)} disabled={busy}>
-                <option value="">Ikke bruk bilde</option>
-                {gallery.map((photo) => <option key={photo.id} value={photo.url}>{photo.isMain ? 'Hovedbilde' : 'Galleri'} · bilde {photo.id}</option>)}
-              </select>
-            </label>
-          </article>
-        ))}
-      </div>
-      <form className="service-card service-form" onSubmit={save}>
-        <h2>{form.id ? 'Rediger rett' : 'Legg til en rett'}</h2>
-        {menuDirty && <p role="status">Ulagret menyutkast</p>}
-        {error && (
-          <p role="alert" className="service-banner error">
-            {error}
-          </p>
-        )}
+    );
+  return (
+    <section className="menu-list-editor">
+      <MenuBuilder
+        initial={menuBuilder ?? emptyMenu}
+        path={path.replace(/\/menu$/, '/booking-settings')}
+        busy={busy}
+        locked={categoryDirty}
+        onDirty={setMenuDirty}
+        onBusy={setBusy}
+        items={items}
+        onSaved={onSaved}
+      />
+      <fieldset
+        disabled={menuDirty}
+        style={{
+          border: 0,
+          padding: 0,
+          margin: 0,
+          minWidth: 0,
+          display: 'grid',
+          gap: 16,
+        }}
+      >
+        <h2>Retter og kategorier</h2>
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={busy || menuDirty}
+          onClick={() => void open('new')}
+        >
+          + Ny rett
+        </button>
         {notice && (
-          <p role="status" className="service-banner">
+          <p className="service-banner" role="status">
             {notice}
           </p>
         )}
-        <label className="field">
-          <span>Navn</span>
-          <input
-            required
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-        </label>
-        <label className="field">
-          <span>Beskrivelse</span>
-          <textarea
-            required
-            rows={3}
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-        </label>
-        <label className="field">
-          <span>Pris per porsjon (NOK)</span>
-          <input
-            required
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.price}
-            onChange={(e) => setForm({ ...form, price: e.target.value })}
-          />
-        </label>
-        <fieldset disabled={busy}>
-          <legend>Kategorier</legend>
-          <p>Ingen valgte kategorier viser retten under «Uten kategori».</p>
-          {categories.map((category) => (
-            <label
-              key={category.id}
-              style={{ display: 'block', margin: '.5rem 0' }}
-            >
-              <input
-                style={{ width: 'auto' }}
-                type="checkbox"
-                checked={form.categoryIds.includes(category.id)}
-                onChange={(event) =>
-                  setForm({
-                    ...form,
-                    categoryIds: event.target.checked
-                      ? [...form.categoryIds, category.id]
-                      : form.categoryIds.filter((id) => id !== category.id),
-                  })
-                }
-              />{' '}
-              {category.name}
-            </label>
-          ))}
-        </fieldset>
-        <fieldset>
-          <legend>Allergener</legend>
-          <p>
-            Oppgi alle kjente allergener. Et tomt valg blir vist som «ikke
-            oppgitt».
+        {error && (
+          <p className="service-banner error" role="alert">
+            {error}
           </p>
-          {allergens.map((option) => (
-            <label
-              key={option.id}
-              style={{ display: 'block', margin: '.5rem 0' }}
-            >
-              <input
-                style={{ width: 'auto' }}
-                type="checkbox"
-                checked={form.allergenIds.includes(option.id)}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    allergenIds: e.target.checked
-                      ? [...form.allergenIds, option.id]
-                      : form.allergenIds.filter((id) => id !== option.id),
-                  })
-                }
-              />{' '}
-              {option.name}
-            </label>
+        )}
+        <div className="service-card">
+          <h2>Matvognens meny</h2>
+          <p>Endringer i en rett gjelder alle matvogner som bruker den.</p>
+          {!items.length && <p>Ingen retter er lagt til ennå.</p>}
+          {items.map((item) => (
+            <article className="owner-item" key={item.id}>
+              {(item.image || item.imageUrl) && (
+                <img
+                  src={item.image || item.imageUrl || undefined}
+                  alt={item.name}
+                  width={120}
+                  height={90}
+                  style={{ objectFit: 'cover', borderRadius: 12 }}
+                />
+              )}
+              <h3>{item.name}</h3>
+              <p>
+                {item.priceMinor
+                  ? `+ ${formatNok(item.priceMinor)} per person`
+                  : 'Inkludert'}{' '}
+                · {item.enabled ? 'Aktiv' : 'Deaktivert'}
+              </p>
+              <p>Allergener: {item.allergens.join(', ') || 'Ikke oppgitt'}</p>
+              <p>
+                Kategorier:{' '}
+                {categories
+                  .filter((c) => item.categoryIds?.includes(c.id))
+                  .map((c) => c.name)
+                  .join(', ') || 'Uten kategori'}
+              </p>
+              <div className="service-actions">
+                <button
+                  type="button"
+                  disabled={busy || menuDirty}
+                  className="button button-secondary"
+                  onClick={() => void open(item)}
+                >
+                  Rediger
+                </button>
+                <button
+                  type="button"
+                  disabled={busy || menuDirty}
+                  className="text-link"
+                  onClick={() => void remove(item.id)}
+                >
+                  Fjern fra menyen
+                </button>
+              </div>
+            </article>
           ))}
-        </fieldset>
-        <label>
-          <input
-            style={{ width: 'auto' }}
-            type="checkbox"
-            checked={form.enabled}
-            onChange={(e) => setForm({ ...form, enabled: e.target.checked })}
-          />{' '}
-          Retten kan bestilles
-        </label>
-        <div className="service-actions">
-          <button disabled={busy} className="button button-primary">
-            {busy ? 'Lagrer …' : 'Lagre rett'}
-          </button>
-          {(form.id || menuDirty) && (
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => void replaceForm(empty)}
-            >
-              Avbryt redigering
-            </button>
-          )}
         </div>
-      </form>
+        <CategoryManager
+          path={path.replace(/\/menu$/, '/menu-categories')}
+          categories={categories}
+          assignments={items}
+          draftCategoryIds={[]}
+          disabled={busy || menuDirty}
+          onSaved={onSaved}
+          onDirtyChange={setCategoryDirty}
+          onBusyChange={setBusy}
+        />
+      </fieldset>
     </section>
   );
 }

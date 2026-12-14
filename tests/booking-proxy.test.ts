@@ -371,3 +371,102 @@ test('production live requires canonical HTTPS and forwards only configured prot
       else Object.assign(process.env, { NODE_ENV: previous });
     }
   }));
+
+test('business creation requires an owner session and forwards CSRF and contact details', async () =>
+  environment(async () => {
+    const path = 'owner/businesses';
+    const body = {
+      name: 'Test AS',
+      organizationNumber: '123456789',
+      email: 'test@example.com',
+      phoneNumber: '+4791234567',
+    };
+    assert.equal((await POST(request(path, body), context(path))).status, 401);
+    assert.equal(resolveTarget('DELETE', path), null);
+    globalThis.fetch = async (url, init) => {
+      if (String(url).endsWith('/auth/csrf'))
+        return Response.json({ csrfToken: 'test-csrf' });
+      assert.ok(String(url).endsWith('/me/businesses'));
+      assert.equal(init?.method, 'POST');
+      const headers = new Headers(init?.headers);
+      assert.equal(headers.get('Cookie'), 'connect.sid=test');
+      assert.equal(headers.get('X-CSRF-Token'), 'test-csrf');
+      assert.deepEqual(JSON.parse(String(init?.body)), body);
+      return Response.json({ data: { ...body, id: 7 } }, { status: 201 });
+    };
+    const res = await POST(
+      request(path, body, {
+        Cookie: 'humbites_owner_session=connect.sid%3Dtest',
+      }),
+      context(path),
+    );
+    assert.equal(res.status, 201);
+    assert.deepEqual(await res.json(), { data: { ...body, id: 7 } });
+  }));
+
+test('only the owner truck collection accepts truck creation', () => {
+  assert.deepEqual(resolveTarget('POST', 'owner/businesses/12/trucks'), {
+    auth: 'owner',
+    path: 'me/businesses/12/foodtrucks',
+  });
+  assert.equal(resolveTarget('POST', 'owner/businesses/12/trucks/3'), null);
+});
+
+test('portal relays owner photos without exposing the signed URL or forwarding cookies', async () =>
+  environment(async () => {
+    const path = 'owner/businesses/1/trucks/2/media/images';
+    const upload = (purpose: string, body: Uint8Array) =>
+      POST(
+        new NextRequest(`${origin}/api/booking/${path}`, {
+          method: 'POST',
+          headers: {
+            Origin: origin,
+            Cookie: 'humbites_owner_session=connect.sid%3Dtest',
+            'Content-Type': 'image/png',
+            'X-Image-Purpose': purpose,
+          },
+          body: new Uint8Array(body),
+        }),
+        context(path),
+      );
+    let url = 'https://test.r2.cloudflarestorage.com/file?signature=mock';
+    let status = 200;
+    let puts = 0;
+    const bytes = new Uint8Array([137, 80, 78, 71]);
+    globalThis.fetch = async (input, init) => {
+      if (String(input).endsWith('/auth/csrf'))
+        return Response.json({ csrfToken: 'csrf' });
+      if (String(input).endsWith('/foodtrucks/2/images')) {
+        assert.equal(new Headers(init?.headers).get('X-CSRF-Token'), 'csrf');
+        assert.deepEqual(JSON.parse(String(init?.body)), {
+          contentType: 'image/png',
+          contentLength: bytes.length,
+          purpose: 'GALLERY',
+        });
+        return Response.json({ data: { id: 42, uploadUrl: url } });
+      }
+      assert.equal(String(input), url);
+      assert.equal(init?.method, 'PUT');
+      assert.equal(init?.redirect, 'manual');
+      assert.deepEqual(
+        [...new Headers(init?.headers)],
+        [['content-type', 'image/png']],
+      );
+      assert.deepEqual(init?.body, bytes);
+      puts++;
+      return new Response(null, { status });
+    };
+    const result = await upload('GALLERY', bytes);
+    assert.deepEqual(await result.json(), { data: { id: 42 } });
+    status = 307;
+    const redirected = await upload('GALLERY', bytes);
+    assert.equal(redirected.status, 502);
+    assert.match(await redirected.text(), /STORAGE_REJECTED/);
+    status = 403;
+    assert.equal((await upload('GALLERY', bytes)).status, 502);
+    url = 'https://example.org/untrusted';
+    assert.equal((await upload('GALLERY', bytes)).status, 502);
+    assert.equal((await upload('LOGO', new Uint8Array(5242881))).status, 413);
+    assert.equal((await upload('GALLERY', new Uint8Array())).status, 400);
+    assert.equal(puts, 3);
+  }));

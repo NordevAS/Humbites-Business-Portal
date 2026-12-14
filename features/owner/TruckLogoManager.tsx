@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { api, errorMessage } from '@/lib/booking/client';
-import { uploadPhoto } from './ImageManager';
+import { uploadPhoto } from './truck-photos';
 
 export function TruckLogoManager({ path, logoUrl, onSaved }: { path: string; logoUrl?: string | null; onSaved: () => Promise<void> | void }) {
   const [file, setFile] = useState<File | null>(null);

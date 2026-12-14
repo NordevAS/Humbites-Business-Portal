@@ -56,7 +56,7 @@ function initialLocation(truck: TruckLocation | undefined): EventLocation {
   };
 }
 
-function detailsFromLocation(location: EventLocation): LocationFields {
+export function detailsFromLocation(location: EventLocation): LocationFields {
   const label = location.label.trim();
   const addressLabel = label.replace(/^Ved\s+/i, '');
   const match = /^(.*?),\s*(\d{4})\s+([^,]+?)(?:,\s*(.+))?$/.exec(addressLabel);
@@ -131,7 +131,9 @@ export function TruckLocationForm({
 }: {
   path: string;
   initial: TruckLocation | undefined;
-  onSaved: () => void;
+  onSaved: (
+    truck: TruckLocation & { id: string | number; name?: string },
+  ) => void;
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
@@ -239,7 +241,9 @@ export function TruckLocationForm({
     setBusy(true);
     setError('');
     try {
-      const result = await api<{ data: TruckLocation }>(path, {
+      const result = await api<{
+        data: TruckLocation & { id: string | number; name?: string };
+      }>(path, {
         method: 'PATCH',
         body: JSON.stringify({
           address: fields.address.trim(),
@@ -258,7 +262,7 @@ export function TruckLocationForm({
       setBaseline(nextValue);
       setFields(nextFields);
       setLocation(nextLocation);
-      onSaved();
+      onSaved(result.data);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : errorMessage(cause));
       restoreSavedLocation();

@@ -1,0 +1,255 @@
+.page {
+  --paper: #fcf7eb;
+  --surface: #fffcf8;
+  --line: #dfd3c1;
+  --text: #30261c;
+  --muted: #76695d;
+  color: var(--text);
+  padding: 32px 0 52px;
+  container-type: inline-size;
+}
+.page p {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.5;
+}
+.page .crumb {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin: 18px 0 14px;
+  letter-spacing: -0.035em;
+  outline: none;
+}
+.card,
+.pricing {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.card {
+  display: grid;
+  gap: 26px;
+  margin-top: 16px;
+  padding: clamp(16px, 2vw, 26px);
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.inputs {
+  display: grid;
+  gap: 17px;
+  align-content: start;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 650;
+}
+.field > input,
+.field textarea,
+.field summary {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  background: var(--paper);
+  color: var(--text);
+  min-height: 42px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  font: inherit;
+  font-weight: 400;
+}
+.field textarea {
+  resize: vertical;
+}
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--muted);
+}
+.field summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  padding: 12px;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.choices label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.card input[type='checkbox'],
+.card input[type='radio'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--text);
+}
+.photo {
+  position: relative;
+  background: var(--paper);
+  border: 1.5px dashed #b99f80;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.photo label {
+  min-height: 215px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.photo input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.photo span,
+.card small,
+.pricing span,
+.card p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo button {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border: none;
+  border-radius: 50%;
+  background: white;
+  padding: 8px;
+  display: flex;
+}
+.photo:is(:focus-within, :hover, [data-drag='true']) {
+  background: #fff2c1;
+  border-color: #b4810a;
+}
+.gallery {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.gallery summary,
+.card button {
+  cursor: pointer;
+}
+.gallery button {
+  padding: 0;
+  margin: 6px 6px 0 0;
+  border: none;
+}
+.gallery img {
+  width: 65px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.pricing legend {
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.pricing > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pricing label {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 13px 15px;
+  display: grid;
+  gap: 4px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.pricing strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+.pricing label[data-active='true'] {
+  background: #fff2b9;
+  border-color: #d29a1a;
+}
+.card > .field {
+  width: min(100%, 390px);
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.actions button {
+  padding: 10px 14px;
+  min-width: 110px;
+  text-align: left;
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+}
+.actions button:first-child {
+  background: #ffdb55;
+  min-width: 155px;
+  border-color: #ffdb55;
+}
+.actions button:hover {
+  filter: brightness(0.96);
+}
+.card:disabled {
+  opacity: 0.75;
+}
+@container (width < 670px) {
+  .top,
+  .pricing > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photo label {
+    min-height: 164px;
+  }
+  .card {
+    gap: 20px;
+  }
+  .actions button,
+  .actions button:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+}

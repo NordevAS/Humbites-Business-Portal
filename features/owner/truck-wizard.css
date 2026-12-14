@@ -1,0 +1,233 @@
+.truck-wizard {
+  --forest: #244d3b;
+  --paper: #f8f6f1;
+  background: var(--paper);
+  color: #242a23;
+  min-height: 100dvh;
+  padding: clamp(24px, 4vw, 48px) 5vw 64px;
+}
+.wizard-inner {
+  max-width: 1080px;
+  margin: auto;
+}
+.wizard-crumb {
+  display: block;
+  padding: 0;
+  margin: 0 0 clamp(24px, 4vw, 48px);
+  background: none;
+  border: none;
+  color: var(--forest);
+  text-align: left;
+  font-size: 24px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.wizard-layout {
+  max-width: 550px;
+  margin: auto;
+}
+.wizard-layout.split {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: clamp(16px, 3vw, 36px);
+}
+.wizard-card {
+  min-width: 0;
+  padding: 24px;
+  border-radius: 12px;
+  background: white;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.wizard-card > * {
+  margin: 0;
+}
+.wizard-card h1 {
+  font-size: clamp(26px, 2.6vw, 31px);
+  letter-spacing: -0.025em;
+  outline: none;
+}
+.wizard-card h2 {
+  font-size: 22px;
+}
+.wizard-card > p {
+  font-size: 16px;
+  line-height: 1.35;
+  color: #667065;
+}
+.wizard-progress {
+  text-transform: uppercase;
+  font-size: 14px;
+  color: #b63e19;
+}
+.wizard-card > label,
+.wizard-card details label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.wizard-card details label {
+  margin-top: 10px;
+}
+.wizard-card > label input,
+.wizard-card textarea,
+.wizard-card details input {
+  padding: 12px;
+  border: 1px solid #dedfd6;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 400;
+  min-width: 0;
+  width: 100%;
+  background: var(--paper);
+}
+.wizard-actions,
+.wizard-card fieldset {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+}
+.wizard-actions [role='alert'] {
+  color: #a43115;
+}
+.truck-wizard button,
+.wizard-slot label,
+.wizard-card summary {
+  cursor: pointer;
+}
+.wizard-actions button,
+.truck-wizard .wizard-position {
+  background: var(--paper);
+  color: var(--forest);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 48px;
+  text-align: left;
+  font-size: 16px;
+  font-weight: 650;
+}
+.wizard-actions .primary {
+  background: var(--forest);
+  color: white;
+}
+.truck-wizard .wizard-position {
+  color: #b63e19;
+  width: 100%;
+  font-size: 14px;
+}
+.truck-wizard button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.wizard-actions button:hover:not(:disabled),
+.wizard-slot:hover {
+  filter: brightness(0.96);
+}
+.wizard-map {
+  border: 1px solid #e1e3da;
+  padding: 20px;
+  gap: 12px;
+}
+.wizard-map > p {
+  font-size: 14px;
+}
+.wizard-extras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.wizard-slot {
+  position: relative;
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.wizard-slot label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 76px;
+  font-size: 14px;
+  color: var(--forest);
+}
+.wizard-slot input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.wizard-slot:focus-within {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+.wizard-slot.cover {
+  border: 1px dashed #9ba69c;
+}
+.wizard-slot.cover label {
+  padding: 20px;
+  flex-direction: column;
+  gap: 8px;
+  align-items: start;
+  min-height: 150px;
+  height: auto;
+}
+.wizard-slot.cover strong {
+  font-size: 18px;
+  color: #242a23;
+}
+.wizard-slot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wizard-slot button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 32px;
+  height: 32px;
+  background: white;
+  color: #242a23;
+  border: none;
+  border-radius: 50%;
+  font-size: 22px;
+}
+@media (max-width: 760px) {
+  .wizard-layout.split {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    background: white;
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .wizard-card {
+    padding: 18px;
+  }
+  .split > .wizard-card:first-child {
+    display: contents;
+  }
+  .split h1 {
+    margin: 12px 0;
+  }
+  .split .wizard-actions {
+    order: 3;
+  }
+  .wizard-map {
+    border: 0;
+    padding: 20px 0;
+  }
+  .wizard-extras {
+    gap: 6px;
+  }
+  .wizard-slot:not(.cover) label {
+    font-size: 12px;
+  }
+}
