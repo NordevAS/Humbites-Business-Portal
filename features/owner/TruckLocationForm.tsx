@@ -276,9 +276,7 @@ export function TruckLocationForm({
       className="service-form service-card owner-settings-form"
       onSubmit={submit}
     >
-      <span className="eyebrow">TRUCKENS PLASSERING</span>
       <h2>Adresse og kartposisjon</h2>
-      <p>Søk etter adressen eller velg et punkt på kartet.</p>
       {error && (
         <div role="alert" className="service-banner error">
           {error}

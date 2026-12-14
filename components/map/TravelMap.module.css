@@ -15,7 +15,7 @@
   border: 0;
   background: transparent;
 }
-.searchArea > div > div {
+.searchArea > div > div:first-child {
   width: 100%;
   min-height: 76px;
   padding: 14px;

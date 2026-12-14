@@ -611,6 +611,7 @@ export function TravelMap({
             onChange={changeLocation}
             searchProvider={searchProvider}
             standalone={separateSearch}
+            showPresets={!separateSearch}
             label={separateSearch ? 'Søk etter adresse' : undefined}
             onUseMyLocation={
               reverseProvider === 'osm' && !placementMode ? useMyPosition : undefined
