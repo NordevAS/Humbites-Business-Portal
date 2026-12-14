@@ -207,7 +207,10 @@
 }
 .separateSearch .searchArea > div > div {
   min-height: 0;
-  padding: 8px 12px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .separateSearch .mapFrame {
   border: 1px solid var(--line, #e8ddd1);
