@@ -1,0 +1,77 @@
+import { parseMoney } from './money';
+
+export const kinds = {
+  single: ['Enkeltvalg', 'Kunden kan velge ett alternativ.'],
+  multiple: ['Flervalg', 'Kunden kan velge flere alternativer.'],
+  quantity: ['Valg med antall', 'Kunden bestemmer antall av hvert alternativ.'],
+  automatic: [
+    'Automatisk inkludert',
+    'Alle alternativene følger med i bestillingen.',
+  ],
+};
+export type Group = {
+  name: string;
+  description: string;
+  type: keyof typeof kinds;
+  min: number;
+  max: number | null;
+  options: { name: string; priceMinor: number }[];
+};
+export type MenuPlan = { basePriceMinor: number; groups: Group[] };
+export const emptyMenu: MenuPlan = { basePriceMinor: 0, groups: [] };
+export const kroner = (minor: number) => String(minor / 100).replace('.', ',');
+export function amount(value: string) {
+  const n = parseMoney(value);
+  if (n > 100000000) throw Error('Prisen kan være maks 1 000 000 kr.');
+  return n;
+}
+export function rule({ type, min, max }: Pick<Group, 'type' | 'min' | 'max'>) {
+  if (type === 'automatic') return 'Alle alternativene følger med';
+  const unit = type === 'quantity' ? ' totalt' : '';
+  if (!min)
+    return (
+      (max === null
+        ? 'Valgfritt antall'
+        : 'Velg opptil ' + max + ' (valgfritt)') + unit
+    );
+  return (
+    (max === null
+      ? 'Velg minst ' + min
+      : 'Velg ' + min + (min === max ? '' : '–' + max)) + unit
+  );
+}
+export function validate(group: Group) {
+  const { name, min, max, type, options } = group;
+  if (!name.trim() || !options.length || options.some((o) => !o.name.trim()))
+    throw Error('Gi gruppen og alle alternativene et navn.');
+  if (
+    new Set(options.map((o) => o.name.trim().toLowerCase())).size !==
+    options.length
+  )
+    throw Error('Gi hvert alternativ et unikt navn.');
+  if (
+    !Number.isSafeInteger(min) ||
+    min < 0 ||
+    (max !== null && (!Number.isSafeInteger(max) || max < 1 || min > max))
+  )
+    throw Error('Kontroller minimum og maksimum.');
+  if (type === 'multiple' && (max ?? min) > options.length)
+    throw Error('Legg til flere alternativer eller reduser antall valg.');
+}
+export function preview(plan: MenuPlan, guests: number, choices: number[][]) {
+  let total = plan.basePriceMinor * guests;
+  const rows = plan.groups.map((group, i) => {
+    const counts = group.options.map((_, j) =>
+      group.type === 'automatic' ? 1 : (choices[i]?.[j] ?? 0),
+    );
+    const count = counts.reduce((a, b) => a + b, 0);
+    const valid =
+      count >= group.min && (group.max === null || count <= group.max);
+    group.options.forEach((o, j) => {
+      total +=
+        o.priceMinor * counts[j] * (group.type === 'quantity' ? 1 : guests);
+    });
+    return { counts, count, valid };
+  });
+  return { rows, total };
+}

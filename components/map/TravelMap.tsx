@@ -21,6 +21,7 @@ export interface TravelMapProps {
   trucks?: FoodTruck[];
   truck?: FoodTruck;
   location?: EventLocation;
+  placementMode?: boolean;
   onLocationChange?: (location: EventLocation) => void;
   compact?: boolean;
   showLocationSearch?: boolean;
@@ -98,6 +99,7 @@ export function TravelMap({
   truck,
   location,
   onLocationChange,
+  placementMode = false,
   compact = false,
   showLocationSearch = true,
   reverseProvider = 'kartverket',
@@ -153,6 +155,14 @@ export function TravelMap({
     previewMarker.current?.remove();
     previewMarker.current = null;
   };
+  function enableDragging(marker: mapboxgl.Marker) {
+    if (!placementMode) return;
+    marker.setDraggable(true);
+    marker.on('dragend', () => {
+      const {lng, lat} = marker.getLngLat();
+      startPointLookup({longitude: lng, latitude: lat});
+    });
+  }
   const setLocationMarker = (point: {
     longitude: number;
     latitude: number;
@@ -184,6 +194,7 @@ export function TravelMap({
     })
       .setLngLat([point.longitude, point.latitude])
       .addTo(instance);
+    enableDragging(selectedLocationMarker.current);
     instance.easeTo({
       center: [point.longitude, point.latitude],
       zoom: 17,
@@ -198,6 +209,7 @@ export function TravelMap({
       if (resolved && previewMarker.current) {
         selectedLocationMarker.current?.remove();
         selectedLocationMarker.current = previewMarker.current;
+        enableDragging(selectedLocationMarker.current);
         previewMarker.current = null;
       } else {
         clearPreviewMarker();
@@ -597,7 +609,7 @@ export function TravelMap({
             onChange={changeLocation}
             searchProvider={searchProvider}
             onUseMyLocation={
-              reverseProvider === 'osm' ? useMyPosition : undefined
+              reverseProvider === 'osm' && !placementMode ? useMyPosition : undefined
             }
             locating={locating || lookupPending}
           />
@@ -655,6 +667,7 @@ export function TravelMap({
           </div>
         )}
       </div>
+      {placementMode && <button type="button" className="wizard-position" onClick={useMyPosition} disabled={locating || lookupPending}>Bruk min nåværende posisjon</button>}
       {reverseMessage && (
         <p role="status" className={styles.help}>
           {reverseMessage}

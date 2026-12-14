@@ -60,8 +60,21 @@ async function jsonBody(request: Request): Promise<unknown> {
       'INVALID_INPUT',
       'Send opplysningene som JSON.',
     );
+  const bytes = await readLimited(
+    request,
+    65536,
+    'Opplysningene er for lange.',
+  );
+  if (!request.body) return {};
+  try {
+    return JSON.parse(bytes.toString('utf8'));
+  } catch {
+    throw new BackendError(400, 'INVALID_INPUT', 'Kontroller opplysningene.');
+  }
+}
+async function readLimited(request: Request, limit: number, tooLarge: string) {
   const reader = request.body?.getReader();
-  if (!reader) return {};
+  if (!reader) return Buffer.alloc(0);
   let length = 0;
   const chunks: Uint8Array[] = [];
   try {
@@ -69,24 +82,62 @@ async function jsonBody(request: Request): Promise<unknown> {
       const chunk = await reader.read();
       if (chunk.done) break;
       length += chunk.value.length;
-      if (length > 65536) {
+      if (length > limit) {
         await reader.cancel();
-        throw new BackendError(
-          413,
-          'BODY_TOO_LARGE',
-          'Opplysningene er for lange.',
-        );
+        throw new BackendError(413, 'BODY_TOO_LARGE', tooLarge);
       }
       chunks.push(chunk.value);
     }
   } finally {
     reader.releaseLock();
   }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
-  } catch {
-    throw new BackendError(400, 'INVALID_INPUT', 'Kontroller opplysningene.');
+  return Buffer.concat(chunks);
+}
+
+// The destination must come from BED's authenticated upload response, never the browser.
+async function storeImage(data: unknown, bytes: Buffer, contentType: string) {
+  const upload = (data as { data?: { id?: unknown; uploadUrl?: unknown } })
+    ?.data;
+  const url =
+    typeof upload?.uploadUrl === 'string' ? URL.parse(upload.uploadUrl) : null;
+  if (
+    !url ||
+    url.protocol !== 'https:' ||
+    url.port ||
+    url.username ||
+    url.password ||
+    !url.hostname.endsWith('.r2.cloudflarestorage.com') ||
+    !/^\d+$/.test(String(upload?.id))
+  ) {
+    return failure(
+      502,
+      'INVALID_UPLOAD',
+      'Kunne ikke bekrefte opplastingsadressen.',
+    );
   }
+  try {
+    const sent = await fetch(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': contentType },
+      body: new Uint8Array(bytes),
+      // Workers supports manual redirects. Reject 3xx below without forwarding the file.
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!sent.ok)
+      return failure(
+        502,
+        'STORAGE_REJECTED',
+        `Bildelageret avviste opplastingen (HTTP ${sent.status}).`,
+      );
+  } catch {
+    return failure(
+      502,
+      'STORAGE_UNAVAILABLE',
+      'Fikk ikke kontakt med bildelageret. Prøv igjen.',
+    );
+  }
+  return response({ data: { id: upload?.id } });
 }
 function captureSession(upstream: Response, current = '') {
   for (const cookie of upstream.headers.getSetCookie()) {
@@ -292,7 +343,38 @@ async function handle(
       headers['Idempotency-Key'] = key;
     }
     let body: string | undefined;
-    if (method !== 'GET') {
+    let image: Buffer | undefined;
+    const contentType = request.headers.get('content-type') ?? '';
+    if (
+      method === 'POST' &&
+      target.auth === 'owner' &&
+      path.endsWith('/media/images') &&
+      request.headers.has('x-image-purpose')
+    ) {
+      const purpose = request.headers.get('x-image-purpose');
+      if (
+        !['image/png', 'image/jpeg', 'image/webp'].includes(contentType) ||
+        (purpose !== 'LOGO' && purpose !== 'GALLERY')
+      )
+        return failure(
+          400,
+          'INVALID_IMAGE',
+          'Velg et bilde i JPEG-, PNG- eller WebP-format.',
+        );
+      image = await readLimited(
+        request,
+        5 * 1024 * 1024,
+        'Bildet kan være maks 5 MiB.',
+      );
+      if (!image.length)
+        return failure(400, 'EMPTY_IMAGE', 'Bildefilen er tom.');
+      body = JSON.stringify({
+        contentType,
+        contentLength: image.length,
+        purpose,
+      });
+      headers['Content-Type'] = 'application/json';
+    } else if (method !== 'GET') {
       body = JSON.stringify(await jsonBody(request));
       headers['Content-Type'] = 'application/json';
     }
@@ -302,7 +384,10 @@ async function handle(
       body,
     });
     const data = await upstreamJson(upstream);
-    const result = response(data, upstream.status);
+    const result =
+      image && upstream.ok
+        ? await storeImage(data, image, contentType)
+        : response(data, upstream.status);
     if (target.auth === 'owner')
       setCookie(
         result,

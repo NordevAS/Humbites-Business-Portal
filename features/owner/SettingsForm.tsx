@@ -4,15 +4,7 @@ import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
 
-export function parseMoney(value: string): number {
-  const normalized = value.trim().replace(',', '.');
-  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized))
-    throw new Error('Oppgi en pris i kroner med høyst to desimaler.');
-  const [whole, fraction = ''] = normalized.split('.');
-  const amount = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
-  if (!Number.isSafeInteger(amount)) throw new Error('Prisen er for stor.');
-  return amount;
-}
+import { parseMoney } from './money';
 const formFor = (initial: Settings | null) => ({
   enabled: initial?.enabled ?? false,
   fixedFee: initial ? String(initial.fixedFeeMinor / 100) : '',

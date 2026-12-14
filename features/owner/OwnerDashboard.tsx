@@ -6,14 +6,19 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
+import { businessTrucks } from './business-trucks';
+import { managedBusinesses } from './managed-businesses';
 import { useRouter } from 'next/navigation';
 import {
+  Building2,
+  Plus,
   LayoutDashboard,
   Inbox,
   CalendarDays,
   UtensilsCrossed,
   ImageIcon,
   Settings2,
+  ArrowLeft,
   ArrowUpRight,
   ArrowRight,
   RefreshCw,
@@ -45,10 +50,12 @@ import {
 import { formatNok } from '@/domain';
 import { dateLabel } from '@/features/booking/QuoteSummary';
 import { SettingsForm } from './SettingsForm';
+import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { MenuEditor, type OwnerItem } from './MenuEditor';
 import { ImageManager } from './ImageManager';
+import { TruckLogoManager } from './TruckLogoManager';
 import {
   paymentLabel,
   canCapture,
@@ -57,7 +64,14 @@ import {
 import './owner-dashboard.css';
 import { DateTile, Status, ownerStatus } from './BookingPresentation';
 
+type BusinessOption = Option & {
+  organizationNumber: string;
+  foodtruckCount?: number;
+  canManage?: boolean;
+};
+
 type Option = {
+  isDraft?: boolean;
   id: string | number;
   name?: string;
   businessName?: string;
@@ -68,6 +82,7 @@ type Option = {
   country?: string | null;
   latitude?: number | string | null;
   longitude?: number | string | null;
+  logoUrl?: string | null;
 };
 type User = { id: string | number; email: string; firstName?: string };
 type Tab = 'overview' | 'inbox' | 'calendar' | 'menu' | 'images' | 'settings';
@@ -77,7 +92,7 @@ const navigation = [
   { id: 'calendar', label: 'Kalender og åpningstid', icon: CalendarDays },
   { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
   { id: 'images', label: 'Bilder', icon: ImageIcon },
-  { id: 'settings', label: 'Truckinnstillinger', icon: Settings2 },
+  { id: 'settings', label: 'Innstillinger', icon: Settings2 },
 ] as const;
 const tabTitles: Record<Tab, { title: string; description: string }> = {
   overview: {
@@ -98,11 +113,11 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   menu: {
     title: 'Sett smaken på menyen.',
     description:
-      'Retter, porsjonspriser, allergener og bilder. Akkurat slik kunden møter dem.',
+      'Sett grunnpris, bygg valggrupper og prøv menyen.',
   },
   images: {
     title: 'Vis hva du byr på.',
-    description: 'Gi kundene en smakebit på trucken med gode bilder.',
+    description: 'Gi kundene en smakebit på matvognen med gode bilder.',
   },
   settings: {
     title: 'Din truck. Dine rammer.',
@@ -117,8 +132,10 @@ export function OwnerDashboard() {
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [businesses, setBusinesses] = useState<Option[]>([]);
+  const businessDialog = useRef<HTMLDialogElement>(null);
+  const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
   const [business, setBusiness] = useState('');
+  const [creatingTruck, setCreatingTruck] = useState(false);
   const [trucks, setTrucks] = useState<Option[]>([]);
   const [truck, setTruck] = useState('');
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -168,12 +185,14 @@ export function OwnerDashboard() {
     trucks.find((item) => String(item.id) === truck)?.name ?? 'Din foodtruck';
   async function loadBusinesses() {
     try {
-      const result = await api<{ data: Option[] }>('owner/businesses');
-      setBusinesses(result.data);
-      setBusiness(result.data[0] ? String(result.data[0].id) : '');
+      const result = await api<{ data: BusinessOption[] }>('owner/businesses');
+      const managed = await managedBusinesses(result.data);
+      setBusinesses(managed);
+      setBusiness('');
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         setBusinesses([]);
+        setBusiness('');
         return;
       }
       throw e;
@@ -204,24 +223,23 @@ export function OwnerDashboard() {
     setTrucks([]);
     setBookings([]);
     setOverview(null);
-    if (!business) return;
+    if (!business) {
+      setLoading(false);
+      return;
+    }
     let alive = true;
     setLoading(true);
-    void api<{ data: Option[] }>(`owner/businesses/${business}/trucks`)
-      .then((result) => {
-        if (alive) {
-          setTrucks(result.data);
-          const selected = new URLSearchParams(window.location.search).get(
-            'truck',
-          );
-          setTruck(
-            result.data.some((item) => String(item.id) === selected)
-              ? selected!
-              : result.data[0]
-                ? String(result.data[0].id)
-                : '',
-          );
-        }
+    void businessTrucks<Option>(business)
+      .then((items) => {
+        if (!alive) return;
+        setTrucks(items);
+        setBusinesses((current) =>
+          current.map((item) =>
+            String(item.id) === business
+              ? { ...item, foodtruckCount: items.length }
+              : item,
+          ),
+        );
       })
       .catch((e) => {
         if (alive) setError(errorMessage(e));
@@ -326,7 +344,12 @@ export function OwnerDashboard() {
       await task();
     } catch (e) {
       setError(errorMessage(e));
-      if (e instanceof ApiError && e.status === 401) setUser(null);
+      if (e instanceof ApiError && e.status === 401) {
+        setBusinesses([]);
+        setBusiness('');
+        setTruck('');
+        setUser(null);
+      }
     } finally {
       actionRunning.current = false;
       setBusy(false);
@@ -391,10 +414,54 @@ export function OwnerDashboard() {
       await loadBusinesses();
     });
   }
+  function selectBusiness(id: string) {
+    setCreatingTruck(false);
+    setLoading(Boolean(id));
+    setTruck('');
+    setTrucks([]);
+    setBusiness(id);
+    setMobileMenuOpen(false);
+    setTab('overview');
+    setPage(1);
+    setStatus('');
+    setQuery('');
+    setSearch('');
+    setNotice('');
+    setError('');
+  }
+  function openBusinessForm() {
+    void guard(() => {
+      setError('');
+      setNotice('');
+      businessDialog.current?.showModal();
+    });
+  }
+  function createBusiness(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const value = (key: string) => String(fields.get(key) ?? '').trim();
+    void action(async () => {
+      const { data } = await post<{ data: BusinessOption }>(
+        'owner/businesses',
+        {
+          name: value('name'),
+          organizationNumber: value('organizationNumber'),
+          email: value('email'),
+          phoneNumber: value('phoneNumber'),
+        },
+      );
+      businessDialog.current?.close();
+      setBusinesses((current) => [...current, { ...data, foodtruckCount: 0 }]);
+      selectBusiness(String(data.id));
+      setNotice(`${data.name} er opprettet.`);
+    });
+  }
   async function logout() {
     await action(async () => {
       await post('owner/logout', {});
+      setCreatingTruck(false);
       setUser(null);
+      setBusinesses([]);
       setBusiness('');
       setTruck('');
       setBookings([]);
@@ -560,16 +627,249 @@ export function OwnerDashboard() {
                 {busy ? 'Logger inn …' : 'Logg inn'}
               </button>
               <p className="owner-subtle">
-                Bruk eierkontoen som er knyttet til bedriften din.
+                Logg inn for å opprette eller administrere en bedrift.
               </p>
             </form>
           )}
         </div>
       </main>
     );
+  const selectedBusiness = businesses.find(
+    (item) => String(item.id) === business,
+  );
+  if (!selectedBusiness) {
+    return (
+      <main id="main" className="owner-portal business-home">
+        <div className="business-home-inner">
+          <header className="business-home-header">
+            <Link href="/" className="owner-wordmark">
+              humbites<span>.</span>
+            </Link>
+            <button disabled={busy || checking} onClick={() => void logout()}>
+              <LogOut size={17} /> Logg ut
+            </button>
+          </header>
+          <h1>Velg bedrift</h1>
+          {notices}
+          {checking || busy ? (
+            <p role="status">Henter bedrifter …</p>
+          ) : (
+            <div className="business-grid">
+              {businesses.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => selectBusiness(String(item.id))}
+                >
+                  <Building2 size={24} aria-hidden="true" />
+                  <span className="business-details">
+                    <strong>
+                      {item.name ?? item.businessName ?? `Bedrift ${item.id}`}
+                    </strong>
+                    <span>
+                      Org.nr.{' '}
+                      {item.organizationNumber?.replace(
+                        /^(\d{3})(\d{3})(\d{3})$/,
+                        '$1 $2 $3',
+                      ) ?? '–'}
+                    </span>
+                    <span>
+                      {item.foodtruckCount === 1
+                        ? '1 matvogn'
+                        : `${item.foodtruckCount ?? '–'} matvogner`}
+                    </span>
+                  </span>
+                  <ArrowRight size={20} aria-hidden="true" />
+                </button>
+              ))}
+              <button className="business-add" onClick={openBusinessForm}>
+                <Plus size={22} aria-hidden="true" /> Opprett Bedrift
+              </button>
+            </div>
+          )}
+        </div>
+        <dialog
+          className="business-dialog"
+          aria-labelledby="create-business-title"
+          ref={businessDialog}
+          onCancel={(event) => {
+            if (busy) event.preventDefault();
+            else setError('');
+          }}
+          onClose={(event) => {
+            event.currentTarget.querySelector('form')?.reset();
+          }}
+        >
+          <form onSubmit={createBusiness}>
+            <h2 id="create-business-title">Opprett bedrift</h2>
+            <label className="field">
+              <span>Bedriftsnavn</span>
+              <input
+                name="name"
+                required
+                maxLength={50}
+                pattern=".*\S.*"
+                autoComplete="organization"
+              />
+            </label>
+            <label className="field">
+              <span>Organisasjonsnummer (9 sifre)</span>
+              <input
+                name="organizationNumber"
+                required
+                inputMode="numeric"
+                pattern="[0-9]{9}"
+                maxLength={9}
+              />
+            </label>
+            <label className="field">
+              <span>E-post</span>
+              <input
+                name="email"
+                required
+                type="email"
+                defaultValue={user.email}
+              />
+            </label>
+            <label className="field">
+              <span>Telefon med landskode</span>
+              <input
+                name="phoneNumber"
+                type="tel"
+                required
+                pattern="\+[1-9][0-9]{7,14}"
+                placeholder="+4791234567"
+                title="Bruk landskode og 8–15 sifre uten mellomrom"
+              />
+            </label>
+            {error && (
+              <div role="alert" className="service-banner error">
+                {error ===
+                'A business with this organization number already exists.'
+                  ? 'Organisasjonsnummeret er allerede registrert.'
+                  : error}
+              </div>
+            )}
+            <button className="button button-primary" disabled={busy}>
+              {busy ? 'Oppretter …' : 'Opprett bedrift'}
+            </button>
+            <button
+              className="button"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                setError('');
+                businessDialog.current?.close();
+              }}
+            >
+              Avbryt
+            </button>
+          </form>
+        </dialog>
+      </main>
+    );
+  }
+  if (creatingTruck) {
+    return (
+      <TruckWizard
+        businessName={
+          selectedBusiness.name ?? selectedBusiness.businessName ?? 'Humbites'
+        }
+        path={`owner/businesses/${business}/trucks`}
+        onCancel={() => setCreatingTruck(false)}
+        onSaved={(created, warning) => {
+          setBusinesses((current) =>
+            current.map((item) =>
+              String(item.id) === business
+                ? { ...item, foodtruckCount: trucks.length + 1 }
+                : item,
+            ),
+          );
+          setTrucks((current) => [...current, created]);
+          setCreatingTruck(false);
+          setNotice(warning || `${created.name} er lagret som utkast.`);
+        }}
+      />
+    );
+  }
+  if (!truck) {
+    return (
+      <main id="main" className="owner-portal business-home">
+        <div className="business-home-inner">
+          <header className="business-home-header">
+            <button
+              disabled={busy || anyEditorBusy}
+              onClick={() =>
+                void guard(() => {
+                  selectBusiness('');
+                })
+              }
+            >
+              <ArrowLeft size={18} /> Alle bedrifter
+            </button>
+            <button
+              disabled={busy || anyEditorBusy}
+              onClick={() => void guard(() => void logout())}
+            >
+              <LogOut size={17} /> Logg ut
+            </button>
+          </header>
+          <h1>
+            {selectedBusiness.name ??
+              selectedBusiness.businessName ??
+              `Bedrift ${business}`}
+          </h1>
+          {notices}
+          {loading ? (
+            <p role="status">Henter matvogner …</p>
+          ) : (
+            !error && (
+              <>
+                <h2 className="truck-grid-title">
+                  {trucks.length
+                    ? 'Velg matvogn'
+                    : 'Opprett din første matvogn'}
+                </h2>
+                <div className="business-grid truck-grid">
+                  {trucks.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => {
+                        setTruck(String(item.id));
+                        setNotice('');
+                        setLoading(true);
+                      }}
+                    >
+                      <TruckBadge url={item.logoUrl} />
+                      <span className="business-details">
+                        <strong>{item.name ?? `Matvogn ${item.id}`}</strong>
+                        {item.city && <span>{item.city}</span>}
+                        {item.isDraft && <span>Utkast</span>}
+                      </span>
+                      <ArrowRight size={20} aria-hidden="true" />
+                    </button>
+                  ))}
+                  <button
+                    className="business-add"
+                    onClick={() => {
+                      setNotice('');
+                      setCreatingTruck(true);
+                    }}
+                  >
+                    <Plus size={22} aria-hidden="true" /> Opprett matvogn
+                  </button>
+                </div>
+              </>
+            )
+          )}
+        </div>
+      </main>
+    );
+  }
   return (
     <main id="main" className="owner-portal owner-shell">
-      <aside className={`owner-sidebar ${mobileMenuOpen ? 'is-mobile-open' : ''}`}>
+      <aside
+        className={`owner-sidebar ${mobileMenuOpen ? 'is-mobile-open' : ''}`}
+      >
         <Link
           href="/"
           onClick={(e) => linkGuard(e, '/')}
@@ -578,7 +878,49 @@ export function OwnerDashboard() {
         >
           humbites<span>.</span>
         </Link>
-        <span className="owner-sidebar-label">BEDRIFTSPORTAL</span>
+        <div className="owner-context">
+          <div>
+            <button
+              disabled={busy || anyEditorBusy}
+              onClick={() => void guard(() => selectBusiness(''))}
+            >
+              <ArrowLeft size={15} aria-hidden="true" /> Alle bedrifter
+            </button>
+            <span>Bedrift</span>
+            <div className="owner-context-name">
+              <Building2 size={16} aria-hidden="true" />
+              {selectedBusiness.name ??
+                selectedBusiness.businessName ??
+                `Bedrift ${business}`}
+            </div>
+          </div>
+          <div>
+            <button
+              disabled={busy || anyEditorBusy}
+              onClick={() =>
+                void guard(() => {
+                  setTruck('');
+                  setLoading(false);
+                  setMobileMenuOpen(false);
+                  setTab('overview');
+                  setPage(1);
+                  setStatus('');
+                  setQuery('');
+                  setSearch('');
+                  setNotice('');
+                  setError('');
+                })
+              }
+            >
+              <ArrowLeft size={15} aria-hidden="true" /> Alle matvogner
+            </button>
+            <span>Matvogn</span>
+            <strong className="owner-context-name">
+              <Truck size={16} aria-hidden="true" />
+              {truckName}
+            </strong>
+          </div>
+        </div>
         <button
           type="button"
           className="owner-mobile-menu-toggle"
@@ -615,105 +957,86 @@ export function OwnerDashboard() {
           </button>
         </div>
       </aside>
-      <div className="owner-workspace">
+      <div className="owner-workspace" data-tab={tab}>
         <header className="owner-topbar">
           <div>
             <span className="owner-kicker">HUMBITES FOR BEDRIFT</span>
             <span className="owner-session">{user.email}</span>
           </div>
         </header>
-        <section className="owner-switcher" aria-label="Velg bedrift og truck">
-          <label>
-            <span>BEDRIFT</span>
-            <select
-              aria-label="Bedrift"
-              value={business}
-              disabled={busy || anyEditorBusy || !businesses.length}
-              onChange={(e) => {
-                const next = e.target.value;
-                void guard(() => {
-                  setPage(1);
-                  setBusiness(next);
-                  setStatus('');
-                  setQuery('');
-                  setSearch('');
-                });
-              }}
-            >
-              {businesses.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name ?? item.businessName ?? `Bedrift ${item.id}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>
-              <Truck size={14} /> FOODTRUCK
-            </span>
-            <select
-              aria-label="Foodtruck"
-              value={truck}
-              disabled={busy || anyEditorBusy || !trucks.length}
-              onChange={(e) => {
-                const next = e.target.value;
-                void guard(() => {
-                  setPage(1);
-                  setTruck(next);
-                  setStatus('');
-                  setQuery('');
-                  setSearch('');
-                });
-              }}
-            >
-              {trucks.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name ?? `Truck ${item.id}`}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className={`owner-bookable ${settings?.enabled ? 'open' : ''}`}>
-            <i />
-            {loading
-              ? 'Henter status'
-              : settings?.enabled
-                ? 'Åpen for forespørsler'
-                : 'Forespørsler er slått av'}
-          </span>
-        </section>
-        <div className="owner-page-heading">
-          <div>
-            <span className="owner-kicker">
-              {truckName.toLocaleUpperCase('nb-NO')}
-            </span>
-            <h1>{tabTitles[tab].title}</h1>
-            <p>{tabTitles[tab].description}</p>
-          </div>
-          <button
-            className="owner-refresh"
-            disabled={busy || anyEditorBusy || loading || inboxLoading || !base}
-            onClick={() => void action(refresh)}
-          >
-            <RefreshCw size={18} /> Oppdater
-          </button>
-        </div>
+        {base && (
+          <>
+            {trucks.find((item) => String(item.id) === truck)?.isDraft && (
+              <div className="service-banner">
+                Utkast · Matvognen er ikke offentlig.
+                <button
+                  className="button button-primary"
+                  disabled={busy || anyEditorBusy || hasUnsavedEditorChanges}
+                  onClick={() =>
+                    void action(async () => {
+                      if (
+                        !(await confirm({
+                          title: 'Publiser matvognen?',
+                          message:
+                            'Matvognen blir synlig i den offentlige katalogen.',
+                          confirmLabel: 'Publiser',
+                        }))
+                      )
+                        return;
+                      await api(base, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ isDraft: false }),
+                      });
+                      setTrucks((current) =>
+                        current.map((item) =>
+                          String(item.id) === truck
+                            ? { ...item, isDraft: false }
+                            : item,
+                        ),
+                      );
+                      setNotice('Matvognen er publisert.');
+                      reloadCatalogue();
+                    })
+                  }
+                >
+                  Publiser matvogn
+                </button>
+              </div>
+            )}
+            <section className="owner-switcher" aria-label="Velg truck">
+              <span
+                className={`owner-bookable ${settings?.enabled ? 'open' : ''}`}
+              >
+                <i />
+                {loading
+                  ? 'Henter status'
+                  : settings?.enabled
+                    ? 'Åpen for forespørsler'
+                    : 'Forespørsler er slått av'}
+              </span>
+            </section>
+            <div className="owner-page-heading">
+              <div>
+                <span className="owner-kicker">
+                  {truckName.toLocaleUpperCase('nb-NO')}
+                </span>
+                <h1>{tabTitles[tab].title}</h1>
+                <p>{tabTitles[tab].description}</p>
+              </div>
+              <button
+                className="owner-refresh"
+                disabled={
+                  busy || anyEditorBusy || loading || inboxLoading || !base
+                }
+                onClick={() => void action(refresh)}
+              >
+                <RefreshCw size={18} /> Oppdater
+              </button>
+            </div>
+          </>
+        )}
         {notices}
-        {!businesses.length && (
-          <div className="owner-empty">
-            <Truck size={32} />
-            <h2>Ingen bedrift er knyttet til kontoen.</h2>
-            <p>
-              Be administratoren knytte eierkontoen til en registrert bedrift.
-            </p>
-          </div>
-        )}
-        {business && !loading && !trucks.length && (
-          <div className="owner-empty">
-            <h2>Truckprofilen mangler.</h2>
-            <p>Be administratoren fullføre bedriftens truckprofil.</p>
-          </div>
-        )}
+
         {base && (
           <div className="owner-content" aria-busy={loading}>
             {loading ? (
@@ -735,7 +1058,7 @@ export function OwnerDashboard() {
                         <h2>
                           {overview.counts.PENDING > 0
                             ? `${overview.counts.PENDING} ${overview.counts.PENDING === 1 ? 'forespørsel venter' : 'forespørsler venter'} på deg.`
-                            : 'En god dag starter med oversikt.'}
+                            : 'En god dag starter med god oversikt.'}
                         </h2>
                         <p>
                           {overview.counts.PENDING > 0
@@ -1224,6 +1547,18 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'settings' && (
                   <>
+                    <TruckLogoManager
+                      key={`${base}-logo`}
+                      path={`${base}/media`}
+                      logoUrl={
+                        trucks.find((item) => String(item.id) === truck)
+                          ?.logoUrl
+                      }
+                      onSaved={async () => {
+                        setTrucks(await businessTrucks<Option>(business));
+                        await reloadCatalogue();
+                      }}
+                    />
                     <TruckLocationForm
                       key={`${base}-location`}
                       path={base}
@@ -1231,12 +1566,12 @@ export function OwnerDashboard() {
                       onDirtyChange={setLocationDirty}
                       onBusyChange={setLocationBusy}
                       onSaved={() => {
-                        setNotice('Truckens adresse og kartposisjon er lagret.');
+                        setNotice(
+                          'Truckens adresse og kartposisjon er lagret.',
+                        );
                         reloadCatalogue();
-                        void api<{ data: Option[] }>(
-                          `owner/businesses/${business}/trucks`,
-                        )
-                          .then((result) => setTrucks(result.data))
+                        void businessTrucks<Option>(business)
+                          .then(setTrucks)
                           .catch((cause) => setError(errorMessage(cause)));
                       }}
                     />
@@ -1255,7 +1590,19 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'menu' && (
                   <MenuEditor
+                    menuBuilder={settings?.menuBuilder}
                     key={base}
+                    businessName={
+                      selectedBusiness.name ??
+                      selectedBusiness.businessName ??
+                      `Bedrift ${business}`
+                    }
+                    truckName={truckName}
+                    isDraft={
+                      trucks.find((item) => String(item.id) === truck)?.isDraft
+                    }
+                    onDirtyChange={setDirty}
+                    onBusyChange={setEditorBusy}
                     path={`${base}/menu`}
                     mediaPath={`${base}/media`}
                     items={items}
@@ -1269,6 +1616,8 @@ export function OwnerDashboard() {
                     key={base}
                     path={`${base}/media`}
                     onSaved={reloadCatalogue}
+                    onDirtyChange={setDirty}
+                    onBusyChange={setEditorBusy}
                   />
                 )}
               </>
@@ -1358,5 +1707,24 @@ export function OwnerDashboard() {
         </footer>
       </div>
     </main>
+  );
+}
+
+function TruckBadge({ url }: { url?: string | null }) {
+  const [failed, setFailed] = useState<string>();
+  return url && failed !== url ? (
+    <img
+      className="truck-badge"
+      src={url}
+      alt=""
+      width={64}
+      height={64}
+      loading="lazy"
+      onError={() => setFailed(url)}
+    />
+  ) : (
+    <span className="truck-badge" aria-hidden="true">
+      <Truck size={30} />
+    </span>
   );
 }

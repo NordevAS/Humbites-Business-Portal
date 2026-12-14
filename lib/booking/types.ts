@@ -79,6 +79,7 @@ export interface SchedulePreview {
   }[];
 }
 export interface Settings {
+  menuBuilder?: import('../../features/owner/menu-builder').MenuPlan;
   enabled: boolean;
   fixedFeeMinor: number;
   maxGuests: number;
