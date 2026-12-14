@@ -56,7 +56,6 @@ import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { MenuBuilder } from './MenuBuilder';
 import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
-import { TruckLogoManager } from './TruckLogoManager';
 import {
   paymentLabel,
   canCapture,
@@ -122,7 +121,7 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
   settings: {
     title: 'Din truck. Dine rammer.',
-    description: 'Priser, kapasitet og arbeidsområde samlet på ett sted.',
+    description: 'Kapasitet og arbeidsområde samlet på ett sted.',
   },
 };
 export function OwnerDashboard() {
@@ -1532,18 +1531,6 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'settings' && (
                   <>
-                    <TruckLogoManager
-                      key={`${base}-logo`}
-                      path={`${base}/media`}
-                      logoUrl={
-                        trucks.find((item) => String(item.id) === truck)
-                          ?.logoUrl
-                      }
-                      onSaved={async () => {
-                        setTrucks(await businessTrucks<Option>(business));
-                        await reloadCatalogue();
-                      }}
-                    />
                     <TruckLocationForm
                       key={`${base}-location`}
                       path={base}

@@ -25,6 +25,7 @@ export interface TravelMapProps {
   onLocationChange?: (location: EventLocation) => void;
   compact?: boolean;
   showLocationSearch?: boolean;
+  separateSearch?: boolean;
   reverseProvider?: 'kartverket' | 'osm';
   searchProvider?: 'kartverket' | 'osm';
   onLocationLookupPending?: (pending: boolean) => void;
@@ -102,6 +103,7 @@ export function TravelMap({
   placementMode = false,
   compact = false,
   showLocationSearch = true,
+  separateSearch = false,
   reverseProvider = 'kartverket',
   searchProvider = 'kartverket',
   onLocationLookupPending,
@@ -599,7 +601,7 @@ export function TravelMap({
 
   return (
     <section
-      className={`${styles.root} ${compact ? styles.compact : ''}`}
+      className={`${styles.root} ${compact ? styles.compact : ''} ${separateSearch ? styles.separateSearch : ''}`}
       aria-label="Sted og kjøreinformasjon"
     >
       {onLocationChange && showLocationSearch && (
@@ -608,6 +610,9 @@ export function TravelMap({
             location={location ?? { label: '', source: 'manual' }}
             onChange={changeLocation}
             searchProvider={searchProvider}
+            standalone={separateSearch}
+            showPresets={!separateSearch}
+            label={separateSearch ? 'Søk etter adresse' : undefined}
             onUseMyLocation={
               reverseProvider === 'osm' && !placementMode ? useMyPosition : undefined
             }

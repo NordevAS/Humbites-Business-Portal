@@ -25,6 +25,7 @@ export function PlaceAutocomplete({
   searchProvider = 'kartverket',
   onUseMyLocation,
   locating = false,
+  standalone = false,
 }: {
   location: EventLocation;
   onChange: (location: EventLocation) => void;
@@ -40,15 +41,21 @@ export function PlaceAutocomplete({
   searchProvider?: 'kartverket' | 'osm';
   onUseMyLocation?: () => void;
   locating?: boolean;
+  standalone?: boolean;
 }) {
   const generatedId = useId();
   const id = inputProps.id ?? generatedId;
   const [open, setOpen] = useState(false);
+  const expanded =
+    open &&
+    (!standalone ||
+      (!location.coordinates && location.label.trim().length >= 3));
   const [active, setActive] = useState(-1);
+  const root = useRef<HTMLDivElement>(null);
   const options = useRef<HTMLUListElement>(null);
   const addressSearch = useAddressSuggestions(
     location.label,
-    open && !location.coordinates,
+    expanded && !location.coordinates,
     searchProvider,
   );
   const suggestions = [
@@ -74,6 +81,21 @@ export function PlaceAutocomplete({
     if (active >= 0)
       options.current?.children[active]?.scrollIntoView({ block: 'nearest' });
   }, [active]);
+  useEffect(() => {
+    if (!open) return;
+    function closeOutside(event: PointerEvent) {
+      if (
+        event.target instanceof Node &&
+        !root.current?.contains(event.target)
+      ) {
+        setOpen(false);
+        setActive(-1);
+      }
+    }
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () =>
+      document.removeEventListener('pointerdown', closeOutside, true);
+  }, [open]);
   function choose(index: number) {
     const place = suggestions[index];
     if (!place) return;
@@ -90,6 +112,11 @@ export function PlaceAutocomplete({
     setActive(-1);
   }
   function navigate(event: KeyboardEvent<HTMLInputElement>) {
+    if (standalone && event.key === 'Enter') {
+      event.preventDefault();
+      if (expanded && active >= 0) choose(active);
+      return;
+    }
     if (event.key === 'Escape') {
       setOpen(false);
       setActive(-1);
@@ -116,26 +143,39 @@ export function PlaceAutocomplete({
   }
   return (
     <div
-      className={`${styles.root} ${variant === 'field' ? styles.field : ''}`}
+      ref={root}
+      className={`${styles.root} ${variant === 'field' ? styles.field : ''} ${standalone ? styles.standalone : ''}`}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}
     >
       <div className={styles.searchControl}>
+        {standalone && (
+          <label className={styles.addressCaption} htmlFor={id}>
+            {label}
+            {required && <b> *</b>}
+          </label>
+        )}
         <label
           className={
-            variant === 'field' ? 'field' : 'search-field location-field'
+            standalone
+              ? styles.addressLabel
+              : variant === 'field'
+                ? 'field'
+                : 'search-field location-field'
           }
           htmlFor={id}
         >
-          {variant === 'search' && <Icon name="pin" />}
+          {variant === 'search' && (
+            <Icon name={standalone ? 'search' : 'pin'} size={20} />
+          )}
           <span>
-            <span
-              className={variant === 'search' ? 'field-caption' : undefined}
-            >
-              {label}
-              {required && <b> *</b>}
-            </span>
+            {!standalone && (
+              <span className={variant === 'search' ? 'field-caption' : undefined}>
+                {label}
+                {required && <b> *</b>}
+              </span>
+            )}
             <input
               {...inputProps}
               id={id}
@@ -143,21 +183,29 @@ export function PlaceAutocomplete({
               autoComplete="off"
               role="combobox"
               aria-autocomplete="list"
-              aria-expanded={open}
+              aria-expanded={expanded}
               aria-controls={`${id}-suggestions`}
               aria-activedescendant={
-                open && active >= 0 && active < suggestions.length
+                expanded && active >= 0 && active < suggestions.length
                   ? `${id}-option-${active}`
                   : undefined
               }
               aria-describedby={[inputProps['aria-describedby'], `${id}-hint`]
                 .filter(Boolean)
                 .join(' ')}
-              aria-label={variant === 'search' ? 'Sted eller by' : undefined}
+              aria-label={
+                standalone
+                  ? label
+                  : variant === 'search'
+                    ? 'Sted eller by'
+                    : undefined
+              }
               placeholder={
-                searchProvider === 'osm'
-                  ? 'Søk etter adresse eller sted i hele verden'
-                  : 'Søk etter adresse eller by i Norge'
+                standalone
+                  ? 'Søk etter gateadresse eller sted'
+                  : searchProvider === 'osm'
+                    ? 'Søk etter adresse eller sted i hele verden'
+                    : 'Søk etter adresse eller by i Norge'
               }
               maxLength={180}
               value={location.label}
@@ -204,13 +252,15 @@ export function PlaceAutocomplete({
           ? 'Skriv minst tre tegn for adressesøk basert på OpenStreetMap. Velg et forslag med piltastene og Enter, eller velg et kartpunkt.'
           : 'Skriv minst tre tegn for adressesøk i Norge. Velg et forslag med piltastene og Enter. Eksempelsteder er merket, og du kan også velge kartpunkt.'}
       </span>
-      {open && (
+      {expanded && (
         <div className={styles.popup}>
-          <p className={styles.hint}>
-            {searchProvider === 'osm'
-              ? 'Velg adresse eller sted fra OpenStreetMap'
-              : 'Velg adresse eller eksempelsted'}
-          </p>
+          {!standalone && (
+            <p className={styles.hint}>
+              {searchProvider === 'osm'
+                ? 'Velg adresse eller sted fra OpenStreetMap'
+                : 'Velg adresse eller eksempelsted'}
+            </p>
+          )}
           <ul
             ref={options}
             id={`${id}-suggestions`}
@@ -227,7 +277,11 @@ export function PlaceAutocomplete({
                 onClick={() => choose(index)}
               >
                 <strong>{place.title}</strong>
-                <span>{place.detail}</span>
+                {standalone ? (
+                  <Icon name="pin" size={16} />
+                ) : (
+                  <span>{place.detail}</span>
+                )}
               </li>
             ))}
           </ul>

@@ -4,10 +4,8 @@ import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
 
-import { parseMoney } from './money';
 const formFor = (initial: Settings | null) => ({
   enabled: initial?.enabled ?? false,
-  fixedFee: initial ? String(initial.fixedFeeMinor / 100) : '',
   maxGuests: initial ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
   before: initial ? String(initial.bufferBeforeMinutes) : '',
@@ -76,7 +74,7 @@ export function SettingsForm({
       await confirm({
         title: 'Forkaste ulagrede innstillinger?',
         message:
-          'Priser og kapasitet går tilbake til sist lagrede verdier. Åpningstidene påvirkes ikke.',
+          'Innstillingene går tilbake til sist lagrede verdier. Åpningstidene påvirkes ikke.',
         confirmLabel: 'Ja, forkast endringene',
       })
     ) {
@@ -94,7 +92,7 @@ export function SettingsForm({
       !(await confirm({
         title: 'Erstatte nyere innstillinger?',
         message:
-          'Priser eller kapasitet ble endret mens du redigerte. Vil du lagre dette utkastet? Åpningstider beholdes.',
+          'Innstillingene ble endret mens du redigerte. Vil du lagre dette utkastet? Åpningstider beholdes.',
         confirmLabel: 'Ja, lagre utkastet',
       }))
     )
@@ -110,7 +108,6 @@ export function SettingsForm({
           );
       const settings = {
         enabled: form.enabled,
-        fixedFeeMinor: parseMoney(form.fixedFee),
         maxGuests: Number(form.maxGuests),
         // Legacy API field remains stable; event rentals do not reserve food portions.
         maxPortions: initial?.maxPortions ?? 100000,
@@ -145,11 +142,10 @@ export function SettingsForm({
       onSubmit={submit}
     >
       <span className="eyebrow">RAMMENE FOR GODE OPPDRAG</span>
-      <h2>Pris, kapasitet og rigg</h2>
+      <h2>Kapasitet og rigg</h2>
       <p>
-        Gi kundene et tydelig prisgrunnlag. Åpningstider, ferie og
-        bestillingsfrister redigeres i «Kalender og åpningstid» og beholdes når
-        du lagrer her.
+        Åpningstider, ferie og bestillingsfrister redigeres i «Kalender og
+        åpningstid» og beholdes når du lagrer her.
       </p>
       {error && (
         <div role="alert" className="service-banner error">
@@ -162,7 +158,7 @@ export function SettingsForm({
         </p>
       )}
       <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
-        <legend className="sr-only">Pris og kapasitet</legend>
+        <legend className="sr-only">Kapasitet og rigg</legend>
         <label>
           <input
             type="checkbox"
@@ -175,13 +171,6 @@ export function SettingsForm({
         <div className="form-grid">
           {(
             [
-              {
-                key: 'fixedFee',
-                label: 'Leiepris inkl. transport og rigg (NOK)',
-                step: '0.01',
-                min: 0,
-                max: 1000000,
-              },
               {
                 key: 'maxGuests',
                 label: 'Maksimalt antall gjester',

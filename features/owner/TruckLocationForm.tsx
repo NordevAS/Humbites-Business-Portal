@@ -276,12 +276,7 @@ export function TruckLocationForm({
       className="service-form service-card owner-settings-form"
       onSubmit={submit}
     >
-      <span className="eyebrow">TRUCKENS PLASSERING</span>
       <h2>Adresse og kartposisjon</h2>
-      <p>
-        Søk etter adressen eller velg punkt direkte i kartet. Adresse, by, land
-        og koordinater oppdateres fra stedet du velger.
-      </p>
       {error && (
         <div role="alert" className="service-banner error">
           {error}
@@ -291,35 +286,23 @@ export function TruckLocationForm({
         location={location}
         onLocationChange={chooseLocation}
         showLocationSearch
+        separateSearch
         reverseProvider="osm"
         searchProvider="osm"
         onLocationLookupPending={setResolvingLocation}
         compact
       />
       <div
-        className={`form-grid ${styles.fields} ${resolvingLocation || fieldsUpdating ? styles.fieldsLoading : ''}`}
-        aria-busy={busy || resolvingLocation || fieldsUpdating}
+        className={styles.address}
+        aria-busy={resolvingLocation || fieldsUpdating}
       >
-        <label className="field">
-          <span>Adresse</span>
-          <input readOnly value={fields.address ?? ''} />
-        </label>
-        <label className="field">
-          <span>By / sted</span>
-          <input readOnly value={fields.city ?? ''} />
-        </label>
-        <label className="field">
-          <span>Region</span>
-          <input readOnly value={fields.state ?? ''} />
-        </label>
-        <label className="field">
-          <span>Postnummer</span>
-          <input readOnly value={fields.postalCode ?? ''} />
-        </label>
-        <label className="field">
-          <span>Land</span>
-          <input readOnly value={fields.country ?? ''} />
-        </label>
+        <strong>Valgt adresse</strong>
+        <address>
+          {fields.address || 'Ingen adresse valgt'}
+          <br />
+          {[fields.postalCode, fields.city].filter(Boolean).join(' ')}
+          {fields.country && <div>{fields.country}</div>}
+        </address>
       </div>
       <div className="service-actions">
         <span role="status">

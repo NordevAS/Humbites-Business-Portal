@@ -143,3 +143,95 @@
 .field .searchControl input {
   width: 100%;
 }
+
+
+.standalone .searchControl > .addressLabel {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  margin: 0;
+  cursor: text;
+  box-shadow: inset 0 -1px #a18b75;
+}
+.standalone .searchControl {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.standalone .searchControl > .addressCaption {
+  flex: 0 0 100%;
+  margin: 0;
+  display: block;
+  color: #574638;
+  font-size: 14px;
+  font-weight: 650;
+}
+.addressLabel > svg {
+  flex: none;
+  color: #705e4c;
+}
+.standalone .addressLabel > span {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+.root.standalone .addressLabel input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #302419;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  pointer-events: auto;
+}
+.standalone .locationButton {
+  position: static;
+  transform: none;
+  flex: 0 0 40px;
+  height: 40px;
+  background: #f8f2e7;
+  color: #493826;
+}
+.standalone .locationButton svg {
+  width: 20px;
+  height: 20px;
+}
+.root.standalone .searchControl input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.standalone .addressLabel:focus-within {
+  box-shadow: inset 0 -2px #d49b21;
+}
+.root.standalone .popup {
+  background: #fffdf9;
+  border: 1px solid #e7dccd;
+  box-shadow: 0 8px 24px #30241920;
+  max-height: min(280px, 42vh);
+  overscroll-behavior: contain;
+}
+.standalone .popup li {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  overflow-wrap: anywhere;
+}
+.standalone .popup li svg {
+  flex: none;
+  color: #816e58;
+}
+.standalone .popup li strong {
+  font-weight: 500;
+}
+.standalone .popup li:hover,
+.standalone .popup li[aria-selected='true'] {
+  outline: none;
+  background: #fff2c2;
+}

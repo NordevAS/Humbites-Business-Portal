@@ -20,7 +20,7 @@ import s from './MenuBuilder.module.css';
 
 export function MenuBuilder({
   initial,
-  fixedFeeMinor,
+  fixedFeeMinor: initialFeeMinor,
   path,
   busy,
   onBusy,
@@ -36,9 +36,10 @@ export function MenuBuilder({
   onSaved: () => Promise<void>;
 }) {
   const confirm = useConfirmation();
+  const [fixedFeeMinor, setFixedFeeMinor] = useState(initialFeeMinor);
   const [plan, setPlan] = useState(initial);
   const [minimum, setMinimum] = useState(
-    kroner(initial.minimumTotalMinor ?? 0),
+    kroner(Math.max(initial.minimumTotalMinor ?? 0, initialFeeMinor)),
   );
   const [price, setPrice] = useState(kroner(initial.basePriceMinor));
   const [editing, setEditing] = useState<number>();
@@ -47,7 +48,9 @@ export function MenuBuilder({
   const [notice, setNotice] = useState('');
   const [show, setShow] = useState(false);
   const { groups } = plan;
-  const savedMinimum = kroner(plan.minimumTotalMinor ?? 0);
+  const savedMinimum = kroner(
+    Math.max(plan.minimumTotalMinor ?? 0, fixedFeeMinor),
+  );
   const priceChanged =
     price !== kroner(plan.basePriceMinor) || minimum !== savedMinimum;
   function edit(i?: number) {
@@ -68,13 +71,19 @@ export function MenuBuilder({
         groups: next.map(includedFirst),
       };
       onBusy(true);
-      const response = await api<{ data: { menuBuilder: MenuPlan } }>(path, {
+      const response = await api<{
+        data: { menuBuilder: MenuPlan; fixedFeeMinor: number };
+      }>(path, {
         method: 'PATCH',
-        body: JSON.stringify({ menuBuilder }),
+        body: JSON.stringify({
+          menuBuilder,
+          fixedFeeMinor: 0,
+        }),
       });
       const saved = response.data.menuBuilder;
       if (!saved) throw Error('Serveren støtter ikke valggrupper ennå.');
       setPlan(saved);
+      setFixedFeeMinor(response.data.fixedFeeMinor);
       setPrice(kroner(saved.basePriceMinor));
       setMinimum(kroner(saved.minimumTotalMinor ?? 0));
       setEditing(undefined);
@@ -162,20 +171,20 @@ export function MenuBuilder({
           </label>
         </div>
         <small>
-          Sett minsteprisen til 0 for å slå den av. Mat, tillegg og leie med
-          transport og rigg teller med. Kunden betaler minst beløpet du angir,
-          også for små selskaper.
+          Minsteprisen inkluderer leie, transport og rigg. Kunden betaler minst
+          dette beløpet. Sett prisen til 0 for å slå av minsteprisen.
         </small>
-        <PricingExample
-          price={price}
-          minimum={minimum}
-          plan={plan}
-          fee={fixedFeeMinor}
-        />
+        {!!fixedFeeMinor && (
+          <small>
+            Den tidligere leieprisen er tatt med i forslaget. Lagre priser for å
+            samle beløpet i minsteprisen.
+          </small>
+        )}
+        <PricingExample price={price} minimum={minimum} plan={plan} />
         <div className={s.actions}>
           <button
             className={s.primary}
-            disabled={!priceChanged}
+            disabled={!priceChanged && !fixedFeeMinor}
             onClick={() => persist(groups)}
           >
             Lagre priser
@@ -313,7 +322,17 @@ export function MenuBuilder({
               {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
             </button>
           </div>
-          {show && <MenuPreview plan={plan} fee={fixedFeeMinor} />}
+          {show && (
+            <MenuPreview
+              plan={{
+                ...plan,
+                minimumTotalMinor: Math.max(
+                  plan.minimumTotalMinor ?? 0,
+                  fixedFeeMinor,
+                ),
+              }}
+            />
+          )}
         </fieldset>
       </fieldset>
     </div>
@@ -326,11 +345,11 @@ function cost(group: Group, price: number) {
         (group.type === 'quantity' ? ' per enhet' : ' per person')
     : 'Inkludert';
 }
-function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
+function MenuPreview({ plan }: { plan: MenuPlan }) {
   const [lang, setLang] = useState<Language>('nb');
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
-  const { rows, total, regular } = preview(plan, guests, choices, fee);
+  const { rows, total, regular } = preview(plan, guests, choices);
   return (
     <section className={s.note}>
       <h3>Forhåndsvisning</h3>
@@ -442,12 +461,10 @@ function PricingExample({
   price,
   minimum,
   plan,
-  fee,
 }: {
   price: string;
   minimum: string;
   plan: MenuPlan;
-  fee: number;
 }) {
   let draft: MenuPlan;
   try {
@@ -460,7 +477,7 @@ function PricingExample({
     return null;
   }
   if (!draft.minimumTotalMinor) return null;
-  const { included, perPerson, fixed, total } = preview(draft, 1, [], fee);
+  const { included, perPerson, fixed, total } = preview(draft, 1, []);
   const next = included + 1;
   return (
     <section className={s.example} aria-live="polite">
@@ -477,7 +494,7 @@ function PricingExample({
       {included > 0 && (
         <span>
           Fra person nummer {next} betaler kunden beregnet pris. {next} personer
-          koster {formatNok(preview(draft, next, [], fee).total)}.
+          koster {formatNok(preview(draft, next, []).total)}.
         </span>
       )}
       <small>

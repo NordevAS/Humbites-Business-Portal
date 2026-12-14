@@ -15,7 +15,7 @@
   border: 0;
   background: transparent;
 }
-.searchArea > div > div {
+.searchArea > div > div:first-child {
   width: 100%;
   min-height: 76px;
   padding: 14px;
@@ -196,4 +196,23 @@
   .journeys li {
     gap: 8px;
   }
+}
+
+.root.separateSearch {
+  border: 0;
+  background: transparent;
+}
+.separateSearch .searchArea {
+  padding: 0 0 14px;
+}
+.separateSearch .searchArea > div > div:first-child {
+  min-height: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.separateSearch .mapFrame {
+  border: 1px solid var(--line, #e8ddd1);
+  border-radius: 14px;
 }
