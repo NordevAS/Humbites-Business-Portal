@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { CircleDot, ListChecks, Hash, CheckCheck } from 'lucide-react';
 import { amount, Group, kinds, kroner, rule, validate } from './menu-builder';
-import type { OwnerItem } from './MenuEditor';
 import s from './MenuBuilder.module.css';
 
 const icons = {
@@ -13,7 +12,6 @@ const icons = {
 const blank = { name: '', price: '0' };
 export function ChoiceGroupForm({
   initial,
-  items,
   save,
   cancel,
   busy,
@@ -21,7 +19,6 @@ export function ChoiceGroupForm({
   changed,
 }: {
   initial?: Group;
-  items: OwnerItem[];
   save: (group: Group) => void;
   cancel: () => void;
   busy: boolean;
@@ -78,6 +75,7 @@ export function ChoiceGroupForm({
         e.preventDefault();
         try {
           const group = {
+            enabled: initial?.enabled ?? true,
             name: name.trim(),
             description: description.trim(),
             type,
@@ -242,32 +240,6 @@ export function ChoiceGroupForm({
           >
             + Nytt alternativ
           </button>
-          {items.length > 0 && (
-            <select
-              aria-label="Kopier navn og pris fra rett"
-              value=""
-              onChange={(e) => {
-                const item = items[Number(e.target.value)];
-                const entry = {
-                  name: item.name,
-                  price: kroner(item.priceMinor),
-                };
-                setOptions([
-                  ...options.filter((o) => o.name || o.price !== '0'),
-                  entry,
-                ]);
-              }}
-            >
-              <option value="" disabled>
-                Kopier navn og pris fra rett
-              </option>
-              {items.map((item, i) => (
-                <option key={item.id} value={i}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          )}
         </div>
         {(message || error) && <p role="alert">{message || error}</p>}
         <button className={s.primary}>

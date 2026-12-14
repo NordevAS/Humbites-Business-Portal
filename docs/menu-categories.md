@@ -1,16 +1,7 @@
-# Menykategorier i bedriftsvisningen
+# Historiske menykategorier i demoen
 
-Eieren kan opprette, gi nytt navn til og slette egne kategorier under **Meny**.
-Retter kan tilordnes flere kategorier eller vises uten kategori. En kategori som
-brukes av en rett, også en deaktivert rett, kan ikke slettes før retten er flyttet
-eller tilordningen er fjernet. Et åpent menyutkast blokkerer også sletting av sine
-valgte kategorier i brukergrensesnittet.
-
-Kategorier tilhører en truck i den besøkendes demoøkt. Dette følger samme
-eierkontroll og øktisolasjon som menyredigering. Det endrer ikke andre besøkendes
-data. De eksisterende delte rettenes navn/pris følger fortsatt tidligere deling,
-mens kategoritilordningen er lokal for hver truck. Når en rett knyttes til en
-annen truck, starter den uten kategorier der.
+Bedriftsportalen bruker nå [valggrupper](menu-builder.md). Kategoriene som
+beskrives her gjelder den eldre demoen.
 
 ## API og lagring
 
@@ -42,8 +33,6 @@ tilordninger bevares. Dette krever ingen D1-skjemaendring eller nullstilling.
 
 ## Kode og kontroll
 
-- `features/owner/CategoryManager.tsx` håndterer kategoriskjema og sletting.
-- `features/owner/MenuEditor.tsx` håndterer rettens tilordninger og usparte utkast.
 - `lib/showcase/service.ts` validerer og utfører atomiske endringer.
 - `lib/showcase/store.ts` håndterer historisk standard og offentlig representasjon.
 - `tests/menu-categories.test.ts` kontrollerer API-et mot SQLite: hele flyten,

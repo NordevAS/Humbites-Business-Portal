@@ -65,3 +65,49 @@ test('rejects impossible limits, empty options and ambiguous names', () => {
     validate({ ...group, type: 'quantity', min: 10, max: null }),
   );
 });
+
+test('the booking minimum covers the first 40 guests at 125 kr each', () => {
+  const plan = {
+    basePriceMinor: amount('125'),
+    minimumTotalMinor: amount('5.000'),
+    groups: [],
+  };
+  assert.equal(plan.minimumTotalMinor, 500000);
+  for (const guests of [5, 10, 20, 40, 41]) {
+    const result = preview(plan, guests, []);
+    assert.equal(result.included, 40);
+    assert.equal(result.total, guests === 41 ? 512500 : 500000);
+  }
+  assert.equal(preview(plan, 1, [], 50000).included, 36);
+  assert.equal(preview({ ...plan, basePriceMinor: 0 }, 10, []).total, 500000);
+});
+
+test('extras and transport count towards the minimum', () => {
+  const plan = {
+    basePriceMinor: 12500,
+    minimumTotalMinor: 500000,
+    groups: [group],
+  };
+  const result = preview(plan, 30, [[0, 1]], 50000);
+  assert.equal(result.included, 28);
+  assert.equal(result.total, 530000);
+  assert.equal(preview(plan, 10, [[0, 1]], 50000).total, 500000);
+});
+
+test('disabled seasonal groups do not affect prices or the position of active choices', () => {
+  const seasonal: Group = {
+    ...group,
+    name: 'Jul',
+    enabled: false,
+    type: 'automatic',
+    min: 2,
+  };
+  const plan = { basePriceMinor: 12500, groups: [seasonal, group] };
+  const result = preview(plan, 10, [[0, 1]]);
+  assert.equal(result.total, 160000);
+  assert.deepEqual(result.rows.map(row => row.group.name), ['Tilbehør']);
+  assert.equal(result.rows[0].valid, true);
+  assert.equal(preview(plan, 10, []).total, 125000);
+  seasonal.enabled = true;
+  assert.equal(preview(plan, 10, []).total, 160000);
+});

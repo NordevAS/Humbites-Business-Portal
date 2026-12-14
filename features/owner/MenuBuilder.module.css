@@ -94,6 +94,15 @@
   background: #fff2ba;
   border-color: #d6980b;
 }
+.builder button.deleteGroup {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+.builder button.deleteGroup:hover:enabled {
+  background: #911d14;
+  border-color: #911d14;
+}
 .builder :disabled:is(button, input, select) {
   opacity: 0.55;
   cursor: default;
@@ -155,6 +164,31 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
+.menuItems {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  border-block: 1px solid #e5dbcd;
+}
+.menuItems li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 13px 4px;
+}
+.menuItems li + li {
+  border-top: 1px solid #e5dbcd;
+}
+.menuItems li > span:first-child {
+  font-weight: 600;
+}
+.menuItems li > span:last-child {
+  font-size: 0.9rem;
+  color: #645648;
+  font-variant-numeric: tabular-nums;
+}
 .builder .between {
   display: flex;
   justify-content: space-between;
@@ -176,5 +210,56 @@
   }
   .actions > * {
     flex: auto;
+  }
+}
+.example {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  background: #fff6d5;
+  border-left: 4px solid #ffcf36;
+  border-radius: 12px;
+}
+.example strong {
+  font-size: 1.15rem;
+}
+
+.groupRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.move {
+  display: grid;
+  gap: 8px;
+}
+.builder .move button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+}
+.note[data-inactive='true'] {
+  background: #f7f4ee;
+  border-style: dashed;
+  border-color: #b8ab98;
+}
+.hiddenBadge {
+  background: #e9e2d6;
+  color: #544839;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+@container (max-width: 500px) {
+  .groupRow {
+    gap: 6px;
+  }
+  .groupRow .note {
+    padding: 10px;
+  }
+  .builder .move button {
+    width: 36px;
   }
 }

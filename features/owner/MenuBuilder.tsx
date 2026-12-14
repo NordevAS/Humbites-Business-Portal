@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowDown, Copy, Trash2 } from 'lucide-react';
+import { ArrowUp, ArrowDown, Copy, Trash2, Eye, EyeOff } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import { formatNok } from '@/domain';
@@ -13,30 +13,30 @@ import {
   preview,
   rule,
 } from './menu-builder';
-import type { OwnerItem } from './MenuEditor';
 import s from './MenuBuilder.module.css';
 
 export function MenuBuilder({
   initial,
+  fixedFeeMinor,
   path,
-  items,
   busy,
   onBusy,
   onDirty,
   onSaved,
-  locked,
 }: {
   initial: MenuPlan;
+  fixedFeeMinor: number;
   path: string;
-  items: OwnerItem[];
   busy: boolean;
   onBusy: (v: boolean) => void;
   onDirty: (v: boolean) => void;
   onSaved: () => Promise<void>;
-  locked: boolean;
 }) {
   const confirm = useConfirmation();
   const [plan, setPlan] = useState(initial);
+  const [minimum, setMinimum] = useState(
+    kroner(initial.minimumTotalMinor ?? 0),
+  );
   const [price, setPrice] = useState(kroner(initial.basePriceMinor));
   const [editing, setEditing] = useState<number>();
   const [dirty, setDirty] = useState(false);
@@ -44,7 +44,9 @@ export function MenuBuilder({
   const [notice, setNotice] = useState('');
   const [show, setShow] = useState(false);
   const { groups } = plan;
-  const priceChanged = price !== kroner(plan.basePriceMinor);
+  const savedMinimum = kroner(plan.minimumTotalMinor ?? 0);
+  const priceChanged =
+    price !== kroner(plan.basePriceMinor) || minimum !== savedMinimum;
   function edit(i?: number) {
     setEditing(i);
     setError('');
@@ -56,7 +58,12 @@ export function MenuBuilder({
     setNotice('');
     setError('');
     try {
-      const menuBuilder = { basePriceMinor: amount(price), groups: next };
+      const minimumTotalMinor = amount(minimum.trim() || '0');
+      const menuBuilder = {
+        basePriceMinor: amount(price),
+        ...(minimumTotalMinor ? { minimumTotalMinor } : {}),
+        groups: next,
+      };
       onBusy(true);
       const response = await api<{ data: { menuBuilder: MenuPlan } }>(path, {
         method: 'PATCH',
@@ -66,6 +73,7 @@ export function MenuBuilder({
       if (!saved) throw Error('Serveren støtter ikke valggrupper ennå.');
       setPlan(saved);
       setPrice(kroner(saved.basePriceMinor));
+      setMinimum(kroner(saved.minimumTotalMinor ?? 0));
       setEditing(undefined);
       setShow(false);
       onDirty(false);
@@ -91,7 +99,6 @@ export function MenuBuilder({
       <div className={s.builder}>
         <ChoiceGroupForm
           initial={groups[editing]}
-          items={items}
           busy={busy}
           error={error}
           changed={() => setDirty(true)}
@@ -116,9 +123,9 @@ export function MenuBuilder({
     );
   return (
     <div className={s.builder}>
-      <fieldset disabled={busy || locked} className={s.panel}>
-        <h2>Grunnpris</h2>
-        <div className={s.actions}>
+      <fieldset disabled={busy} className={s.panel}>
+        <h2>Pris per oppdrag</h2>
+        <div className={s.grid}>
           <label>
             Pris per person (NOK)
             <input
@@ -127,21 +134,54 @@ export function MenuBuilder({
               onChange={(e) => {
                 setPrice(e.target.value);
                 setNotice('');
-                onDirty(e.target.value !== kroner(plan.basePriceMinor));
+                onDirty(
+                  e.target.value !== kroner(plan.basePriceMinor) ||
+                    minimum !== savedMinimum,
+                );
               }}
             />
           </label>
+          <label>
+            Minstepris per oppdrag (NOK)
+            <input
+              inputMode="decimal"
+              placeholder="0"
+              value={minimum}
+              onChange={(e) => {
+                setMinimum(e.target.value);
+                setNotice('');
+                onDirty(
+                  e.target.value !== savedMinimum ||
+                    price !== kroner(plan.basePriceMinor),
+                );
+              }}
+            />
+          </label>
+        </div>
+        <small>
+          Sett minsteprisen til 0 for å slå den av. Mat, tillegg og leie med
+          transport og rigg teller med. Kunden betaler minst beløpet du angir,
+          også for små selskaper.
+        </small>
+        <PricingExample
+          price={price}
+          minimum={minimum}
+          plan={plan}
+          fee={fixedFeeMinor}
+        />
+        <div className={s.actions}>
           <button
             className={s.primary}
             disabled={!priceChanged}
             onClick={() => persist(groups)}
           >
-            Lagre grunnpris
+            Lagre priser
           </button>
           {priceChanged && (
             <button
               onClick={() => {
                 setPrice(kroner(plan.basePriceMinor));
+                setMinimum(savedMinimum);
                 onDirty(false);
                 setError('');
               }}
@@ -162,34 +202,12 @@ export function MenuBuilder({
         )}
         <fieldset disabled={priceChanged}>
           {groups.map((g, i) => (
-            <section className={s.note} key={i}>
-              <strong>{g.name}</strong>
-              <small>
-                {kinds[g.type][0]} · {rule(g)}
-              </small>
-              {g.description && <p>{g.description}</p>}
-              {g.options.map((o) => (
-                <div className={s.between} key={o.name}>
-                  <span>{o.name}</span>
-                  <span>{cost(g, o.priceMinor)}</span>
-                </div>
-              ))}
-              <div className={s.actions}>
-                <button onClick={() => edit(i)}>Rediger</button>
-                <button
-                  aria-label={'Dupliser ' + g.name}
-                  onClick={() => {
-                    const next = groups.slice();
-                    next.splice(i + 1, 0, {
-                      ...g,
-                      name: g.name.slice(0, 92) + ' (kopi)',
-                    });
-                    void persist(next);
-                  }}
-                >
-                  <Copy size={16} />
-                  Dupliser
-                </button>
+            <div key={i} className={s.groupRow}>
+              <div
+                className={s.move}
+                role="group"
+                aria-label={'Flytt ' + g.name}
+              >
                 {[-1, 1].map((n) => (
                   <button
                     key={n}
@@ -200,25 +218,89 @@ export function MenuBuilder({
                     {n === 1 ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
                   </button>
                 ))}
-                <button
-                  aria-label={'Slett ' + g.name}
-                  onClick={async () => {
-                    if (
-                      await confirm({
-                        title: 'Slette valggruppen?',
-                        message:
-                          g.name + ' og alle alternativene i gruppen fjernes.',
-                        confirmLabel: 'Slett',
-                      })
-                    )
-                      void persist(groups.filter((_, j) => i !== j));
-                  }}
-                >
-                  <Trash2 size={16} />
-                  Slett
-                </button>
               </div>
-            </section>
+              <section className={s.note} data-inactive={g.enabled === false}>
+                <div className={s.between}>
+                  <strong>{g.name}</strong>
+                  {g.enabled === false && (
+                    <span className={s.hiddenBadge}>
+                      Deaktivert · skjult for kunder
+                    </span>
+                  )}
+                </div>
+                <small>
+                  {kinds[g.type][0]} · {rule(g)}
+                </small>
+                {g.description && <p>{g.description}</p>}
+                <ul className={s.menuItems}>
+                  {g.options.map((o) => (
+                    <li key={o.name}>
+                      <span>{o.name}</span>
+                      <span>{cost(g, o.priceMinor)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div className={s.actions}>
+                  <button onClick={() => edit(i)}>Rediger</button>
+                  <button
+                    aria-label={'Dupliser ' + g.name}
+                    onClick={() => {
+                      const next = groups.slice();
+                      next.splice(i + 1, 0, {
+                        ...g,
+                        name: g.name.slice(0, 92) + ' (kopi)',
+                      });
+                      void persist(next);
+                    }}
+                  >
+                    <Copy size={16} />
+                    Dupliser
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={
+                      (g.enabled === false ? 'Aktiver ' : 'Deaktiver ') + g.name
+                    }
+                    onClick={() => {
+                      const next = groups.slice();
+                      next[i] = { ...g, enabled: g.enabled === false };
+                      void persist(next);
+                    }}
+                  >
+                    {g.enabled === false ? (
+                      <>
+                        <Eye size={16} />
+                        Aktiver
+                      </>
+                    ) : (
+                      <>
+                        <EyeOff size={16} />
+                        Deaktiver
+                      </>
+                    )}
+                  </button>
+                  <button
+                    className={s.deleteGroup}
+                    aria-label={'Slett ' + g.name}
+                    onClick={async () => {
+                      if (
+                        await confirm({
+                          title: 'Slette valggruppen?',
+                          message:
+                            g.name +
+                            ' og alle alternativene i gruppen fjernes.',
+                          confirmLabel: 'Slett',
+                        })
+                      )
+                        void persist(groups.filter((_, j) => i !== j));
+                    }}
+                  >
+                    <Trash2 size={16} />
+                    Slett
+                  </button>
+                </div>
+              </section>
+            </div>
           ))}
           <div className={s.actions}>
             <button className={s.primary} onClick={() => edit(groups.length)}>
@@ -228,7 +310,7 @@ export function MenuBuilder({
               {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
             </button>
           </div>
-          {show && <MenuPreview plan={plan} />}
+          {show && <MenuPreview plan={plan} fee={fixedFeeMinor} />}
         </fieldset>
       </fieldset>
     </div>
@@ -241,10 +323,10 @@ function cost(group: Group, price: number) {
         (group.type === 'quantity' ? ' per enhet' : ' per person')
     : 'Inkludert';
 }
-function MenuPreview({ plan }: { plan: MenuPlan }) {
+function MenuPreview({ plan, fee }: { plan: MenuPlan; fee: number }) {
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
-  const { rows, total } = preview(plan, guests, choices);
+  const { rows, total, regular } = preview(plan, guests, choices, fee);
   return (
     <section className={s.note}>
       <h3>Forhåndsvisning</h3>
@@ -262,8 +344,8 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
           }
         />
       </label>
-      {plan.groups.map((g, i) => {
-        const { counts, count, valid } = rows[i];
+      {!rows.length && <small>Ingen aktive valggrupper.</small>}
+      {rows.map(({ group: g, counts, count, valid }, i) => {
         function choose(j: number, n: number) {
           const next = choices.slice();
           next[i] = counts.map((v, k) =>
@@ -326,9 +408,66 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
         );
       })}
       <strong aria-live="polite">
-        Menypris for {guests} personer ·{' '}
+        Totalpris for {guests} personer ·{' '}
         {Number.isSafeInteger(total) ? formatNok(total) : 'Beløpet er for høyt'}
       </strong>
+      {regular < total && (
+        <small>
+          Beregnet pris er {formatNok(regular)}. Minsteprisen gjelder for dette
+          oppdraget.
+        </small>
+      )}
+    </section>
+  );
+}
+
+function PricingExample({
+  price,
+  minimum,
+  plan,
+  fee,
+}: {
+  price: string;
+  minimum: string;
+  plan: MenuPlan;
+  fee: number;
+}) {
+  let draft: MenuPlan;
+  try {
+    draft = {
+      ...plan,
+      basePriceMinor: amount(price),
+      minimumTotalMinor: amount(minimum.trim() || '0'),
+    };
+  } catch {
+    return null;
+  }
+  if (!draft.minimumTotalMinor) return null;
+  const { included, perPerson, fixed, total } = preview(draft, 1, [], fee);
+  const next = included + 1;
+  return (
+    <section className={s.example} aria-live="polite">
+      <strong>
+        {included > 0 ? (
+          <>
+            Opptil {included} {included === 1 ? 'person' : 'personer'} for{' '}
+            {formatNok(total)}
+          </>
+        ) : (
+          <>Minstepris {formatNok(draft.minimumTotalMinor)}</>
+        )}
+      </strong>
+      {included > 0 && (
+        <span>
+          Fra person nummer {next} betaler kunden beregnet pris. {next} personer
+          koster {formatNok(preview(draft, next, [], fee).total)}.
+        </span>
+      )}
+      <small>
+        {formatNok(perPerson)} per person
+        {fixed > 0 ? ' + ' + formatNok(fixed) + ' i faste kostnader' : ''}.
+        Eksempelet inkluderer automatiske valg. Andre tillegg kan øke prisen.
+      </small>
     </section>
   );
 }
