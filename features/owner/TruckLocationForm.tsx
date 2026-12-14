@@ -288,6 +288,7 @@ export function TruckLocationForm({
         location={location}
         onLocationChange={chooseLocation}
         showLocationSearch
+        separateSearch
         reverseProvider="osm"
         searchProvider="osm"
         onLocationLookupPending={setResolvingLocation}
