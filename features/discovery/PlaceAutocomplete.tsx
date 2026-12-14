@@ -150,6 +150,12 @@ export function PlaceAutocomplete({
       }}
     >
       <div className={styles.searchControl}>
+        {standalone && (
+          <label className={styles.addressCaption} htmlFor={id}>
+            {label}
+            {required && <b> *</b>}
+          </label>
+        )}
         <label
           className={
             standalone
@@ -164,18 +170,12 @@ export function PlaceAutocomplete({
             <Icon name={standalone ? 'search' : 'pin'} size={20} />
           )}
           <span>
-            <span
-              className={
-                standalone
-                  ? styles.addressCaption
-                  : variant === 'search'
-                    ? 'field-caption'
-                    : undefined
-              }
-            >
-              {label}
-              {required && <b> *</b>}
-            </span>
+            {!standalone && (
+              <span className={variant === 'search' ? 'field-caption' : undefined}>
+                {label}
+                {required && <b> *</b>}
+              </span>
+            )}
             <input
               {...inputProps}
               id={id}
