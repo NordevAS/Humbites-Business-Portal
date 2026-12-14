@@ -232,12 +232,14 @@ export function MenuBuilder({
                   {kinds[g.type][0]} · {rule(g)}
                 </small>
                 {g.description && <p>{g.description}</p>}
-                {g.options.map((o) => (
-                  <div className={s.between} key={o.name}>
-                    <span>{o.name}</span>
-                    <span>{cost(g, o.priceMinor)}</span>
-                  </div>
-                ))}
+                <ul className={s.menuItems}>
+                  {g.options.map((o) => (
+                    <li key={o.name}>
+                      <span>{o.name}</span>
+                      <span>{cost(g, o.priceMinor)}</span>
+                    </li>
+                  ))}
+                </ul>
                 <div className={s.actions}>
                   <button onClick={() => edit(i)}>Rediger</button>
                   <button
@@ -278,6 +280,7 @@ export function MenuBuilder({
                     )}
                   </button>
                   <button
+                    className={s.deleteGroup}
                     aria-label={'Slett ' + g.name}
                     onClick={async () => {
                       if (

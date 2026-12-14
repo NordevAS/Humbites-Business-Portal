@@ -94,6 +94,15 @@
   background: #fff2ba;
   border-color: #d6980b;
 }
+.builder button.deleteGroup {
+  background: #b42318;
+  border-color: #b42318;
+  color: #fff;
+}
+.builder button.deleteGroup:hover:enabled {
+  background: #911d14;
+  border-color: #911d14;
+}
 .builder :disabled:is(button, input, select) {
   opacity: 0.55;
   cursor: default;
@@ -154,6 +163,31 @@
   border: 1px solid #e9dfd2;
   gap: 8px;
   overflow-wrap: anywhere;
+}
+.menuItems {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  border-block: 1px solid #e5dbcd;
+}
+.menuItems li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 13px 4px;
+}
+.menuItems li + li {
+  border-top: 1px solid #e5dbcd;
+}
+.menuItems li > span:first-child {
+  font-weight: 600;
+}
+.menuItems li > span:last-child {
+  font-size: 0.9rem;
+  color: #645648;
+  font-variant-numeric: tabular-nums;
 }
 .builder .between {
   display: flex;
