@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   changed,
+  movePhoto,
   saveGallery,
   selectCover,
   type Photo,
@@ -59,4 +60,36 @@ test('retry after a cover error reuses uploads and deletes only after the cover 
   ]);
   assert.equal(changed(saved, draft), false);
   assert.equal(saved[0].id, 2);
+});
+
+test('moving gallery photos persists their order and swapping covers keeps the old cover in the vacated slot', async (t) => {
+  const saved = [{ id: 1, isMain: true }, { id: 2 }, { id: 3 }, { id: 4 }];
+  const moved = movePhoto(saved, 2, 4);
+  assert.equal(changed(saved, moved), true);
+  assert.deepEqual(
+    moved.map((p) => p.id),
+    [1, 3, 4, 2],
+  );
+  const draft = movePhoto(moved, 4, 1);
+  assert.deepEqual(
+    draft.map((p) => p.id),
+    [4, 3, 1, 2],
+  );
+  assert.deepEqual(
+    draft.filter((p) => p.isMain).map((p) => p.id),
+    [4],
+  );
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    calls.push(url.split('/images/')[1]);
+    if (url.endsWith('/order'))
+      assert.deepEqual(JSON.parse(String(init.body)), { ids: [4, 3, 1, 2] });
+    return new Response(null, { status: 204 });
+  });
+  let latest: Photo[] = saved;
+  await saveGallery('media', saved, draft, (current) => {
+    latest = current;
+  });
+  assert.deepEqual(calls, ['4/main', 'order']);
+  assert.equal(changed(latest, draft), false);
 });

@@ -5,6 +5,7 @@ import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
 
 const formFor = (initial: Settings | null) => ({
+  faq: initial?.faq ?? [],
   enabled: initial?.enabled ?? false,
   maxGuests: initial ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
@@ -60,10 +61,18 @@ export function SettingsForm({
       }
     }
   }, [incoming, dirty]);
-  const field = (key: keyof typeof form, value: string | boolean) => {
+  const field = <K extends keyof typeof form>(
+    key: K,
+    value: (typeof form)[K],
+  ) => {
     setSaved(false);
     setForm((current) => ({ ...current, [key]: value }));
   };
+  function moveCategory(index: number, offset: number) {
+    const next = form.faq.slice();
+    [next[index], next[index + offset]] = [next[index + offset], next[index]];
+    field('faq', next);
+  }
   const lines = (value: string) =>
     value
       .split('\n')
@@ -119,6 +128,10 @@ export function SettingsForm({
           .split(',')
           .map((x) => x.trim())
           .filter(Boolean),
+        faq: form.faq.map(({ category, text }) => ({
+          category: category.trim(),
+          text: text.trim(),
+        })),
         practicalInfo: lines(form.practical),
       };
       const result = await api<{ data: Settings }>(path, {
@@ -239,6 +252,86 @@ export function SettingsForm({
             onChange={(e) => field('practical', e.target.value)}
           />
         </label>
+        <section className="faq-editor">
+          <h3>Ofte stilte spørsmål (FAQ)</h3>
+          <p>Kundene ser kategoriene under Praktisk i rekkefølgen du velger.</p>
+          {form.faq.map((item, i) => (
+            <div key={i} className="faq-entry">
+              <label className="field">
+                <span>Kategori {i + 1}</span>
+                <input
+                  required
+                  maxLength={100}
+                  placeholder="F.eks. Strøm og vann"
+                  value={item.category}
+                  onChange={(e) =>
+                    field(
+                      'faq',
+                      form.faq.map((row, j) =>
+                        i === j ? { ...row, category: e.target.value } : row,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <label className="field">
+                <span>Tekst</span>
+                <textarea
+                  required
+                  rows={3}
+                  maxLength={2000}
+                  placeholder="Hva trenger kunden å vite?"
+                  value={item.text}
+                  onChange={(e) =>
+                    field(
+                      'faq',
+                      form.faq.map((row, j) =>
+                        i === j ? { ...row, text: e.target.value } : row,
+                      ),
+                    )
+                  }
+                />
+              </label>
+              <div className="faq-actions">
+                <button
+                  type="button"
+                  disabled={!i}
+                  onClick={() => moveCategory(i, -1)}
+                >
+                  ↑ Flytt opp
+                </button>
+                <button
+                  type="button"
+                  disabled={i === form.faq.length - 1}
+                  onClick={() => moveCategory(i, 1)}
+                >
+                  ↓ Flytt ned
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    field(
+                      'faq',
+                      form.faq.filter((_, j) => j !== i),
+                    )
+                  }
+                >
+                  Fjern kategori
+                </button>
+              </div>
+            </div>
+          ))}
+          <div className="faq-actions">
+            <button
+              type="button"
+              onClick={() =>
+                field('faq', [...form.faq, { category: '', text: '' }])
+              }
+            >
+              + Legg til kategori
+            </button>
+          </div>
+        </section>
       </fieldset>
       <p className="schedule-help">
         Rigg før servering og rydding etterpå reserverer tid rundt oppdraget.

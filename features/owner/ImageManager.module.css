@@ -163,3 +163,21 @@
     padding: 20px 6px 6px;
   }
 }
+.preview[draggable='true'] {
+  cursor: grab;
+}
+.preview[draggable='true']:active {
+  cursor: grabbing;
+}
+.moves {
+  display: flex;
+  gap: 4px;
+}
+.moves button {
+  font-size: 17px;
+  padding: 6px 9px;
+}
+.moves button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

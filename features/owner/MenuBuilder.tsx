@@ -252,14 +252,28 @@ export function MenuBuilder({
                   {kinds[g.type][0]} · {rule(g)}
                 </small>
                 {g.description && <p>{g.description}</p>}
-                <ul className={s.menuItems}>
-                  {g.options.map((o) => (
-                    <li key={o.name}>
-                      <span>{o.name}</span>
-                      <span>{cost(g, o.priceMinor)}</span>
-                    </li>
-                  ))}
-                </ul>
+                <details className={s.optionList}>
+                  <summary>
+                    {g.options.length}{' '}
+                    {g.options.length === 1 ? 'alternativ' : 'alternativer'} ·{' '}
+                    {g.options
+                      .slice(0, 3)
+                      .map((o) => o.name)
+                      .join(', ')}
+                    {g.options.length > 3 && ' …'}
+                  </summary>
+                  <ul className={s.menuItems}>
+                    {g.options.map((o) => (
+                      <li key={o.name}>
+                        <span>
+                          {o.name}
+                          {o.max && ` · Maks ${o.max}`}
+                        </span>
+                        <span>{cost(g, o.priceMinor)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
                 <div className={s.actions}>
                   <button onClick={() => edit(i)}>Rediger</button>
                   <button
@@ -410,13 +424,15 @@ function MenuPreview({
             {g.descriptions?.[lang] ?? g.description}
             <small>{rule(g)}</small>
             {g.options.map((o, j) => {
-              const limit =
+              const remaining =
                 g.max === null
                   ? Number.MAX_SAFE_INTEGER
                   : g.max - count + counts[j];
+              const limit = Math.min(remaining, o.max ?? Infinity);
               return (
                 <label className={s.between} key={j}>
-                  {o.names?.[lang] ?? o.name} · {cost(g, o.priceMinor)}
+                  {o.names?.[lang] ?? o.name}
+                  {o.max && ` · Maks ${o.max}`} · {cost(g, o.priceMinor)}
                   {g.type === 'quantity' ? (
                     <input
                       type="number"

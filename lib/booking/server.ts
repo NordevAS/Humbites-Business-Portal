@@ -161,6 +161,13 @@ function normalizeTruck(value: unknown): FoodTruck {
     coordinates: coordinates as FoodTruck['coordinates'],
     tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],
     serviceAreaLabel: text('serviceAreaLabel', text('address', city)),
+    faq: Array.isArray(raw.faq)
+      ? raw.faq.filter(
+          (item) =>
+            typeof item?.category === 'string' &&
+            typeof item?.text === 'string',
+        )
+      : [],
     practicalInfo: Array.isArray(raw.practicalInfo)
       ? (raw.practicalInfo as string[])
       : [],

@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Plus, Star, Trash2, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
-import { changed, saveGallery, selectCover, type Photo } from './gallery';
+import {
+  changed,
+  movePhoto,
+  saveGallery,
+  selectCover,
+  type Photo,
+} from './gallery';
 import styles from './ImageManager.module.css';
 
 function DropArea({
@@ -51,11 +57,17 @@ function Preview({
   photo,
   number,
   choose,
+  drag,
+  move,
+  total,
   remove,
 }: {
   photo: Photo;
   number: number;
   choose: () => void;
+  drag: React.HTMLAttributes<HTMLDivElement>;
+  total: number;
+  move: (offset: number) => void;
   remove: () => void;
 }) {
   const ref = useRef<HTMLImageElement>(null);
@@ -67,8 +79,8 @@ function Preview({
   }, [photo.file]);
   const alt = photo.isMain ? 'Hovedbilde' : `Galleribilde ${number}`;
   return (
-    <div className={styles.preview}>
-      <img ref={ref} src={photo.url || undefined} alt={alt} />
+    <div className={styles.preview} {...drag}>
+      <img draggable={false} ref={ref} src={photo.url || undefined} alt={alt} />
       <div>
         {photo.isMain ? (
           <button type="button" onClick={choose}>
@@ -84,6 +96,26 @@ function Preview({
             <Star size={16} />
             Bruk som hovedbilde
           </button>
+        )}
+        {!photo.isMain && (
+          <span className={styles.moves}>
+            <button
+              type="button"
+              aria-label={`Flytt bilde ${number} tidligere`}
+              disabled={number === 1}
+              onClick={() => move(-1)}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              aria-label={`Flytt bilde ${number} senere`}
+              disabled={number === total}
+              onClick={() => move(1)}
+            >
+              →
+            </button>
+          </span>
         )}
         {photo.usedInMenu ? (
           <small>Brukes i menyen</small>
@@ -122,6 +154,8 @@ export function ImageManager({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const running = useRef(false);
+  const dragging = useRef<Photo['id'] | undefined>(undefined);
+  const [target, setTarget] = useState<Photo['id']>();
   const dirty = changed(saved, draft);
   useEffect(() => {
     onDirtyChange(dirty);
@@ -225,6 +259,40 @@ export function ImageManager({
         key={photo.id}
         photo={photo}
         number={i + 1}
+        total={gallery.length}
+        move={(offset) =>
+          edit(movePhoto(draft, photo.id, gallery[i + offset].id))
+        }
+        drag={{
+          draggable: !busy,
+          style:
+            target === photo.id ? { outline: '3px solid #d6980b' } : undefined,
+          onDragStart(e) {
+            dragging.current = photo.id;
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', String(photo.id));
+          },
+          onDragEnd() {
+            dragging.current = undefined;
+            setTarget(undefined);
+          },
+          onDragOver(e) {
+            if (dragging.current !== undefined) {
+              e.preventDefault();
+              setTarget(photo.id);
+            }
+          },
+          onDragLeave() {
+            setTarget(undefined);
+          },
+          onDrop(e) {
+            e.preventDefault();
+            if (dragging.current !== undefined && !running.current)
+              edit(movePhoto(draft, dragging.current, photo.id));
+            dragging.current = undefined;
+            setTarget(undefined);
+          },
+        }}
         choose={() =>
           edit(selectCover(draft, photo.isMain ? undefined : photo.id))
         }
@@ -252,7 +320,19 @@ export function ImageManager({
     <fieldset className={styles.editor} disabled={busy} aria-label="Bilder">
       <section>
         <h2>Hovedbilde</h2>
-        <div className={styles.cover}>
+        <p>
+          Dra et bilde hit for å bytte hovedbilde. Dra bilder i galleriet eller
+          bruk pilene for å endre rekkefølgen.
+        </p>
+        <div
+          className={styles.cover}
+          onDrop={() => {
+            if (!cover && dragging.current !== undefined && !running.current)
+              edit(selectCover(draft, dragging.current));
+            dragging.current = undefined;
+            setTarget(undefined);
+          }}
+        >
           {cover ? preview(cover, 0) : <DropArea cover add={add} />}
         </div>
       </section>
@@ -260,7 +340,15 @@ export function ImageManager({
         <h2>
           Galleri · {gallery.length} {gallery.length === 1 ? 'bilde' : 'bilder'}
         </h2>
-        <div className={styles.grid}>
+        <div
+          className={styles.grid}
+          onDrop={() => {
+            if (dragging.current !== undefined && !running.current)
+              edit(movePhoto(draft, dragging.current));
+            dragging.current = undefined;
+            setTarget(undefined);
+          }}
+        >
           {gallery.map(preview)}
           {Array.from(
             {
