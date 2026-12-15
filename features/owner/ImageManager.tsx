@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Star, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus, Star, Trash2, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import {
@@ -97,26 +97,6 @@ function Preview({
             Bruk som hovedbilde
           </button>
         )}
-        {!photo.isMain && (
-          <span className={styles.moves}>
-            <button
-              type="button"
-              aria-label={`Flytt bilde ${number} tidligere`}
-              disabled={number === 1}
-              onClick={() => move(-1)}
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              aria-label={`Flytt bilde ${number} senere`}
-              disabled={number === total}
-              onClick={() => move(1)}
-            >
-              →
-            </button>
-          </span>
-        )}
         {photo.usedInMenu ? (
           <small>Brukes i menyen</small>
         ) : (
@@ -130,6 +110,35 @@ function Preview({
           </button>
         )}
       </div>
+      {!photo.isMain && (
+        <span
+          className={styles.moves}
+          role="group"
+          aria-label={`Endre plassering av bilde ${number}`}
+        >
+          <button
+            type="button"
+            aria-label={`Flytt bilde ${number} tidligere`}
+            title="Flytt én plass tidligere"
+            disabled={number === 1}
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+          <span aria-hidden="true">
+            {number} / {total}
+          </span>
+          <button
+            type="button"
+            aria-label={`Flytt bilde ${number} senere`}
+            title="Flytt én plass senere"
+            disabled={number === total}
+            onClick={() => move(1)}
+          >
+            <ArrowRight size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        </span>
+      )}
     </div>
   );
 }

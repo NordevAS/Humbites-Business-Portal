@@ -169,15 +169,59 @@
 .preview[draggable='true']:active {
   cursor: grabbing;
 }
+.grid .preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(170px, 1fr) auto;
+  border: 1px solid #e3e6ea;
+}
+.grid .preview > img,
+.grid .preview > div {
+  grid-area: 1 / 1;
+}
 .moves {
   display: flex;
-  gap: 4px;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  color: #606975;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 4px;
+  cursor: default;
+  container-type: inline-size;
 }
 .moves button {
-  font-size: 17px;
-  padding: 6px 9px;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: #fff1e7;
+  color: #b44200;
+  touch-action: manipulation;
+}
+.editor .moves button:enabled:is(:hover, :active) {
+  background: #bd4700;
+  color: white;
+  filter: none;
+}
+.moves button:focus-visible {
+  outline: 2px solid #bd4700;
+  outline-offset: 1px;
 }
 .moves button:disabled {
-  opacity: 0.55;
-  cursor: default;
+  color: #9ba2ac;
+  background: #f5f6f8;
+}
+@container (width < 144px) {
+  .moves > span {
+    display: none;
+  }
+}
+@container (width < 270px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
