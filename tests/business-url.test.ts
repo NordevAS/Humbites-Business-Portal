@@ -11,6 +11,22 @@ import { managedBusinesses } from '../features/owner/managed-businesses';
 const owner = { id: 42, uuid: '075543b0-53be-42b0-81ad-d7d8c6c900cd' };
 const truck = { id: 8, uuid: '8f301613-b520-45db-bf4e-1f5947c3050c' };
 
+test('messages tab survives login for internal truck links only', () => {
+  const path = businessUrl(owner, truck)!;
+  assert.equal(
+    portalDestination(path, false, null, true),
+    '/login?next=' + encodeURIComponent(path) + '&tab=messages',
+  );
+  assert.equal(
+    portalDestination('/login', true, path, true),
+    path + '?tab=messages',
+  );
+  assert.equal(
+    portalDestination('/login', true, '//other.example', true),
+    '/portal',
+  );
+});
+
 test('business and truck paths round-trip API UUIDs', () => {
   assert.equal(businessUrl(), '/portal');
   assert.equal(businessUrl(owner), '/portal/' + owner.uuid);

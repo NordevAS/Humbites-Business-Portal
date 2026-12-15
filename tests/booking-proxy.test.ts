@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server';
 import { GET, POST, DELETE, PUT } from '../lib/booking/native-route';
 import {
   resolveTarget,
+  permittedQuery,
   sameOrigin,
   validToken,
   guestCookie,
@@ -54,6 +55,20 @@ async function environment(run: () => Promise<void>) {
     globalThis.fetch = fetcher;
   }
 }
+test('chat lists and individual conversations require the owner session', () => {
+  const list = 'owner/businesses/8/trucks/12/messages';
+  const target = 'me/businesses/8/foodtrucks/12/messages';
+  assert.deepEqual(resolveTarget('GET', list), { auth: 'owner', path: target });
+  for (const method of ['GET', 'POST'])
+    assert.deepEqual(resolveTarget(method, list + '/4'), {
+      auth: 'owner',
+      path: target + '/4',
+    });
+  assert.equal(resolveTarget('POST', list), null);
+  assert.equal(resolveTarget('GET', list + '/not-an-id'), null);
+  assert.equal(resolveTarget('DELETE', list + '/4'), null);
+});
+
 test('live is the default; only exact demo mode opts into examples', () => {
   assert.equal(getMode('demo'), 'demo');
   assert.equal(getMode('live'), 'live');
@@ -708,3 +723,19 @@ test('owner reset always uses codes without a login session', () =>
       assert.equal(result.headers.has('set-cookie'), false);
     }
   }));
+
+test('notification configuration requires the owner session and a truck', () => {
+  const path = 'owner/businesses/8/trucks/12/messages/notifications';
+  assert.deepEqual(resolveTarget('POST', path), {
+    auth: 'owner',
+    path: 'me/businesses/8/foodtrucks/12/messages/notifications',
+  });
+  assert.equal(resolveTarget('GET', path), null);
+  assert.equal(resolveTarget('POST', path + '/1'), null);
+});
+
+test('seller can request closed chats without changing truck or identity',()=>{
+  const path='owner/businesses/8/trucks/12/messages';
+  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1')),'?page=1&closed=1');
+  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1&hidden=1')),null);
+});

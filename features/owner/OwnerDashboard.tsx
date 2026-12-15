@@ -24,6 +24,7 @@ import {
   Plus,
   LayoutDashboard,
   Inbox,
+  MessagesSquare,
   CalendarDays,
   UtensilsCrossed,
   ImageIcon,
@@ -63,6 +64,7 @@ import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
+import { SellerInbox } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
 import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
@@ -80,10 +82,18 @@ import {
   type Option,
   type User,
 } from './OwnerSession';
-type Tab = 'overview' | 'inbox' | 'calendar' | 'menu' | 'images' | 'settings';
+type Tab =
+  | 'messages'
+  | 'overview'
+  | 'inbox'
+  | 'calendar'
+  | 'menu'
+  | 'images'
+  | 'settings';
 const navigation = [
   { id: 'overview', label: 'Oversikt', icon: LayoutDashboard },
   { id: 'inbox', label: 'Forespørsler', icon: Inbox },
+  { id: 'messages', label: 'Meldinger', icon: MessagesSquare },
   { id: 'calendar', label: 'Kalender og åpningstid', icon: CalendarDays },
   { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
   { id: 'images', label: 'Bilder', icon: ImageIcon },
@@ -99,6 +109,10 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     title: 'Neste gode samling.',
     description:
       'Se hvem som vil ha deg på besøk. Du bestemmer hvilke forespørsler du tar.',
+  },
+  messages: {
+    title: 'Meldinger',
+    description: 'Samtaler med kunder som har kontaktet deg fra menyen.',
   },
   calendar: {
     title: 'Gjør plass til mer.',
@@ -125,7 +139,12 @@ export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
   const params = useSearchParams();
   const destination = checking
     ? null
-    : portalDestination(pathname, !!user, params.get('next'));
+    : portalDestination(
+        pathname,
+        !!user,
+        params.get('next'),
+        params.get('tab') === 'messages',
+      );
   useEffect(() => {
     if (destination) router.replace(destination);
   }, [destination, router]);
@@ -223,7 +242,11 @@ function Dashboard({
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useState<Tab>(
+    params.get('tab') === 'messages' ? 'messages' : 'overview',
+  );
+  const [messageRefresh, setMessageRefresh] = useState(0);
+  const [waiting, setWaiting] = useState(0);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [tab]);
@@ -354,6 +377,10 @@ function Dashboard({
     if (payment) paymentHeading.current?.focus();
   }, [payment]);
   async function refresh() {
+    if (tab === 'messages') {
+      setMessageRefresh((value) => value + 1);
+      return;
+    }
     await Promise.all([loadCore(), loadInbox()]);
     setInboxError('');
   }
@@ -1233,6 +1260,7 @@ function Dashboard({
             >
               <NavIcon size={20} />
               <span>{label}</span>
+              {id === 'messages' && waiting > 0 && <b>{waiting}</b>}
               {id === 'inbox' && Boolean(overview?.counts.PENDING) && (
                 <b>{overview!.counts.PENDING}</b>
               )}
@@ -1848,6 +1876,25 @@ function Dashboard({
                     </p>
                   </section>
                 )}
+                <SellerInbox
+                  key={base}
+                  path={base + '/messages'}
+                  refresh={messageRefresh}
+                  visible={tab === 'messages'}
+                  onWaiting={setWaiting}
+                  openMessages={(select) => {
+                    if (tab === 'messages') return select();
+                    void guard(() => {
+                      setTab('messages');
+                      setMobileMenuOpen(false);
+                      setNotice('');
+                      setPayment(null);
+                      select();
+                    });
+                  }}
+                  onDirty={setDirty}
+                  onBusy={setEditorBusy}
+                />
                 {tab === 'calendar' && (
                   <OpeningHoursEditor
                     key={base}
