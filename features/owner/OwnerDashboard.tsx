@@ -121,8 +121,8 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
       'Sett åpningstidene, planlegg unntak og se når trucken kan bookes.',
   },
   menu: {
-    title: 'Sett smaken på menyen.',
-    description: 'Sett grunnpris, bygg valggrupper og prøv menyen.',
+    title: 'Meny',
+    description: 'Administrer priser og valggrupper, og se menyen slik kunden ser den.',
   },
   images: {
     title: 'Vis hva du byr på.',
