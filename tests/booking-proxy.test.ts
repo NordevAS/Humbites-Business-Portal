@@ -54,6 +54,20 @@ async function environment(run: () => Promise<void>) {
     globalThis.fetch = fetcher;
   }
 }
+test('chat lists and individual conversations require the owner session', () => {
+  const list = 'owner/businesses/8/trucks/12/messages';
+  const target = 'me/businesses/8/foodtrucks/12/messages';
+  assert.deepEqual(resolveTarget('GET', list), { auth: 'owner', path: target });
+  for (const method of ['GET', 'POST'])
+    assert.deepEqual(resolveTarget(method, list + '/4'), {
+      auth: 'owner',
+      path: target + '/4',
+    });
+  assert.equal(resolveTarget('POST', list), null);
+  assert.equal(resolveTarget('GET', list + '/not-an-id'), null);
+  assert.equal(resolveTarget('DELETE', list + '/4'), null);
+});
+
 test('live is the default; only exact demo mode opts into examples', () => {
   assert.equal(getMode('demo'), 'demo');
   assert.equal(getMode('live'), 'live');
@@ -708,17 +722,3 @@ test('owner reset always uses codes without a login session', () =>
       assert.equal(result.headers.has('set-cookie'), false);
     }
   }));
-
-test('chat lists and individual conversations require the owner session', () => {
-  const list = 'owner/businesses/8/trucks/12/messages';
-  const target = 'me/businesses/8/foodtrucks/12/messages';
-  assert.deepEqual(resolveTarget('GET', list), { auth: 'owner', path: target });
-  for (const method of ['GET', 'POST'])
-    assert.deepEqual(resolveTarget(method, list + '/4'), {
-      auth: 'owner',
-      path: target + '/4',
-    });
-  assert.equal(resolveTarget('POST', list), null);
-  assert.equal(resolveTarget('GET', list + '/not-an-id'), null);
-  assert.equal(resolveTarget('DELETE', list + '/4'), null);
-});
