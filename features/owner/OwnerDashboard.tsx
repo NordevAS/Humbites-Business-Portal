@@ -708,18 +708,47 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
                 </label>
               ) : (
                 <>
-                  <p>{email}</p>
                   <label className="field">
-                    <span>Kode fra e-posten</span>
-                    <input
-                      required
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      pattern="[0-9]{6}"
-                      maxLength={6}
-                      value={code}
-                      onChange={(e) => setCode(e.target.value)}
-                    />
+                    <span>Kode sendt til {email}</span>
+                    <span className="reset-digits">
+                      <span className="reset-boxes" aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <span
+                            key={index}
+                            data-filled={index < code.length}
+                            data-current={index === Math.min(code.length, 5)}
+                          />
+                        ))}
+                      </span>
+                      <input
+                        required
+                        dir="ltr"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        aria-describedby="reset-tip"
+                        value={code}
+                        onPaste={(event) => {
+                          const digits = event.clipboardData
+                            .getData('text')
+                            .replace(/[^0-9]/g, '');
+                          if (digits.length === 6) {
+                            event.preventDefault();
+                            setCode(digits);
+                          }
+                        }}
+                        onChange={(event) =>
+                          setCode(
+                            event.target.value
+                              .replace(/[^0-9]/g, '')
+                              .slice(0, 6),
+                          )
+                        }
+                      />
+                    </span>
+                    <small id="reset-tip">
+                      Skriv inn eller lim inn alle seks sifrene.
+                    </small>
                   </label>
                   <label className="field">
                     <span>Nytt passord (6–64 tegn)</span>
