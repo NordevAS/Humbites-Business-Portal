@@ -9,7 +9,7 @@ import { saveTruckPhotos } from './truck-photos';
 import { detailsFromLocation } from './TruckLocationForm';
 import './truck-wizard.css';
 
-type Draft = { id: number; name: string; isDraft: boolean; city: string };
+type Draft = { uuid: string; id: number; name: string; isDraft: boolean; city: string };
 const labels = {
   address: 'Adresse',
   postalCode: 'Postnummer',

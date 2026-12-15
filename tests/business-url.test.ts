@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  businessUrl,
+  ownerRoute,
+  permittedByUuid,
+} from '../features/owner/business-url';
+import { managedBusinesses } from '../features/owner/managed-businesses';
+
+const owner = { id: 42, uuid: '075543b0-53be-42b0-81ad-d7d8c6c900cd' };
+const truck = { id: 8, uuid: '8f301613-b520-45db-bf4e-1f5947c3050c' };
+
+test('business and truck paths round-trip API UUIDs', () => {
+  assert.equal(businessUrl(), '/eier');
+  assert.equal(businessUrl(owner), '/' + owner.uuid);
+  assert.equal(businessUrl(owner, truck), '/' + owner.uuid + '/' + truck.uuid);
+  const route = ownerRoute(businessUrl(owner, truck) + '/');
+  assert.equal(permittedByUuid([owner], route.business), owner);
+  assert.equal(permittedByUuid([truck], route.truck), truck);
+  assert.equal(
+    permittedByUuid([truck], ownerRoute(businessUrl(owner)!).truck),
+    undefined,
+  );
+});
+
+test('links only resolve within managed businesses and their own trucks', async () => {
+  const managed = await managedBusinesses([
+    { ...owner, canManage: false },
+    {
+      id: 7,
+      uuid: '518035ad-b7c4-4f71-b6c4-b69d71a904bc',
+      canManage: true,
+      foodtruckCount: 0,
+    },
+  ]);
+  const route = ownerRoute(businessUrl(owner, truck)!);
+  assert.equal(permittedByUuid(managed, route.business), undefined);
+  assert.equal(permittedByUuid(managed, '7'), undefined);
+  assert.equal(
+    permittedByUuid([{ uuid: 'oslo-taco' }], 'oslo-taco'),
+    undefined,
+  );
+  assert.equal(permittedByUuid([{ uuid: owner.uuid }], route.truck), undefined);
+});
+
+test('missing or invalid API UUIDs never produce a dashboard path', () => {
+  assert.equal(businessUrl({}), null);
+  assert.equal(businessUrl(owner, {}), null);
+  assert.equal(businessUrl({ uuid: 'undefined' }), null);
+  assert.equal(businessUrl(owner, { uuid: '8' }), null);
+});

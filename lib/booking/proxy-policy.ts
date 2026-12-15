@@ -31,6 +31,9 @@ export function resolveTarget(method: string, path: string): Target | null {
     };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
+  const deletion = path.match(/^owner\/businesses\/([1-9]\d*)$/);
+  if (method === 'DELETE' && deletion)
+    return { path: `me/businesses/${deletion[1]}`, auth: 'owner' };
   const media = path.match(
     /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
   );
@@ -68,7 +71,7 @@ export function resolveTarget(method: string, path: string): Target | null {
   const base = `me/businesses/${business}/foodtrucks${truck ? `/${truck}` : ''}`;
   if (!section && ['GET', 'POST'].includes(method) && !truck)
     return { path: base, auth: 'owner' };
-  if (!section && method === 'PATCH' && truck)
+  if (!section && ['PATCH', 'DELETE'].includes(method) && truck)
     return { path: base, auth: 'owner' };
   if (section === 'overview' && method === 'GET' && !item)
     return { path: `${base}/overview`, auth: 'owner' };

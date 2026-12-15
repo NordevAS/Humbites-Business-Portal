@@ -295,6 +295,8 @@ test('successful bodyless menu/assignment/media mutations remain 204', async () 
         ? Response.json({ csrfToken: 'test-csrf' })
         : new Response(null, { status: 204 });
     for (const [method, path] of [
+      ['DELETE', 'owner/businesses/1'],
+      ['DELETE', 'owner/businesses/1/trucks/2'],
       ['DELETE', 'owner/businesses/1/trucks/2/menu/3'],
       ['PUT', 'owner/businesses/1/trucks/2/menu/3/assignment'],
       ['DELETE', 'owner/businesses/1/trucks/2/media/images/9'],
@@ -475,4 +477,24 @@ test('commission management is unavailable through the portal proxy', () => {
   assert.equal(resolveTarget('GET', 'owner/businesses/commissions'), null);
   assert.equal(resolveTarget('PATCH', 'owner/businesses/12/commission'), null);
   assert.equal(resolveTarget('PATCH', 'admin/businesses/12/commission'), null);
+});
+
+test('business deletion only targets an individual business with owner auth', () => {
+  assert.deepEqual(resolveTarget('DELETE', 'owner/businesses/12'), {
+    path: 'me/businesses/12',
+    auth: 'owner',
+  });
+  for (const suffix of ['', '/0', '/-1', '/undefined', '/12/all']) {
+    assert.equal(resolveTarget('DELETE', 'owner/businesses' + suffix), null);
+  }
+});
+
+test('truck management requires an owner and an individual truck', () => {
+  for (const method of ['PATCH', 'DELETE']) {
+    assert.deepEqual(resolveTarget(method, 'owner/businesses/12/trucks/3'), {
+      path: 'me/businesses/12/foodtrucks/3',
+      auth: 'owner',
+    });
+    assert.equal(resolveTarget(method, 'owner/businesses/12/trucks'), null);
+  }
 });

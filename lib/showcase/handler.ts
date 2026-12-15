@@ -418,7 +418,7 @@ export async function handleShowcaseRequest(
       return handleMedia(request, env, session, path);
     if (path === 'owner/businesses' && method === 'GET')
       return response({
-        data: [{ id: '1', name: 'Din Humbites-demobedrift' }],
+        data: [{ id: '1', uuid: '5f6bef5a-db5c-4c26-9d0c-dbe3b890ea61', name: 'Din Humbites-demobedrift' }],
       });
     const ownerPayment = path.match(
       /^owner\/payments\/([0-9a-f-]{36})(?:\/(capture|cancel|refund))?$/i,
@@ -452,6 +452,7 @@ export async function handleShowcaseRequest(
           data: session.state.trucks.map((x) => ({
             id: x.id,
             name: x.name,
+            uuid: `97679b5d-6e8c-44fc-bc14-${String(x.id).padStart(12, '0')}`,
             slug: x.slug,
           })),
         });
