@@ -7,7 +7,12 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { businessUrl, ownerRoute, permittedByUuid } from './business-url';
+import {
+  businessUrl,
+  ownerRoute,
+  permittedByUuid,
+  portalDestination,
+} from './business-url';
 import { businessTrucks } from './business-trucks';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -113,7 +118,16 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
 };
 export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
   const pathname = usePathname();
-  const { user } = useOwnerSession();
+  const { user, checking } = useOwnerSession();
+  const router = useRouter();
+  const params = useSearchParams();
+  const destination = checking
+    ? null
+    : portalDestination(pathname, !!user, params.get('next'));
+  useEffect(() => {
+    if (destination) router.replace(destination);
+  }, [destination, router]);
+  if (destination) return null;
   return (
     <Dashboard
       key={pathname + ':' + (user?.id ?? 'guest')}
@@ -145,8 +159,8 @@ function Dashboard({
     setFleet,
   } = useOwnerSession();
   const params = useSearchParams();
-  const registering = params.has('registrer');
-  const linking = params.get('bekreft');
+  const registering = usePathname() === '/register';
+  const linking = params.get('confirm');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
@@ -378,16 +392,18 @@ function Dashboard({
           email,
           password,
         });
-        router.replace('/eier');
-        setPassword('');
-        setNotice('Kontoen er opprettet. Du kan nå logge inn.');
       }
-      const result = await post<{ data: User }>('owner/login', {
-        email,
-        password,
-      });
-      setPassword('');
-      await startSession(result.data);
+      try {
+        const result = await post<{ data: User }>('owner/login', {
+          email,
+          password,
+        });
+        setPassword('');
+        await startSession(result.data);
+      } catch (error) {
+        if (!registering) throw error;
+        router.replace('/login?registered=1');
+      }
     });
   }
   function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
@@ -429,7 +445,7 @@ function Dashboard({
       if (deleting) {
         await api(base, { method: 'DELETE', body: '{}' });
         setFleet(null);
-        router.replace(businessUrl(selectedBusiness) ?? '/eier');
+        router.replace(businessUrl(selectedBusiness) ?? '/portal');
       } else {
         await api(base, {
           method: 'PATCH',
@@ -473,7 +489,7 @@ function Dashboard({
         items.filter((item) => item.id !== selectedBusiness.id),
       );
       reloadCatalogue();
-      router.replace('/eier');
+      router.replace('/portal');
     });
   }
   function openBusinessForm() {
@@ -508,7 +524,7 @@ function Dashboard({
       await post('owner/logout', {});
       setCreatingTruck(false);
       clearSession();
-      router.replace('/eier');
+      router.replace('/login');
 
       setBookings([]);
       setOverview(null);
@@ -634,6 +650,11 @@ function Dashboard({
                   : 'Logg inn som bedriftspartner'}
               </h1>
               {notices}
+              {params.has('registered') && (
+                <p role="status" className="partner-message">
+                  Kontoen er opprettet. Logg inn for å fortsette.
+                </p>
+              )}
               <SocialLogin
                 appleEnabled={appleEnabled}
                 status={params.get('social')}
@@ -701,7 +722,7 @@ function Dashboard({
               <p className="partner-switch">
                 {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
                 <Link
-                  href={registering ? '/eier' : '/eier?registrer'}
+                  href={registering ? '/login' : '/register'}
                   onClick={(event) => {
                     if (busy) return event.preventDefault();
                     setPassword('');

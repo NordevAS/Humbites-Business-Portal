@@ -2,7 +2,7 @@
 
 This repository contains the business dashboard for managing food trucks,
 incoming booking requests, schedules, menus, images, and business settings. The
-root URL opens the dashboard at `/eier`. Customer facing catalogue, profile,
+root URL opens `/login` for visitors and `/portal` for signed-in partners. New partners use `/register`. Existing UUID bookmarks redirect to `/portal/<business>/<truck>`. Customer facing catalogue, profile,
 booking, receipt, and payment pages are not part of this application.
 
 Set `BED_API_URL` to the BED origin without `/v1`. Owner dashboard requests
@@ -33,7 +33,7 @@ pnpm test
 
 ## Project map
 
-- `app/eier/`: business dashboard route.
+- `app/portal/`: business dashboard route.
 - `features/owner/`: dashboard, schedule, menu, image, and settings workflows.
 - `lib/booking/`: API client, shared types, and payment state handling.
 - `lib/showcase/`: isolated demo data and handlers used by the current preview.

@@ -199,7 +199,7 @@ async function socialAuth(
     return result;
   };
   const back = (reason = '') => {
-    const url = new URL('/eier', site);
+    const url = new URL(reason ? '/login' : '/portal', site);
     if (reason) url.searchParams.set('social', reason);
     const result = redirect(url);
     result.cookies.set(cookie, '', {
@@ -289,7 +289,7 @@ async function socialAuth(
       return result;
     }
     if (callback && upstream.status === 202)
-      return redirect(new URL('/eier?bekreft=' + provider, site));
+      return redirect(new URL('/login?confirm=' + provider, site));
     if (
       upstream.status !== 204 ||
       !nextSession ||

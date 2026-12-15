@@ -51,7 +51,7 @@ The publishing owner subsequently verified version 3 in the supported live brows
 
 ## Business dashboard and scheduling
 
-The owner route has its own Pulse navigation and responsive workspace, replacing the duplicate customer header/footer only on `/eier`. It offers an overview, searchable/status-filtered paginated inbox, calendar/opening hours, menu, images and truck settings. Summary counts, recent requests, upcoming accepted jobs and accepted quote value come from the entire selected truck's persisted sandbox records. No metrics or bookings are silently seeded; the empty state links to the selected truck's customer flow. Quote value is explicitly distinguished from money received.
+The owner route has its own Pulse navigation and responsive workspace, replacing the duplicate customer header/footer only on `/portal`. It offers an overview, searchable/status-filtered paginated inbox, calendar/opening hours, menu, images and truck settings. Summary counts, recent requests, upcoming accepted jobs and accepted quote value come from the entire selected truck's persisted sandbox records. No metrics or bookings are silently seeded; the empty state links to the selected truck's customer flow. Quote value is explicitly distinguished from money received.
 
 Inbox loading is independent from truck configuration loading. Opening-hours and settings editors retain dirty drafts during background data refresh; in-portal tab, truck, business, profile and logout navigation asks before discarding them. Saving disables those switches. Existing decision/payment mutations, private visitor scope, AppLink navigation and in-page confirmations remain in use.
 

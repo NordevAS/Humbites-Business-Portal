@@ -82,7 +82,7 @@ export function ConfirmLink({ provider }: { provider: 'google' | 'apple' }) {
         <button className="button">Koble konto og logg inn</button>
       </form>
       <p className="partner-switch">
-        <Link href="/eier">Avbryt</Link>
+        <Link href="/login">Avbryt</Link>
       </p>
     </>
   );

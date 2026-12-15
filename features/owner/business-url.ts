@@ -9,15 +9,43 @@ export function businessUrl(
   truck?: Identified,
 ): string | null;
 export function businessUrl(business?: Identified, truck?: Identified) {
-  if (!business) return '/eier';
+  if (!business) return '/portal';
   if (!business.uuid || !uuidPattern.test(business.uuid)) return null;
   if (truck && (!truck.uuid || !uuidPattern.test(truck.uuid))) return null;
-  return truck ? `/${business.uuid}/${truck.uuid}` : `/${business.uuid}`;
+  return truck
+    ? `/portal/${business.uuid}/${truck.uuid}`
+    : `/portal/${business.uuid}`;
 }
 
 export function ownerRoute(pathname: string) {
-  const [business, truck] = pathname.replace(/\/$/, '').slice(1).split('/');
-  return { business: business === 'eier' ? '' : business, truck };
+  const [, section, business, truck] = pathname.replace(/\/$/, '').split('/');
+  return { business: section === 'portal' ? (business ?? '') : '', truck };
+}
+
+export function portalDestination(
+  pathname: string,
+  signedIn: boolean,
+  next: string | null,
+) {
+  const auth = pathname === '/login' || pathname === '/register';
+  if (signedIn && auth) {
+    if (next) {
+      const { business, truck } = ownerRoute(next);
+      if (
+        business &&
+        businessUrl({ uuid: business }, truck ? { uuid: truck } : undefined) ===
+          next
+      )
+        return next;
+    }
+    return '/portal';
+  }
+  if (!signedIn && !auth) {
+    return pathname === '/portal'
+      ? '/login'
+      : '/login?next=' + encodeURIComponent(pathname);
+  }
+  return null;
 }
 
 export function permittedByUuid<T extends Identified>(

@@ -11,7 +11,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const path = usePathname();
-  if (path === '/eier') return null;
+  if (/^\/(login|register|portal)(?:\/|$)/.test(path)) return null;
   return (
     <header className="site-header pulse-header">
       <div className="header-inner">
@@ -88,7 +88,7 @@ export function Header() {
           <Link href="/#slik-fungerer-det" onClick={() => setOpen(false)}>
             Slik fungerer det <Icon name="arrow" />
           </Link>
-          <Link href="/eier" onClick={() => setOpen(false)}>
+          <Link href="/portal" onClick={() => setOpen(false)}>
             For truckeiere
           </Link>
           <span>
@@ -105,12 +105,12 @@ export function Header() {
 export function Footer() {
   const { mode, showcase } = useDemo();
   const path = usePathname();
-  if (path === '/eier') return null;
+  if (/^\/(login|register|portal)(?:\/|$)/.test(path)) return null;
   if (path === '/foodtrucks')
     return (
       <footer className="results-footer container">
         Humbites · Gode smaker, hele Norge.{' '}
-        <Link href="/eier">For truckeiere</Link>
+        <Link href="/portal">For truckeiere</Link>
       </footer>
     );
   return (
@@ -148,7 +148,7 @@ export function Footer() {
               ? 'Fiktive trucks, eksempelpriser og illustrasjonsbilder.'
               : 'Foodtrucks og gode samlinger.'}
           </span>
-          <Link href="/eier">For truckeiere</Link>
+          <Link href="/portal">For truckeiere</Link>
           <span>Norge · NOK</span>
         </div>
       </div>

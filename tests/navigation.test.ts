@@ -32,10 +32,10 @@ function fixture(attributes: Record<string, string> = {}) {
 const origin = 'https://humbites.example/foodtruck/sol-salsa';
 test('ordinary and keyboard-generated anchor clicks invoke the static router with query and private fragment intact', () => {
   const { event, router, calls } = fixture();
-  navigateLink(event, '/eier?truck=1#details', router, origin);
+  navigateLink(event, '/portal?truck=1#details', router, origin);
   assert.equal(event.defaultPrevented, true);
   assert.deepEqual(calls, [
-    { method: 'push', href: '/eier?truck=1#details', scroll: undefined },
+    { method: 'push', href: '/portal?truck=1#details', scroll: undefined },
   ]);
 });
 test('modified, alternate-button, new-tab, download and prevented clicks retain native behavior', () => {
@@ -49,7 +49,7 @@ test('modified, alternate-button, new-tab, download and prevented clicks retain 
   ]) {
     const { event, router, calls } = fixture();
     Object.assign(event, modification);
-    navigateLink(event, '/eier', router, origin);
+    navigateLink(event, '/portal', router, origin);
     assert.deepEqual(calls, []);
   }
   const nativeAttributes: Record<string, string>[] = [
@@ -59,7 +59,7 @@ test('modified, alternate-button, new-tab, download and prevented clicks retain 
   ];
   for (const attributes of nativeAttributes) {
     const { event, router, calls } = fixture(attributes);
-    navigateLink(event, '/eier', router, origin);
+    navigateLink(event, '/portal', router, origin);
     assert.deepEqual(calls, []);
     assert.equal(event.defaultPrevented, false);
   }

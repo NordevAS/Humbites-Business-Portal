@@ -608,16 +608,16 @@ for (const provider of ['google', 'apple']) {
         const cancelled = await finish('error=access_denied', cookie);
         assert.equal(
           cancelled.headers.get('location'),
-          site + '/eier?social=cancelled',
+          site + '/login?social=cancelled',
         );
         assert.ok(!cancelled.cookies.get('humbites_owner_session'));
         const expired = await finish('code=one-time&state=state', '');
         assert.equal(
           expired.headers.get('location'),
-          site + '/eier?social=expired',
+          site + '/login?social=expired',
         );
         const completed = await finish('code=one-time&state=state', cookie);
-        assert.equal(completed.headers.get('location'), site + '/eier');
+        assert.equal(completed.headers.get('location'), site + '/portal');
         assert.equal(
           completed.cookies.get('humbites_owner_session')?.value,
           'connect.sid=owner',
