@@ -24,6 +24,26 @@ export const coordinatesSchema = z
     latitude: z.number().min(-90).max(90),
   })
   .strict();
+export const routeStopsSchema = z
+  .array(
+    z
+      .object({
+        city: z.string().trim().min(1).max(100),
+        serviceRadiusKm: z.number().min(0.1).max(3000),
+        from: z.string().date(),
+        to: z.string().date(),
+        label: z.string().trim().min(1).max(500),
+        coordinates: coordinatesSchema,
+      })
+      .strict(),
+  )
+  .max(365)
+  .refine((rows) => {
+    const sorted = [...rows].sort((a, b) => a.from.localeCompare(b.from));
+    return sorted.every(
+      (row, i) => row.from <= row.to && (!i || sorted[i - 1].to < row.from),
+    );
+  }, 'Kontroller datoene. Rutestopp kan ikke overlappe.');
 export const eventSchema = z
   .object({
     location: z
@@ -76,6 +96,7 @@ export const generalSettingsShape = {
   fixedFeeMinor: z.number().int().min(0).max(100000000),
   maxGuests: z.number().int().min(1).max(100000),
   maxPortions: z.number().int().min(1).max(100000),
+  routeStops: routeStopsSchema.optional(),
   serviceRadiusKm: z.number().positive().max(3000),
   bufferBeforeMinutes: z.number().int().min(0).max(1440),
   bufferAfterMinutes: z.number().int().min(0).max(1440),
@@ -322,8 +343,21 @@ export function availabilityReasons(
   if (event.guestCount > settings.maxGuests)
     reasons.push('GUEST_CAPACITY_EXCEEDED');
 
-  if (distanceKm(origin, event.location.coordinates) > settings.serviceRadiusKm)
-    reasons.push('OUTSIDE_SERVICE_AREA');
+  const dates = new Set(
+    (localMinutes ?? localEventMinutes(startsAt, endsAt)).map((m) => m.date),
+  );
+  for (const date of dates) {
+    const stop = settings.routeStops?.find(
+      (row) => row.from <= date && date <= row.to,
+    );
+    if (
+      distanceKm(stop?.coordinates ?? origin, event.location.coordinates) >
+      (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)
+    ) {
+      reasons.push('OUTSIDE_SERVICE_AREA');
+      break;
+    }
+  }
   reasons.push(
     ...scheduleReasons(settings, startsAt, endsAt),
     ...bookingWindowReasons(settings, startsAt, now),

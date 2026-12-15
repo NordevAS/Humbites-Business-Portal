@@ -1,0 +1,144 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { CalendarDays, Check } from 'lucide-react';
+import { DayPicker } from 'react-day-picker';
+import { nb } from 'react-day-picker/locale';
+import { differenceInCalendarDays, format, parseISO } from 'date-fns';
+import { osloTime } from '@/lib/showcase/schedule';
+import type { RouteStop } from '@/lib/booking/types';
+import { pickPeriod } from './route-period';
+import styles from './RouteCalendar.module.css';
+
+type Props = {
+  from: string;
+  to: string;
+  stops: RouteStop[];
+  onChange: (from: string, to: string) => void;
+};
+
+const key = (date: Date) => format(date, 'yyyy-MM-dd');
+
+export function RouteCalendar({ from, to, stops, onChange }: Props) {
+  const today = parseISO(osloTime(new Date()).date);
+  const [month, setMonth] = useState(() => (from ? parseISO(from) : today));
+  const [field, setField] = useState<'from' | 'to'>('from');
+  const [open, setOpen] = useState(true);
+  const [warning, setWarning] = useState('');
+  const first = useRef<HTMLButtonElement>(null);
+  const days =
+    from && to ? differenceInCalendarDays(parseISO(to), parseISO(from)) + 1 : 0;
+  const visible = stops.filter(
+    (stop) =>
+      stop.from.slice(0, 7) <= key(month).slice(0, 7) &&
+      key(month).slice(0, 7) <= stop.to.slice(0, 7),
+  );
+
+  function select(date: Date) {
+    const period = pickPeriod({ from, to }, field, key(date), stops);
+    if (!period) {
+      setWarning(
+        'Perioden går over et annet stopp. Velg en tidligere sluttdato eller en ny startdato.',
+      );
+      return;
+    }
+    setWarning('');
+    onChange(period.from, period.to);
+    setField(period.to ? 'from' : 'to');
+  }
+
+  return (
+    <section className={styles.period} aria-label="Periode for rutestopp">
+      <div className={styles.fields}>
+        {(['from', 'to'] as const).map((side) => {
+          const value = side === 'from' ? from : to;
+          return (
+            <button
+              type="button"
+              key={side}
+              ref={side === 'from' ? first : undefined}
+              aria-expanded={open}
+              data-active={open && field === side}
+              disabled={side === 'to' && !from}
+              onClick={() => {
+                setWarning('');
+                setOpen(true);
+                setField(side);
+                if (value || from) setMonth(parseISO(value || from));
+              }}
+            >
+              <span>
+                <CalendarDays size={15} />
+                {side === 'from' ? 'Fra og med' : 'Til og med'}
+              </span>
+              <strong>
+                {value
+                  ? format(parseISO(value), 'EEE d. MMM yyyy', { locale: nb })
+                  : 'Velg dato'}
+              </strong>
+            </button>
+          );
+        })}
+      </div>
+      {open && (
+        <div className={styles.panel}>
+          <DayPicker
+            mode="range"
+            locale={nb}
+            weekStartsOn={1}
+            navLayout="around"
+            today={today}
+            month={month}
+            onMonthChange={setMonth}
+            selected={
+              from
+                ? { from: parseISO(from), to: to ? parseISO(to) : undefined }
+                : undefined
+            }
+            disabled={stops.map((stop) => ({
+              from: parseISO(stop.from),
+              to: parseISO(stop.to),
+            }))}
+            onSelect={(_, day) => select(day)}
+            labels={{
+              labelNext: () => 'Neste måned',
+              labelPrevious: () => 'Forrige måned',
+            }}
+          />
+          {visible.length > 0 && (
+            <div className={styles.reserved}>
+              {visible.map((stop) => (
+                <span key={stop.from}>
+                  {stop.city} · {format(parseISO(stop.from), 'dd.MM')}–
+                  {format(parseISO(stop.to), 'dd.MM')}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className={styles.bottom}>
+            <span role="status">
+              {days
+                ? days === 1
+                  ? '1 dag'
+                  : days + ' dager'
+                : from
+                  ? 'Velg siste dag'
+                  : 'Velg første dag'}
+            </span>
+            <button
+              type="button"
+              disabled={!days}
+              onClick={() => {
+                setOpen(false);
+                first.current?.focus();
+              }}
+            >
+              Ferdig <Check size={17} />
+            </button>
+          </div>
+          {warning && <p role="alert">{warning}</p>}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -69,6 +69,7 @@ import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
 import { BookingAgenda } from './BookingAgenda';
+import { RoutePlanner } from './RoutePlanner';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { SellerInbox, type InboxHandle } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
@@ -93,6 +94,8 @@ type Tab =
   | 'overview'
   | 'inbox'
   | 'calendar'
+  | 'hours'
+  | 'routes'
   | 'menu'
   | 'images'
   | 'settings';
@@ -100,7 +103,9 @@ const navigation = [
   { id: 'overview', label: 'Oversikt', icon: LayoutDashboard },
   { id: 'inbox', label: 'Forespørsler', icon: Inbox },
   { id: 'messages', label: 'Meldinger', icon: MessagesSquare },
-  { id: 'calendar', label: 'Kalender og åpningstid', icon: CalendarDays },
+  { id: 'calendar', label: 'Kalender', icon: CalendarDays },
+  { id: 'hours', label: 'Åpningstider', icon: Clock3 },
+  { id: 'routes', label: 'Ruteplanlegger', icon: MapPin },
   { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
   { id: 'images', label: 'Bilder', icon: ImageIcon },
   { id: 'settings', label: 'Innstillinger', icon: Settings2 },
@@ -121,9 +126,16 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     description: 'Samtaler med kunder som har kontaktet deg fra menyen.',
   },
   calendar: {
-    title: 'Kalender og åpningstider',
-    description:
-      'Se reservasjoner og tilpass åpningstider, fridager og bestillingsfrister.',
+    title: 'Kalender',
+    description: 'Se bookinger og følg opp kundene dine.',
+  },
+  hours: {
+    title: 'Åpningstider',
+    description: 'Tilpass ukeplan, fridager og bestillingsfrister.',
+  },
+  routes: {
+    title: 'Ruteplanlegger',
+    description: 'Velg hvor trucken tar oppdrag i ulike perioder.',
   },
   menu: {
     title: 'Meny',
@@ -1450,19 +1462,19 @@ function Dashboard({
                         <p>
                           {overview.counts.PENDING > 0
                             ? 'Ta en titt på detaljene, sjekk kalenderen og gi kunden et svar.'
-                            : 'Oppdater kalenderen og menyen, så er trucken klar når neste forespørsel kommer.'}
+                            : 'Oppdater åpningstidene og menyen, så er trucken klar når neste forespørsel kommer.'}
                         </p>
                         <button
                           className="button"
                           onClick={() =>
                             overview.counts.PENDING > 0
                               ? showInbox('PENDING')
-                              : changeTab('calendar')
+                              : changeTab('hours')
                           }
                         >
                           {overview.counts.PENDING > 0
                             ? 'Se forespørslene'
-                            : 'Åpne kalenderen'}
+                            : 'Endre åpningstider'}
                           <ArrowRight size={19} />
                         </button>
                       </div>
@@ -1628,8 +1640,8 @@ function Dashboard({
                         </span>
                         <ArrowUpRight size={20} />
                       </button>
-                      <button onClick={() => changeTab('calendar')}>
-                        <CalendarDays size={25} />
+                      <button onClick={() => changeTab('hours')}>
+                        <Clock3 size={25} />
                         <span>
                           <strong>Planlegg neste uke</strong>
                           <small>Åpningstider, pauser og unntak</small>
@@ -1942,36 +1954,48 @@ function Dashboard({
                   onBusy={setEditorBusy}
                 />
                 {tab === 'calendar' && (
-                  <>
-                    <BookingAgenda
-                      key={base + '/bookings'}
-                      path={base + '/bookings'}
-                      revision={calendarRevision}
-                      busy={busy || anyEditorBusy}
-                      decide={decide}
-                      inspectPayment={inspectPayment}
-                      message={(id, name) => {
-                        void guard(() => {
-                          inboxHandle.current?.openThread(id, name);
-                          setTab('messages');
-                          setMobileMenuOpen(false);
-                          setNotice('');
-                          setPayment(null);
-                        });
-                      }}
-                    />
-                    <OpeningHoursEditor
-                      key={base}
-                      path={`${base}/booking-settings`}
-                      initial={settings}
-                      onDirtyChange={setDirty}
-                      onBusyChange={setEditorBusy}
-                      onSaved={() => {
-                        setNotice('Åpningstidene er lagret.');
-                        void loadCore().catch((e) => setError(errorMessage(e)));
-                      }}
-                    />
-                  </>
+                  <BookingAgenda
+                    key={base + '/bookings'}
+                    path={base + '/bookings'}
+                    revision={calendarRevision}
+                    busy={busy || anyEditorBusy}
+                    decide={decide}
+                    inspectPayment={inspectPayment}
+                    message={(id, name) => {
+                      void guard(() => {
+                        inboxHandle.current?.openThread(id, name);
+                        setTab('messages');
+                        setMobileMenuOpen(false);
+                        setNotice('');
+                        setPayment(null);
+                      });
+                    }}
+                  />
+                )}
+                {tab === 'routes' && settings && (
+                  <RoutePlanner
+                    key={base}
+                    path={`${base}/booking-settings`}
+                    settings={settings}
+                    home={routedTruck?.city}
+                    onDirty={setDirty}
+                    onBusy={setEditorBusy}
+                    onSaved={setSettings}
+                    editHome={() => changeTab('settings')}
+                  />
+                )}
+                {tab === 'hours' && (
+                  <OpeningHoursEditor
+                    key={base}
+                    path={`${base}/booking-settings`}
+                    initial={settings}
+                    onDirtyChange={setDirty}
+                    onBusyChange={setEditorBusy}
+                    onSaved={() => {
+                      setNotice('Åpningstidene er lagret.');
+                      void loadCore().catch((e) => setError(errorMessage(e)));
+                    }}
+                  />
                 )}
                 {tab === 'settings' && (
                   <>
