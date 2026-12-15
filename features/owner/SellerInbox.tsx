@@ -220,13 +220,11 @@ export function SellerInbox({
             <Tabs.Trigger value="active">Aktive</Tabs.Trigger>
             <Tabs.Trigger value="closed">Lukkede</Tabs.Trigger>
           </Tabs.List>
+          <small className="chat-retention">
+            Inaktive samtaler slettes 30 dager etter at de lukkes.
+          </small>
           {['active', 'closed'].map((value) => (
             <Tabs.Content key={value} value={value} className="chat-panel">
-              {closed && (
-                <small>
-                  Lukkede samtaler slettes for begge parter etter 30 dager.
-                </small>
-              )}
               {!result && !failure && <p role="status">Henter samtaler …</p>}
               {closed && result && !result.data.length && (
                 <p>Ingen lukkede samtaler.</p>

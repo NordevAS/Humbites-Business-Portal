@@ -214,6 +214,10 @@
 .chat-tabs button[aria-selected='true'] {
   border-bottom-color: currentColor;
 }
+.chat-retention {
+  display: block;
+  margin-top: 12px;
+}
 .chat-panel:not([hidden]) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
