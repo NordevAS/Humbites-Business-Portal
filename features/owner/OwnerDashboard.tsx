@@ -161,9 +161,35 @@ function Dashboard({
     setFleet,
   } = useOwnerSession();
   const params = useSearchParams();
-  const registering = usePathname() === '/register';
-  const linking = params.get('confirm');
+  const pathname = usePathname();
+  const registering = pathname === '/register';
+  const resetting = pathname === '/forgot-password';
+  const linking = resetting ? null : params.get('confirm');
   const [email, setEmail] = useState('');
+  const [resetStep, setResetStep] = useState<'request' | 'confirm'>('request');
+  const [code, setCode] = useState('');
+  function sendCode() {
+    return action(async () => {
+      await post('owner/reset/request', { email });
+      setCode('');
+      setResetStep('confirm');
+      setNotice(
+        'Hvis kontoen finnes, får du en sekssifret kode på e-post. Den nyeste koden gjelder i 15 minutter.',
+      );
+    });
+  }
+  function reset(e: React.FormEvent) {
+    e.preventDefault();
+    if (resetStep === 'request') return void sendCode();
+    void action(async () => {
+      await post('owner/reset/confirm', {
+        email,
+        token: code,
+        newPassword: password,
+      });
+      router.replace('/login?passwordChanged=1');
+    });
+  }
   const [password, setPassword] = useState('');
   const [businessFormKey, setBusinessFormKey] = useState(0);
   const businessDialog = useRef<HTMLDialogElement>(null);
@@ -694,11 +720,112 @@ function Dashboard({
     return (
       <main id="main" className="owner-entry owner-portal">
         <div className="owner-entry-form">
-          <Link href="/" className="partner-brand">
+          <Link
+            href={resetting ? '/login' : '/'}
+            replace={resetting}
+            className="partner-brand"
+          >
             Humbites
           </Link>
           {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
+          ) : resetting ? (
+            <form key={resetStep} onSubmit={reset}>
+              <h1>
+                {resetStep === 'request' ? 'Glemt passord?' : 'Nytt passord'}
+              </h1>
+              {notices}
+              {resetStep === 'request' ? (
+                <label className="field">
+                  <span>E-post</span>
+                  <input
+                    required
+                    autoComplete="username"
+                    type="email"
+                    value={email}
+                    disabled={busy}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <>
+                  <label className="field">
+                    <span>Kode sendt til {email}</span>
+                    <span className="reset-digits">
+                      <span className="reset-boxes" aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <span
+                            key={index}
+                            data-filled={index < code.length}
+                            data-current={index === Math.min(code.length, 5)}
+                          />
+                        ))}
+                      </span>
+                      <input
+                        required
+                        dir="ltr"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        aria-describedby="reset-tip"
+                        value={code}
+                        onPaste={(event) => {
+                          const digits = event.clipboardData
+                            .getData('text')
+                            .replace(/[^0-9]/g, '');
+                          if (digits.length === 6) {
+                            event.preventDefault();
+                            setCode(digits);
+                          }
+                        }}
+                        onChange={(event) =>
+                          setCode(
+                            event.target.value
+                              .replace(/[^0-9]/g, '')
+                              .slice(0, 6),
+                          )
+                        }
+                      />
+                    </span>
+                    <small id="reset-tip">
+                      Skriv inn eller lim inn alle seks sifrene.
+                    </small>
+                  </label>
+                  <label className="field">
+                    <span>Nytt passord (6–64 tegn)</span>
+                    <input
+                      required
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={64}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+              <button className="button" disabled={busy}>
+                {busy
+                  ? 'Vent litt …'
+                  : resetStep === 'request'
+                    ? 'Send kode'
+                    : 'Endre passord'}
+              </button>
+              {resetStep === 'confirm' && (
+                <button
+                  type="button"
+                  className="partner-reset"
+                  disabled={busy}
+                  onClick={() => void sendCode()}
+                >
+                  Send ny kode
+                </button>
+              )}
+              <Link href="/login" replace className="partner-reset">
+                Tilbake til innlogging
+              </Link>
+            </form>
           ) : (
             <>
               <h1>
@@ -707,6 +834,11 @@ function Dashboard({
                   : 'Logg inn som bedriftspartner'}
               </h1>
               {notices}
+              {!registering && params.get('passwordChanged') === '1' && (
+                <p role="status" className="partner-message">
+                  Passordet er endret. Logg inn med det nye passordet.
+                </p>
+              )}
               {params.has('registered') && (
                 <p role="status" className="partner-message">
                   Kontoen er opprettet. Logg inn for å fortsette.
@@ -766,6 +898,17 @@ function Dashboard({
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </label>
+                {!registering && (
+                  <Link
+                    href="/forgot-password"
+                    className="partner-reset forgot-password"
+                    onClick={(event) => {
+                      if (busy) event.preventDefault();
+                    }}
+                  >
+                    Glemt passord?
+                  </Link>
+                )}
                 <button disabled={busy} className="button">
                   {registering
                     ? busy

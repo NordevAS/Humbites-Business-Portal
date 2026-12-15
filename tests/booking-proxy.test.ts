@@ -673,3 +673,38 @@ test('editing a business requires owner authentication and one numeric ID', () =
     assert.equal(resolveTarget('PATCH', 'owner/businesses' + suffix), null);
   }
 });
+
+test('owner reset always uses codes without a login session', () =>
+  environment(async () => {
+    const email = 'owner@example.org';
+    for (const [step, status] of [
+      ['request', 200],
+      ['request', 429],
+      ['confirm', 400],
+      ['confirm', 200],
+    ] as const) {
+      const path = 'owner/reset/' + step;
+      const fields =
+        step === 'confirm'
+          ? { token: '123456', newPassword: 'new-password' }
+          : {};
+      globalThis.fetch = async (url, init) => {
+        assert.ok(String(url).endsWith('/auth/reset/' + step));
+        assert.equal(new Headers(init?.headers).has('cookie'), false);
+        assert.deepEqual(JSON.parse(String(init?.body)), {
+          email,
+          tokenType: 'code',
+          ...fields,
+        });
+        return Response.json({}, { status });
+      };
+      const result = await POST(
+        request(path, { email, ...fields, tokenType: 'uuid' }),
+        context(path),
+      );
+      assert.equal(result.status, status);
+      if (status === 400) assert.match(await result.text(), /Koden er feil/);
+      if (status === 429) assert.match(await result.text(), /For mange forsøk/);
+      assert.equal(result.headers.has('set-cookie'), false);
+    }
+  }));

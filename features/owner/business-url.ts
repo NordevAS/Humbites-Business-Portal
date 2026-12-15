@@ -27,7 +27,7 @@ export function portalDestination(
   signedIn: boolean,
   next: string | null,
 ) {
-  const auth = pathname === '/login' || pathname === '/register';
+  const auth = ['/login', '/register', '/forgot-password'].includes(pathname);
   if (signedIn && auth) {
     if (next) {
       const { business, truck } = ownerRoute(next);

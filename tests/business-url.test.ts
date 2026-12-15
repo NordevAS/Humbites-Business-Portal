@@ -75,3 +75,8 @@ test('login and registration lead to the portal, preserving only internal UUID b
   }
   assert.equal(portalDestination('/portal', true, null), null);
 });
+
+test('forgot password is public and redirects signed-in users to the portal', () => {
+  assert.equal(portalDestination('/forgot-password', false, null), null);
+  assert.equal(portalDestination('/forgot-password', true, null), '/portal');
+});
