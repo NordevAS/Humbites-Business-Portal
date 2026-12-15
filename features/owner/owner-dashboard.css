@@ -1591,3 +1591,46 @@ span.truck-badge {
   max-width: none;
   font-size: clamp(16px, 1.5vw, 21px);
 }
+
+.business-delete {
+  margin-top: 48px;
+  padding-top: 16px;
+  border-top: 1px solid #e9e6e2;
+}
+.business-delete button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  color: #a52b24;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+.business-delete button:hover {
+  background: #fff1ef;
+}
+.business-delete button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.truck-management {
+  margin-top: 24px;
+}
+.truck-management > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+.truck-management p {
+  margin: 0;
+  color: var(--owner-muted);
+  font-size: 14px;
+}

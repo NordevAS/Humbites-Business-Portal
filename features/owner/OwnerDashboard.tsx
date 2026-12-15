@@ -6,11 +6,13 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
+import { businessUrl, ownerRoute, permittedByUuid } from './business-url';
 import { businessTrucks } from './business-trucks';
 import { managedBusinesses } from './managed-businesses';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   Building2,
+  Trash2,
   Plus,
   LayoutDashboard,
   Inbox,
@@ -72,7 +74,9 @@ type BusinessOption = Option & {
 };
 
 type Option = {
+  uuid: string;
   isDraft?: boolean;
+  isDeactivated?: boolean;
   id: string | number;
   name?: string;
   businessName?: string;
@@ -113,8 +117,7 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
   menu: {
     title: 'Sett smaken på menyen.',
-    description:
-      'Sett grunnpris, bygg valggrupper og prøv menyen.',
+    description: 'Sett grunnpris, bygg valggrupper og prøv menyen.',
   },
   images: {
     title: 'Vis hva du byr på.',
@@ -126,6 +129,11 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
 };
 export function OwnerDashboard() {
+  const pathname = usePathname();
+  return <Dashboard key={pathname} route={ownerRoute(pathname)} />;
+}
+
+function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   const confirm = useConfirmation();
   const router = useRouter();
   const { reloadCatalogue, catalogue } = useDemo();
@@ -135,10 +143,12 @@ export function OwnerDashboard() {
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
   const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
-  const [business, setBusiness] = useState('');
+  const selectedBusiness = permittedByUuid(businesses, route.business);
+  const business = selectedBusiness ? String(selectedBusiness.id) : '';
   const [creatingTruck, setCreatingTruck] = useState(false);
   const [trucks, setTrucks] = useState<Option[]>([]);
-  const [truck, setTruck] = useState('');
+  const routedTruck = selectedBusiness && permittedByUuid(trucks, route.truck);
+  const truck = routedTruck ? String(routedTruck.id) : '';
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
@@ -182,11 +192,9 @@ export function OwnerDashboard() {
       const result = await api<{ data: BusinessOption[] }>('owner/businesses');
       const managed = await managedBusinesses(result.data);
       setBusinesses(managed);
-      setBusiness('');
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) {
         setBusinesses([]);
-        setBusiness('');
         return;
       }
       throw e;
@@ -213,7 +221,6 @@ export function OwnerDashboard() {
     };
   }, []);
   useEffect(() => {
-    setTruck('');
     setTrucks([]);
     setBookings([]);
     setOverview(null);
@@ -328,8 +335,6 @@ export function OwnerDashboard() {
       setError(errorMessage(e));
       if (e instanceof ApiError && e.status === 401) {
         setBusinesses([]);
-        setBusiness('');
-        setTruck('');
         setUser(null);
       }
     } finally {
@@ -396,20 +401,89 @@ export function OwnerDashboard() {
       await loadBusinesses();
     });
   }
-  function selectBusiness(id: string) {
-    setCreatingTruck(false);
-    setLoading(Boolean(id));
-    setTruck('');
-    setTrucks([]);
-    setBusiness(id);
-    setMobileMenuOpen(false);
-    setTab('overview');
-    setPage(1);
-    setStatus('');
-    setQuery('');
-    setSearch('');
-    setNotice('');
-    setError('');
+  function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
+    const href = businessUrl(item, foodtruck);
+    if (!href) {
+      setError(
+        'Mangler gyldig UUID fra serveren. Last siden på nytt og prøv igjen.',
+      );
+      return;
+    }
+    router.push(href);
+  }
+  const truckActionDisabled =
+    busy || loading || anyEditorBusy || hasUnsavedEditorChanges;
+  const deactivated = routedTruck?.isDeactivated;
+  const bookable = !deactivated && !routedTruck?.isDraft && settings?.enabled;
+
+  async function changeTruckState(
+    change: 'activate' | 'deactivate' | 'delete',
+  ) {
+    if (!base || !selectedBusiness || truckActionDisabled) return;
+    const deleting = change === 'delete';
+    const disabling = change === 'deactivate';
+    const verb = deleting ? 'Slett' : disabling ? 'Deaktiver' : 'Aktiver';
+    const message = deleting
+      ? 'Matvognen fjernes fra portalen og skjules for kundene med én gang. Den slettes permanent etter 30 dager. Bedriften og de andre matvognene beholdes.'
+      : disabling
+        ? 'Kundene kan ikke lenger finne matvognen eller sende nye forespørsler. Du kan aktivere den igjen med de samme innstillingene.'
+        : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
+    if (
+      !(await confirm({
+        title: `${verb} «${truckName}»?`,
+        message,
+        confirmLabel: `${verb} matvogn`,
+      }))
+    )
+      return;
+    await action(async () => {
+      if (deleting) {
+        await api(base, { method: 'DELETE', body: '{}' });
+        router.replace(businessUrl(selectedBusiness) ?? '/eier');
+      } else {
+        await api(base, {
+          method: 'PATCH',
+          body: JSON.stringify({ isDeactivated: disabling }),
+        });
+        setTrucks((items) =>
+          items.map((item) =>
+            String(item.id) === truck
+              ? { ...item, isDeactivated: disabling }
+              : item,
+          ),
+        );
+        setNotice(
+          disabling ? 'Matvognen er deaktivert.' : 'Matvognen er aktivert.',
+        );
+      }
+      reloadCatalogue();
+    });
+  }
+
+  async function deleteBusiness() {
+    if (!selectedBusiness || busy || loading) return;
+    const name =
+      selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften';
+    if (
+      !(await confirm({
+        title: `Slette «${name}»?`,
+        message:
+          'Alle matvognene deaktiveres med én gang. Bedriften og matvognene forsvinner fra portalen og slettes permanent etter 30 dager.',
+        confirmLabel: 'Slett bedrift',
+      }))
+    )
+      return;
+    await action(async () => {
+      await api(`owner/businesses/${business}`, {
+        method: 'DELETE',
+        body: '{}',
+      });
+      setBusinesses((items) =>
+        items.filter((item) => item.id !== selectedBusiness.id),
+      );
+      reloadCatalogue();
+      router.replace('/eier');
+    });
   }
   function openBusinessForm() {
     void guard(() => {
@@ -434,7 +508,7 @@ export function OwnerDashboard() {
       );
       businessDialog.current?.close();
       setBusinesses((current) => [...current, { ...data, foodtruckCount: 0 }]);
-      selectBusiness(String(data.id));
+      selectBusiness(data);
       setNotice(`${data.name} er opprettet.`);
     });
   }
@@ -444,8 +518,8 @@ export function OwnerDashboard() {
       setCreatingTruck(false);
       setUser(null);
       setBusinesses([]);
-      setBusiness('');
-      setTruck('');
+      router.replace('/eier');
+      setTrucks([]);
       setBookings([]);
       setOverview(null);
       setTab('overview');
@@ -616,9 +690,6 @@ export function OwnerDashboard() {
         </div>
       </main>
     );
-  const selectedBusiness = businesses.find(
-    (item) => String(item.id) === business,
-  );
   if (!selectedBusiness) {
     return (
       <main id="main" className="owner-portal business-home">
@@ -632,16 +703,16 @@ export function OwnerDashboard() {
             </button>
           </header>
           <h1>Velg bedrift</h1>
+          {!checking && !busy && !error && route.business && (
+            <p role="alert">Bedriften finnes ikke, eller du mangler tilgang.</p>
+          )}
           {notices}
           {checking || busy ? (
             <p role="status">Henter bedrifter …</p>
           ) : (
             <div className="business-grid">
               {businesses.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => selectBusiness(String(item.id))}
-                >
+                <button key={item.id} onClick={() => selectBusiness(item)}>
                   <Building2 size={24} aria-hidden="true" />
                   <span className="business-details">
                     <strong>
@@ -782,7 +853,7 @@ export function OwnerDashboard() {
               disabled={busy || anyEditorBusy}
               onClick={() =>
                 void guard(() => {
-                  selectBusiness('');
+                  selectBusiness();
                 })
               }
             >
@@ -806,6 +877,11 @@ export function OwnerDashboard() {
           ) : (
             !error && (
               <>
+                {route.truck && (
+                  <p role="alert">
+                    Matvognen finnes ikke, eller du mangler tilgang.
+                  </p>
+                )}
                 <h2 className="truck-grid-title">
                   {trucks.length
                     ? 'Velg matvogn'
@@ -815,17 +891,17 @@ export function OwnerDashboard() {
                   {trucks.map((item) => (
                     <button
                       key={item.id}
-                      onClick={() => {
-                        setTruck(String(item.id));
-                        setNotice('');
-                        setLoading(true);
-                      }}
+                      onClick={() => selectBusiness(selectedBusiness, item)}
                     >
                       <TruckBadge url={item.logoUrl} />
                       <span className="business-details">
                         <strong>{item.name ?? `Matvogn ${item.id}`}</strong>
                         {item.city && <span>{item.city}</span>}
-                        {item.isDraft && <span>Utkast</span>}
+                        {item.isDeactivated ? (
+                          <span>Deaktivert</span>
+                        ) : (
+                          item.isDraft && <span>Utkast</span>
+                        )}
                       </span>
                       <ArrowRight size={20} aria-hidden="true" />
                     </button>
@@ -842,6 +918,17 @@ export function OwnerDashboard() {
                 </div>
               </>
             )
+          )}
+          {!loading && (
+            <footer className="business-delete">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void deleteBusiness()}
+              >
+                <Trash2 size={17} aria-hidden="true" /> Slett bedrift
+              </button>
+            </footer>
           )}
         </div>
       </main>
@@ -864,7 +951,7 @@ export function OwnerDashboard() {
           <div>
             <button
               disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => selectBusiness(''))}
+              onClick={() => void guard(() => selectBusiness())}
             >
               <ArrowLeft size={15} aria-hidden="true" /> Alle bedrifter
             </button>
@@ -879,20 +966,7 @@ export function OwnerDashboard() {
           <div>
             <button
               disabled={busy || anyEditorBusy}
-              onClick={() =>
-                void guard(() => {
-                  setTruck('');
-                  setLoading(false);
-                  setMobileMenuOpen(false);
-                  setTab('overview');
-                  setPage(1);
-                  setStatus('');
-                  setQuery('');
-                  setSearch('');
-                  setNotice('');
-                  setError('');
-                })
-              }
+              onClick={() => void guard(() => selectBusiness(selectedBusiness))}
             >
               <ArrowLeft size={15} aria-hidden="true" /> Alle matvogner
             </button>
@@ -948,7 +1022,7 @@ export function OwnerDashboard() {
         </header>
         {base && (
           <>
-            {trucks.find((item) => String(item.id) === truck)?.isDraft && (
+            {routedTruck?.isDraft && !deactivated && (
               <div className="service-banner">
                 Utkast · Matvognen er ikke offentlig.
                 <button
@@ -986,15 +1060,17 @@ export function OwnerDashboard() {
               </div>
             )}
             <section className="owner-switcher" aria-label="Velg truck">
-              <span
-                className={`owner-bookable ${settings?.enabled ? 'open' : ''}`}
-              >
+              <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
                 <i />
                 {loading
                   ? 'Henter status'
-                  : settings?.enabled
-                    ? 'Åpen for forespørsler'
-                    : 'Forespørsler er slått av'}
+                  : deactivated
+                    ? 'Matvognen er deaktivert'
+                    : routedTruck?.isDraft
+                      ? 'Utkast'
+                      : bookable
+                        ? 'Åpen for forespørsler'
+                        : 'Forespørsler er slått av'}
               </span>
             </section>
             <div className="owner-page-heading">
@@ -1559,6 +1635,48 @@ export function OwnerDashboard() {
                         void loadCore().catch((e) => setError(errorMessage(e)));
                       }}
                     />
+                    <section className="owner-panel truck-management">
+                      <h2>Administrer matvognen</h2>
+                      {hasUnsavedEditorChanges && (
+                        <p>Lagre eller forkast endringene først.</p>
+                      )}
+                      {!routedTruck?.isDraft && (
+                        <div>
+                          <p>
+                            {deactivated
+                              ? 'Matvognen er skjult for kundene. Innstillingene er bevart.'
+                              : 'Skjul matvognen for kundene til du aktiverer den igjen.'}
+                          </p>
+                          <button
+                            type="button"
+                            className="button"
+                            disabled={truckActionDisabled}
+                            onClick={() =>
+                              void changeTruckState(
+                                deactivated ? 'activate' : 'deactivate',
+                              )
+                            }
+                          >
+                            {deactivated
+                              ? 'Aktiver matvogn'
+                              : 'Deaktiver matvogn'}
+                          </button>
+                        </div>
+                      )}
+                      <div className="business-delete">
+                        <p>
+                          Fjern matvognen fra portalen nå og slett den permanent
+                          etter 30 dager.
+                        </p>
+                        <button
+                          type="button"
+                          disabled={truckActionDisabled}
+                          onClick={() => void changeTruckState('delete')}
+                        >
+                          <Trash2 size={17} aria-hidden="true" /> Slett matvogn
+                        </button>
+                      </div>
+                    </section>
                   </>
                 )}
                 {tab === 'menu' && (
