@@ -91,8 +91,6 @@
   text-transform: uppercase;
 }
 .agenda-scroll {
-  --time-width: 52px;
-  --day-width: 104px;
   overflow: auto;
   max-height: min(60vh, 560px);
   isolation: isolate;
@@ -101,12 +99,9 @@
 .agenda-hours {
   --hour-height: 48px;
   display: grid;
-  grid-template-columns: var(--time-width) repeat(
-      var(--days),
-      minmax(var(--day-width), 1fr)
-    );
+  grid-template-columns: 60px repeat(var(--days), minmax(124px, 1fr));
   grid-template-rows: 52px calc(var(--hours) * var(--hour-height));
-  min-width: calc(var(--time-width) + var(--days) * var(--day-width));
+  min-width: calc(60px + var(--days) * 124px);
 }
 .agenda-day,
 .agenda-corner,
@@ -171,7 +166,7 @@
   align-items: flex-start;
   box-sizing: border-box;
   border: 1px solid var(--hb-surface);
-  scroll-margin: 56px 0 0 calc(var(--time-width) + 4px);
+  scroll-margin: 56px 0 0 64px;
   min-height: 3px;
   --accent: color-mix(in srgb, var(--customer-color) 48%, #101820);
   background: color-mix(in srgb, var(--customer-color) 18%, white);
@@ -189,7 +184,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 5px 0 8px;
+  padding: 4px 8px 0 10px;
   line-height: 1.2;
   font-size: 14px;
 }
@@ -265,8 +260,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 14px 14px 16px;
-  flex: 0 0 clamp(300px, 29cqw, 340px);
+  padding: 14px 18px 16px;
+  flex: 0 0 clamp(320px, 31cqw, 364px);
   min-width: 0;
   box-sizing: border-box;
   border-left: 1px solid var(--owner-border);
