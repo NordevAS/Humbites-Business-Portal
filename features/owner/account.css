@@ -1,0 +1,144 @@
+.account-page {
+  width: min(700px, 92%);
+  margin: auto;
+  padding: 36px 0 72px;
+  overflow-wrap: anywhere;
+}
+.account-page .account-back,
+.account-page h2,
+.account-page button,
+.account-page small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account-page h1 {
+  margin: 32px 0 8px;
+  font-size: clamp(32px, 5vw, 44px);
+  letter-spacing: -0.04em;
+}
+.account-page h2 {
+  margin: 0 0 18px;
+  font-size: 21px;
+}
+.account-page p {
+  margin: 0 0 14px;
+  color: var(--owner-muted);
+}
+.account-page > :is(form, section) {
+  margin-top: 20px;
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #e4ddd6;
+  background: white;
+  border-radius: 18px;
+}
+.account-page fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.account-photo,
+.account-buttons,
+.account-provider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.account-photo {
+  gap: 20px;
+}
+.account-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: #ffe589 center/cover;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 27px;
+}
+.account-page small {
+  margin-top: 5px;
+  color: var(--owner-muted);
+  font-size: 13px;
+}
+.account-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 16px;
+}
+.account-page label {
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.account-page input:not([hidden]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b9aea5;
+  border-radius: 9px;
+  padding: 12px;
+  font-weight: 400;
+  background: white;
+  color: inherit;
+}
+.account-page button {
+  justify-self: start;
+  border: 1px solid #c5b9ad;
+  background: white;
+  border-radius: 10px;
+  font-weight: 600;
+  color: inherit;
+  min-height: 42px;
+  padding: 8px 15px;
+  cursor: pointer;
+}
+.account-page button.account-primary {
+  background: #ffdc63;
+  border-color: #ffdc63;
+}
+.account-page button:enabled:hover {
+  background: #fff1bc;
+}
+.account-page button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.account-page p[role] {
+  margin: 12px 0 0;
+  color: #22653d;
+}
+.account-page p[role='alert'] {
+  color: #a42e20;
+}
+.account-provider {
+  justify-content: space-between;
+  border-top: 1px solid #ebe4dc;
+  padding: 16px 0;
+}
+.account-provider:last-child {
+  padding-bottom: 0;
+}
+@media (max-width: 480px) {
+  .business-home-header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .business-home-header button {
+    font-size: 13px;
+  }
+}
+
+.account-badge {
+  display: inline-block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: center/cover;
+}

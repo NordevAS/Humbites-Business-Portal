@@ -179,6 +179,7 @@ function useSessionState() {
 
   return {
     user,
+    setUser,
     checking,
     error,
     businesses,

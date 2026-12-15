@@ -192,6 +192,10 @@ async function socialAuth(
   const site = canonicalOrigin() ?? new URL(request.url);
   const secure = site.protocol === 'https:';
   const cookie = (secure ? '__Host-' : '') + 'humbites_social_' + provider;
+  const stored = request.cookies.get(cookie)?.value;
+  const connecting =
+    step === 'connect' ||
+    (step === 'callback' && stored?.startsWith('profile.'));
   const redirect = (target: URL) => {
     const result = NextResponse.redirect(target, 303);
     result.headers.set('Cache-Control', 'no-store');
@@ -199,7 +203,10 @@ async function socialAuth(
     return result;
   };
   const back = (reason = '') => {
-    const url = new URL(reason ? '/login' : '/portal', site);
+    const url = new URL(
+      connecting ? '/account' : reason ? '/login' : '/portal',
+      site,
+    );
     if (reason) url.searchParams.set('social', reason);
     const result = redirect(url);
     result.cookies.set(cookie, '', {
@@ -221,9 +228,16 @@ async function socialAuth(
   if (!callback && !sameOrigin(request))
     return failure(403, 'ORIGIN_REJECTED', 'Last siden på nytt og prøv igjen.');
   try {
-    const starting = step === 'start';
-    const session = starting ? '' : request.cookies.get(cookie)?.value;
-    if (!starting && !session) return back('expired');
+    const starting = step === 'start' || step === 'connect';
+    const session = connecting
+      ? starting
+        ? request.cookies.get(ownerCookie)?.value
+        : ''
+      : starting
+        ? ''
+        : stored;
+    if ((step === 'connect' && !session) || (!starting && !stored))
+      return back('expired');
     const body: Record<string, string> = { provider };
     if (!starting) {
       const params =
@@ -234,6 +248,7 @@ async function socialAuth(
             );
       if (callback) {
         if (params.has('error')) return back('cancelled');
+        if (connecting) body.handle = stored!.slice('profile.'.length);
         body.code = params.get('code') ?? '';
         body.state = params.get('state') ?? '';
         if (!body.code || !body.state) return back('failed');
@@ -248,7 +263,8 @@ async function socialAuth(
     }
     const initial = await csrf(session ?? '');
     const upstream = await backendFetch(
-      'auth/social/' + (callback ? 'finish' : step),
+      'auth/social/' +
+        (callback ? (connecting ? 'connected' : 'finish') : step),
       {
         method: 'POST',
         headers: {
@@ -266,7 +282,12 @@ async function socialAuth(
     }
     const nextSession = captureSession(upstream, initial.session);
     if (starting) {
-      const { url } = (await upstream.json()) as { url: string };
+      const { url, handle } = (await upstream.json()) as {
+        url: string;
+        handle?: string;
+      };
+      if (connecting && (!handle || !/^[a-f0-9]{64}$/.test(handle)))
+        return back('failed');
       const destination = new URL(url);
       const expected =
         provider === 'google'
@@ -279,15 +300,21 @@ async function socialAuth(
       )
         return back('unavailable');
       const result = redirect(destination);
-      result.cookies.set(cookie, nextSession, {
-        path: '/',
-        httpOnly: true,
-        secure,
-        maxAge: 600,
-        sameSite: provider === 'apple' ? 'none' : 'lax',
-      });
+      result.cookies.set(
+        cookie,
+        connecting ? 'profile.' + handle : nextSession,
+        {
+          path: '/',
+          httpOnly: true,
+          secure,
+          maxAge: 600,
+          sameSite: provider === 'apple' ? 'none' : 'lax',
+        },
+      );
       return result;
     }
+    if (connecting)
+      return back(upstream.status === 204 ? 'connected' : 'failed');
     if (callback && upstream.status === 202)
       return redirect(new URL('/login?confirm=' + provider, site));
     if (
@@ -311,7 +338,7 @@ async function handle(
   const path = (await params).path.join('/');
   const method = request.method;
   const social = path.match(
-    /^owner\/social\/(apple|google)\/(start|callback|link)$/,
+    /^owner\/social\/(apple|google)\/(start|callback|link|connect)$/,
   );
   if (social) return socialAuth(request, social[1], social[2]);
   const query = permittedQuery(method, path, request.nextUrl.searchParams);

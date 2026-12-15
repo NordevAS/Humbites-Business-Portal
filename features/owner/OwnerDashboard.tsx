@@ -1,4 +1,5 @@
 'use client';
+import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
@@ -938,6 +939,17 @@ function Dashboard({
         </div>
       </main>
     );
+  if (pathname === '/account')
+    return <AccountSettings appleEnabled={appleEnabled} />;
+  const accountButton = (
+    <button
+      type="button"
+      disabled={busy || anyEditorBusy}
+      onClick={() => void guard(() => router.push('/account'))}
+    >
+      <AccountAvatar /> Min konto
+    </button>
+  );
   if (!selectedBusiness) {
     return (
       <main id="main" className="owner-portal business-home">
@@ -946,6 +958,7 @@ function Dashboard({
             <Link href="/" className="owner-wordmark">
               humbites<span>.</span>
             </Link>
+            {accountButton}
             <button disabled={busy} onClick={() => void logout()}>
               <LogOut size={17} /> Logg ut
             </button>
@@ -1073,6 +1086,7 @@ function Dashboard({
             >
               <ArrowLeft size={18} /> Alle bedrifter
             </button>
+            {accountButton}
             <button
               disabled={busy || anyEditorBusy}
               onClick={() => void guard(() => void logout())}
@@ -1240,6 +1254,7 @@ function Dashboard({
           ))}
         </nav>
         <div className="owner-sidebar-bottom">
+          {accountButton}
           <button
             disabled={busy || anyEditorBusy}
             onClick={() => void guard(() => void logout())}
