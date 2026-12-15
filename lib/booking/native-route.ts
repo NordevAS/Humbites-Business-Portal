@@ -250,6 +250,57 @@ async function handle(
         setCookie(result, request, guestCookie(access[1]), token);
       return result;
     }
+    if (
+      method === 'POST' &&
+      (path === 'owner/reset/request' || path === 'owner/reset/confirm')
+    ) {
+      const body = (await jsonBody(request)) as {
+        email?: unknown;
+        token?: unknown;
+        newPassword?: unknown;
+      };
+      const confirm = path === 'owner/reset/confirm';
+      if (typeof body?.email !== 'string' || !body.email.trim())
+        return failure(
+          400,
+          'INVALID_INPUT',
+          'Skriv inn en gyldig e-postadresse.',
+        );
+      const upstream = await backendFetch(
+        confirm ? 'auth/reset/confirm' : 'auth/reset/request',
+        {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: body.email.trim(),
+            tokenType: 'code',
+            ...(confirm
+              ? { token: body.token, newPassword: body.newPassword }
+              : {}),
+          }),
+        },
+      );
+      if (upstream.ok) return response({ ok: true });
+      if (upstream.status === 429)
+        return failure(
+          429,
+          'RATE_LIMIT',
+          'For mange forsøk. Prøv igjen senere.',
+        );
+      if (upstream.status === 400)
+        return failure(
+          400,
+          'INVALID_INPUT',
+          confirm
+            ? 'Koden er feil eller utløpt. Kontroller koden eller be om en ny.'
+            : 'Kontroller e-postadressen.',
+        );
+      return failure(
+        502,
+        'UPSTREAM',
+        'Kunne ikke tilbakestille passordet. Prøv igjen senere.',
+      );
+    }
     if (path === 'owner/login' && method === 'POST') {
       const body = await jsonBody(request);
       const initial = await csrf('');

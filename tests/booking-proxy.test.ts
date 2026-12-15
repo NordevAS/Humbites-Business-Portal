@@ -498,3 +498,31 @@ test('truck management requires an owner and an individual truck', () => {
     assert.equal(resolveTarget(method, 'owner/businesses/12/trucks'), null);
   }
 });
+
+test('owner reset always uses codes without a login session', () =>
+  environment(async () => {
+    const email = 'owner@example.org';
+    for (const step of ['request', 'confirm']) {
+      const path = 'owner/reset/' + step;
+      const fields =
+        step === 'confirm'
+          ? { token: '123456', newPassword: 'new-password' }
+          : {};
+      globalThis.fetch = async (url, init) => {
+        assert.ok(String(url).endsWith('/auth/reset/' + step));
+        assert.equal(new Headers(init?.headers).has('cookie'), false);
+        assert.deepEqual(JSON.parse(String(init?.body)), {
+          email,
+          tokenType: 'code',
+          ...fields,
+        });
+        return Response.json({}, { status: step === 'confirm' ? 400 : 200 });
+      };
+      const result = await POST(
+        request(path, { email, ...fields, tokenType: 'uuid' }),
+        context(path),
+      );
+      assert.equal(result.status, step === 'confirm' ? 400 : 200);
+      assert.equal(result.headers.has('set-cookie'), false);
+    }
+  }));

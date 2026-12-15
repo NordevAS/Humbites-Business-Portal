@@ -140,6 +140,39 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
   const [email, setEmail] = useState('');
+  const [resetStep, setResetStep] = useState<'request' | 'confirm' | null>(
+    null,
+  );
+  const [code, setCode] = useState('');
+  function changeStep(step: typeof resetStep) {
+    setResetStep(step);
+    setPassword('');
+    setCode('');
+    setError('');
+    setNotice('');
+  }
+  function sendCode() {
+    return action(async () => {
+      await post('owner/reset/request', { email });
+      changeStep('confirm');
+      setNotice(
+        'Hvis kontoen finnes, får du en sekssifret kode på e-post. Den nyeste koden gjelder i 15 minutter.',
+      );
+    });
+  }
+  function reset(e: React.FormEvent) {
+    e.preventDefault();
+    if (resetStep === 'request') return void sendCode();
+    void action(async () => {
+      await post('owner/reset/confirm', {
+        email,
+        token: code,
+        newPassword: password,
+      });
+      changeStep(null);
+      setNotice('Passordet er endret. Logg inn med det nye passordet.');
+    });
+  }
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
   const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
@@ -655,6 +688,79 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
           {notices}
           {checking ? (
             <p role="status">Gjør klart eierverktøyet …</p>
+          ) : resetStep ? (
+            <form key={resetStep} onSubmit={reset}>
+              <span className="owner-kicker">HUMBITES BEDRIFT</span>
+              <h2>
+                {resetStep === 'request' ? 'Glemt passord?' : 'Nytt passord'}
+              </h2>
+              {resetStep === 'request' ? (
+                <label className="field">
+                  <span>E-post</span>
+                  <input
+                    required
+                    autoComplete="username"
+                    type="email"
+                    value={email}
+                    disabled={busy}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <>
+                  <p>{email}</p>
+                  <label className="field">
+                    <span>Kode fra e-posten</span>
+                    <input
+                      required
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Nytt passord (6–64 tegn)</span>
+                    <input
+                      required
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={64}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+              <button className="button button-primary" disabled={busy}>
+                {busy
+                  ? 'Vent litt …'
+                  : resetStep === 'request'
+                    ? 'Send kode'
+                    : 'Endre passord'}
+              </button>
+              {resetStep === 'confirm' && (
+                <button
+                  type="button"
+                  className="button"
+                  disabled={busy}
+                  onClick={() => void sendCode()}
+                >
+                  Send ny kode
+                </button>
+              )}
+              <button
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => changeStep(null)}
+              >
+                Tilbake til innlogging
+              </button>
+            </form>
           ) : (
             <form onSubmit={login}>
               <span className="owner-kicker">VELKOMMEN TILBAKE</span>
@@ -681,6 +787,14 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
               </label>
               <button disabled={busy} className="button button-primary">
                 {busy ? 'Logger inn …' : 'Logg inn'}
+              </button>
+              <button
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => changeStep('request')}
+              >
+                Glemt passord?
               </button>
               <p className="owner-subtle">
                 Logg inn for å opprette eller administrere en bedrift.
