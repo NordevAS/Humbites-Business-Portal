@@ -296,13 +296,17 @@ export function MenuBuilder({
                 {g.description && <p>{g.description}</p>}
                 <details className={s.optionList}>
                   <summary>
-                    {g.options.length}{' '}
-                    {g.options.length === 1 ? 'alternativ' : 'alternativer'} ·{' '}
-                    {g.options
-                      .slice(0, 3)
-                      .map((o) => o.name)
-                      .join(', ')}
-                    {g.options.length > 3 && ' …'}
+                    <strong>
+                      {g.options.length}{' '}
+                      {g.options.length === 1 ? 'alternativ' : 'alternativer'}
+                    </strong>
+                    <span>
+                      {g.options
+                        .slice(0, 3)
+                        .map((o) => o.name)
+                        .join(', ')}
+                      {g.options.length > 3 && ' …'}
+                    </span>
                   </summary>
                   <ul className={s.menuItems}>
                     {g.options.map((o) => (
