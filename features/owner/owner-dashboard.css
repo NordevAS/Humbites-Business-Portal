@@ -185,7 +185,7 @@
 }
 .owner-workspace {
   min-width: 0;
-  padding: 0 42px;
+  padding: 0 42px 32px;
   background: var(--hb-cream);
 }
 .owner-topbar {
@@ -892,26 +892,6 @@
   font-size: 14px;
   line-height: 1.65;
 }
-.owner-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  font-size: 11px;
-  color: var(--owner-muted);
-  border-top: 1px solid var(--owner-border);
-  padding-block: 25px;
-  margin-top: 42px;
-}
-.owner-footer > span:first-child {
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #251d16;
-}
-.owner-footer > span:first-child > span {
-  color: #a62a1b;
-  font-size: 17px;
-}
 .owner-entry.owner-portal {
   grid-template-columns: minmax(0, 1fr);
   display: grid;
@@ -1293,14 +1273,6 @@
   }
   .owner-pagination button {
     min-height: 44px;
-  }
-  .owner-footer {
-    align-items: flex-start;
-    font-size: 10px;
-    gap: 20px;
-  }
-  .owner-footer > span:last-child {
-    text-align: right;
   }
   .owner-portal .service-card {
     padding: 20px 17px;

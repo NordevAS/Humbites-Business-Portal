@@ -2118,12 +2118,6 @@ function Dashboard({
             )}
           </section>
         )}
-        <footer className="owner-footer">
-          <span>
-            humbites for bedrift<span aria-hidden="true"> ✳</span>
-          </span>
-          <span>Gode smaker. Godt samarbeid.</span>
-        </footer>
       </div>
     </main>
   );
