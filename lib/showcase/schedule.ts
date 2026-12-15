@@ -346,7 +346,7 @@ export function bookingWindowReasons(
   return reasons;
 }
 // Round-tripping Oslo UTC+1/+2 rejects missing spring times and retains both autumn instants.
-function localInstants(date: string, minute: number) {
+export function localInstants(date: string, minute: number) {
   const wall = Date.parse(`${date}T00:00:00Z`) + minute * 60000;
   return [120, 60]
     .map((offset) => new Date(wall - offset * 60000))

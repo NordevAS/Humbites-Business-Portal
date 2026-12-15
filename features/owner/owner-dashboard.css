@@ -76,7 +76,7 @@
   --hb-radius: 8px;
   --owner-highlight: #fff2e8;
   display: grid;
-  grid-template-columns: clamp(268px, 23vw, 320px) minmax(0, 1fr);
+  grid-template-columns: clamp(240px, 20vw, 284px) minmax(0, 1fr);
   min-height: calc(100vh - 55px);
   width: 100%;
   margin: 0;
@@ -94,7 +94,7 @@
   width: 100%;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: 26px 20px;
+  padding: 26px 16px;
   display: flex;
   flex-direction: column;
   align-self: stretch;
@@ -185,7 +185,7 @@
 }
 .owner-workspace {
   min-width: 0;
-  padding: 0 42px 32px;
+  padding: 0 clamp(60px, 5.2vw, 80px) 32px;
   background: var(--hb-cream);
 }
 .owner-topbar {
@@ -970,25 +970,22 @@
   outline-offset: 3px;
 }
 @media (min-width: 1500px) {
-  .owner-workspace {
-    padding-inline: 58px;
-  }
   .owner-sidebar {
-    padding-inline: 25px;
+    padding-inline: 20px;
   }
   .owner-shell {
-    grid-template-columns: 320px minmax(0, 1fr);
+    grid-template-columns: 284px minmax(0, 1fr);
   }
 }
 @media (max-width: 1150px) {
   .owner-shell {
-    grid-template-columns: 210px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
   }
   .owner-sidebar {
-    padding-inline: 15px;
+    padding-inline: 10px;
   }
   .owner-workspace {
-    padding-inline: 27px;
+    padding-inline: 36px;
   }
   .owner-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1099,7 +1096,7 @@
     min-height: 44px;
   }
   .owner-workspace {
-    padding-inline: 20px;
+    padding-inline: 24px;
   }
   .owner-topbar {
     min-height: 66px;
