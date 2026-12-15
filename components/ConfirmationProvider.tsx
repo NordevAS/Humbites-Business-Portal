@@ -13,7 +13,10 @@ import { CircleAlert } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
 import { createConfirmationGate } from '@/lib/confirmation';
 
-type Confirmation = { title: string; message: string; confirmLabel: string };
+type Confirmation = { title: string; message: string } & (
+  | { confirmLabel: string; keyword?: never }
+  | { keyword: 'AVLYS' | 'CANCEL'; confirmLabel?: never }
+);
 type Confirm = (request: Confirmation) => Promise<boolean>;
 type ConfirmationControls = {
   request: (request: Confirmation, owner: symbol) => Promise<boolean>;
@@ -24,6 +27,9 @@ const ConfirmationContext = createContext<ConfirmationControls | null>(null);
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [gate] = useState(createConfirmationGate);
   const [prompt, setPrompt] = useState<Confirmation | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const [invalid, setInvalid] = useState(false);
+  const english = prompt?.keyword === 'CANCEL';
   const origin = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
   const previousPath = useRef(pathname);
@@ -43,6 +49,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null;
+      setInvalid(false);
       setPrompt(request);
       return gate.request(owner);
     },
@@ -80,6 +87,12 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
           <AlertDialog.Overlay className="confirmation-overlay" />
           <AlertDialog.Content
             className="confirmation-dialog"
+            onOpenAutoFocus={(event) => {
+              if (field.current) {
+                event.preventDefault();
+                field.current.focus();
+              }
+            }}
             onEscapeKeyDown={() => settle(false)}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
@@ -107,6 +120,46 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
             <AlertDialog.Description className="confirmation-description">
               {prompt?.message}
             </AlertDialog.Description>
+            {prompt?.keyword && (
+              <label className="confirmation-keyword">
+                <span>
+                  {english ? 'Type ' : 'Skriv '}
+                  <strong translate="no">{prompt.keyword}</strong>
+                  {english
+                    ? ' and press Enter to cancel the booking.'
+                    : ' og trykk Enter for å avlyse bookingen.'}
+                </span>
+                <input
+                  ref={field}
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="done"
+                  aria-invalid={invalid}
+                  onChange={() => setInvalid(false)}
+                  onKeyDown={(event) => {
+                    if (event.key !== 'Enter' || event.nativeEvent.isComposing)
+                      return;
+                    event.preventDefault();
+                    if (event.repeat) return;
+                    if (event.currentTarget.value === prompt.keyword)
+                      settle(true);
+                    else setInvalid(true);
+                  }}
+                />
+                {invalid && (
+                  <span role="alert">
+                    {english
+                      ? 'Booking kept. Type '
+                      : 'Bookingen er beholdt. Skriv '}
+                    <strong translate="no">{prompt.keyword}</strong>
+                    {english ? ' exactly as shown.' : ' akkurat som vist.'}
+                  </span>
+                )}
+              </label>
+            )}
             <div className="confirmation-actions">
               <AlertDialog.Cancel asChild>
                 <button
@@ -114,18 +167,24 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                   className="button button-secondary"
                   onClick={() => settle(false)}
                 >
-                  Avbryt
+                  {prompt?.keyword
+                    ? english
+                      ? 'Keep booking'
+                      : 'Behold booking'
+                    : 'Avbryt'}
                 </button>
               </AlertDialog.Cancel>
-              <AlertDialog.Action asChild>
-                <button
-                  type="button"
-                  className="button button-primary"
-                  onClick={() => settle(true)}
-                >
-                  {prompt?.confirmLabel ?? 'Bekreft'}
-                </button>
-              </AlertDialog.Action>
+              {prompt && !prompt.keyword && (
+                <AlertDialog.Action asChild>
+                  <button
+                    type="button"
+                    className="button button-primary"
+                    onClick={() => settle(true)}
+                  >
+                    {prompt.confirmLabel}
+                  </button>
+                </AlertDialog.Action>
+              )}
             </div>
           </AlertDialog.Content>
         </AlertDialog.Portal>

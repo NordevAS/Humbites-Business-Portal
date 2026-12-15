@@ -199,3 +199,35 @@
     flex-direction: column-reverse;
   }
 }
+
+.confirmation-keyword {
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.confirmation-keyword strong {
+  color: #a33222;
+  letter-spacing: 0.06em;
+}
+.confirmation-keyword input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #bac1c9;
+  border-radius: 10px;
+  background: #fff;
+  color: #20242b;
+  font: 600 16px/1.35 monospace;
+  letter-spacing: 0.08em;
+}
+.confirmation-keyword input:focus {
+  outline: 2px solid #bd4700;
+  outline-offset: 2px;
+}
+.confirmation-keyword [role='alert'] {
+  font-size: 13px;
+  color: #a33222;
+}

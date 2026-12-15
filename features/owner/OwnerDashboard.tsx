@@ -50,6 +50,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { bookingCancellation } from '@/lib/confirmation';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
 import { useDemo } from '@/components/DemoProvider';
@@ -626,22 +627,22 @@ function Dashboard({
     booking: BookingRecord,
     decision: 'accept' | 'decline' | 'cancel',
   ) {
-    const label = { accept: 'Godkjenne', decline: 'Avslå', cancel: 'Avlyse' }[
-      decision
-    ];
-    if (
-      busy ||
-      !(await confirm({
-        title: `${label} denne forespørselen?`,
-        message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
-        confirmLabel: {
-          accept: 'Ja, godkjenn',
-          decline: 'Ja, avslå',
-          cancel: 'Ja, avlys',
-        }[decision],
-      }))
-    )
-      return;
+    if (busy) return;
+    const approved = await confirm(
+      decision === 'cancel'
+        ? bookingCancellation(
+            document.documentElement.lang,
+            booking.contact.companyName || booking.contact.name,
+            booking.event.date,
+            booking.event.startTime,
+          )
+        : {
+            title: decision === 'accept' ? 'Godkjenne denne forespørselen?' : 'Avslå denne forespørselen?',
+            message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
+            confirmLabel: decision === 'accept' ? 'Ja, godkjenn' : 'Ja, avslå',
+          },
+    );
+    if (!approved) return;
     await action(async () => {
       await post(`${base}/bookings/${booking.id}/${decision}`, {});
       setCalendarRevision((value) => value + 1);
