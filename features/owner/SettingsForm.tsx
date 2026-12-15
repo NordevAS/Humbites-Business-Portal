@@ -160,15 +160,10 @@ export function SettingsForm({
   }
   return (
     <form
-      className="service-form service-card owner-settings-form"
+      className="service-form service-card owner-settings-form capacity-form"
       onSubmit={submit}
     >
-      <span className="eyebrow">RAMMENE FOR GODE OPPDRAG</span>
       <h2>Kapasitet og rigg</h2>
-      <p>
-        Åpningstider, ferie og bestillingsfrister redigeres i «Kalender og
-        åpningstid» og beholdes når du lagrer her.
-      </p>
       {error && (
         <div role="alert" className="service-banner error">
           {error}
@@ -179,44 +174,43 @@ export function SettingsForm({
           Innstillingene er lagret. Åpningstidene er beholdt.
         </p>
       )}
-      <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset disabled={busy}>
         <legend className="sr-only">Kapasitet og rigg</legend>
-        <label>
+        <label className="capacity-requests">
           <input
             type="checkbox"
             checked={form.enabled}
             onChange={(e) => field('enabled', e.target.checked)}
-            style={{ width: 'auto' }}
-          />{' '}
-          Åpne for forespørsler når alle opplysninger er klare
+          />
+          Ta imot bookingforespørsler
         </label>
-        <div className="form-grid">
+        <div className="capacity-grid">
           {(
             [
               {
                 key: 'maxGuests',
-                label: 'Maksimalt antall gjester',
+                label: 'Maks antall gjester',
                 step: '1',
                 min: 1,
                 max: 100000,
               },
               {
                 key: 'radius',
-                label: 'Tjenesteradius fra basen (km)',
+                label: 'Kjøreradius (km)',
                 step: '0.1',
                 min: 0.1,
                 max: 3000,
               },
               {
                 key: 'before',
-                label: 'Rigg før servering (minutter)',
+                label: 'Riggtid før (min)',
                 step: '1',
                 min: 0,
                 max: 1440,
               },
               {
                 key: 'after',
-                label: 'Rydding etter servering (minutter)',
+                label: 'Ryddetid etter (min)',
                 step: '1',
                 min: 0,
                 max: 1440,
@@ -237,36 +231,39 @@ export function SettingsForm({
             </label>
           ))}
         </div>
+        <p>
+          Vi setter av tid til rigg og rydding. Serveringen må være innenfor
+          åpningstidene.
+        </p>
+        <div className="capacity-grid">
+          <label className="field">
+            <span>Kjøkken og matstil</span>
+            <input
+              required
+              maxLength={100}
+              value={form.cuisine}
+              onChange={(e) => field('cuisine', e.target.value)}
+            />
+          </label>
+          <label className="field">
+            <span>Stikkord, skilt med komma</span>
+            <input
+              value={form.tags}
+              onChange={(e) => field('tags', e.target.value)}
+            />
+          </label>
+        </div>
         <label className="field">
-          <span>Kjøkken / matstil</span>
-          <input
-            required
-            maxLength={100}
-            value={form.cuisine}
-            onChange={(e) => field('cuisine', e.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span>Stikkord, skilt med komma</span>
-          <input
-            value={form.tags}
-            onChange={(e) => field('tags', e.target.value)}
-          />
-        </label>
-        <label className="field">
-          <span>Praktisk informasjon – ett punkt per linje</span>
+          <span>Praktisk informasjon (ett punkt per linje)</span>
           <textarea
-            rows={3}
+            rows={2}
             value={form.practical}
             onChange={(e) => field('practical', e.target.value)}
           />
         </label>
         <section className="faq-editor">
-          <h3>Ofte stilte spørsmål (FAQ)</h3>
-          <p>
-            Klikk på teksten for å redigere. Pilen skjuler svaret bare her i
-            redigeringsvisningen.
-          </p>
+          <h3>Ofte stilte spørsmål</h3>
+          <p>Rediger teksten direkte. Pilen skjuler svaret bare her.</p>
           {form.faq.map((item, i) => {
             const expanded = !collapsed.includes(i);
             const expand = () =>
@@ -365,10 +362,6 @@ export function SettingsForm({
           </div>
         </section>
       </fieldset>
-      <p className="schedule-help">
-        Rigg før servering og rydding etterpå reserverer tid rundt oppdraget.
-        Selve serveringen må være innenfor åpningstidene.
-      </p>
       <div className="service-actions">
         <span role="status">
           {dirty ? 'Ulagrede endringer' : 'Ingen ulagrede endringer'}

@@ -1604,19 +1604,127 @@ span.truck-badge {
   margin-bottom:16px;
 }
 .owner-switcher { flex-wrap:wrap; gap:12px; }
+form.capacity-form {
+  container-type: inline-size;
+  background: var(--hb-surface);
+  border-radius: 12px;
+  padding: 18px;
+}
+.capacity-form h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.capacity-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.capacity-requests {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hb-cream);
+  font-size: 14px;
+  cursor: pointer;
+}
+.capacity-requests input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--hb-red);
+}
+.capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+.capacity-form .field {
+  margin: 0;
+  gap: 5px;
+  justify-content: flex-end;
+}
+.capacity-form .field > span:first-child {
+  font-weight: 600;
+  color: var(--hb-ink);
+}
+.capacity-form .field :is(input, textarea) {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cdd3dc;
+  color: var(--hb-ink);
+  background: var(--hb-surface);
+  line-height: 1.4;
+}
+.capacity-form fieldset p,
+.capacity-form .service-actions span {
+  font-size: 13px;
+  color: var(--owner-muted);
+  margin: 0;
+}
+.capacity-form .service-actions {
+  margin: 16px 0 0;
+  gap: 8px;
+}
+.capacity-form .service-actions span {
+  margin-right: auto;
+}
+.capacity-form .service-actions button {
+  padding: 10px 14px;
+  min-height: 44px;
+}
+.capacity-form .button-secondary {
+  border-color: var(--owner-border);
+}
+.capacity-form .faq-editor h3 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.faq-editor > .faq-actions button {
+  color: var(--hb-red);
+  background: var(--owner-highlight);
+  border-color: transparent;
+}
+.faq-details .faq-actions button:last-child {
+  color: #b42318;
+  margin-left: auto;
+}
+@container (min-width: 740px) {
+  .capacity-grid:first-of-type {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 480px) {
+  .capacity-grid:not(:first-of-type) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .capacity-form .service-actions span {
+    flex-basis: 100%;
+  }
+  .capacity-form .service-actions button {
+    flex: auto;
+  }
+}
 .request-toggle, .faq-actions button {
-  background:#fffdf8;
-  border:1px solid #cbbba7;
-  border-radius:20px;
+  background:var(--hb-surface);
+  border:1px solid var(--owner-border);
+  border-radius:8px;
   padding:9px 14px;
-  color:var(--owner-ink);
+  color:var(--hb-ink);
   cursor:pointer;
   font-size:14px;
   font-weight:600;
 }
-.request-toggle:enabled:hover, .faq-actions button:enabled:hover {background:#fff2ba;}
+.request-toggle:enabled:hover, .faq-actions button:enabled:hover {background:var(--owner-highlight);}
 .request-toggle:disabled, .faq-actions button:disabled {opacity:.5;cursor:default;}
-.faq-editor {margin-top:24px;display:grid;gap:12px;}
+.faq-editor {padding-top:16px; border-top:1px solid var(--owner-border); display:grid;gap:10px;}
 .faq-editor :is(h3,p){margin:0;}
 .faq-editor, .faq-entry, .faq-details { min-width: 0; }
 .faq-editor { grid-template-columns: minmax(0, 1fr); }
@@ -1624,8 +1732,10 @@ span.truck-badge {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px;
   align-items: center;
-  padding: 14px 8px;
-  border-bottom: 1px solid #ded3c4;
+  padding: 8px 12px;
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+  background: var(--hb-cream);
 }
 .faq-entry :is(input, textarea) {
   width: 100%;
@@ -1633,17 +1743,17 @@ span.truck-badge {
   border: 0;
   border-radius: 4px;
   background: transparent;
-  color: #53556e;
+  color: var(--owner-muted);
   font-size: 1rem;
   line-height: 1.5;
 }
 .faq-entry input.faq-title {
-  font-size: 1.2rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #27283f;
+  color: var(--hb-ink);
   text-overflow: ellipsis;
 }
-.faq-entry :is(input, textarea):is(:hover, :focus) { outline: 1px solid #85869a; }
+.faq-entry :is(input, textarea):is(:hover, :focus) { outline: 1px solid var(--hb-focus); }
 .faq-details { grid-column: 1 / -1; }
 .faq-details textarea { field-sizing: content; resize: vertical; }
 .faq-details .faq-actions { margin-top: 12px; }
@@ -1653,7 +1763,7 @@ span.truck-badge {
   height: 40px;
   border: none;
   background: transparent;
-  color: #27283f;
+  color: var(--hb-red);
   cursor: pointer;
 }
 .faq-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
