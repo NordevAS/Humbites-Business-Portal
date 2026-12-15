@@ -177,3 +177,25 @@ test('vertical focus uses the earliest local time across the selected period', (
   });
   assert.equal(bookingTimeline([overnight], '2026-06-29').focusMinute, 0);
 });
+
+test('customer HEX takes priority over name, email and booking ID', () => {
+  const customerColor = '#03AC8E';
+  assert.equal(
+    calendarEntry({ ...booking, customerColor }).color,
+    customerColor,
+  );
+  assert.equal(
+    calendarEntry({
+      ...booking,
+      id: 'other',
+      name: 'Other',
+      email: 'changed@example.org',
+      customerColor,
+    }).color,
+    customerColor,
+  );
+  assert.match(
+    calendarEntry({ ...booking, customerColor: 'invalid' }).color,
+    /^#[0-9a-f]{6}$/i,
+  );
+});

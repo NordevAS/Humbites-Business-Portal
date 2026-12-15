@@ -168,9 +168,9 @@
   border: 1px solid var(--hb-surface);
   scroll-margin: 56px 0 0 64px;
   min-height: 3px;
-  --accent: hsl(var(--hue) 43% 34%);
-  background: hsl(var(--hue) 55% 93%);
-  box-shadow: inset 4px 0 var(--accent);
+  --accent: color-mix(in srgb, var(--customer-color) 48%, #101820);
+  background: color-mix(in srgb, var(--customer-color) 18%, white);
+  box-shadow: inset 4px 0 var(--customer-color);
   border-radius: var(--hb-radius);
   text-align: left;
   min-width: 3px;

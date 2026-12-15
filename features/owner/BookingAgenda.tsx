@@ -241,7 +241,7 @@ export function BookingAgenda({
                               '%',
                             left: (100 * row.lane) / row.columns + '%',
                             width: 100 / row.columns + '%',
-                            '--hue': row.hue,
+                            '--customer-color': row.color,
                           } as React.CSSProperties
                         }
                       >

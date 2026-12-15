@@ -2,6 +2,7 @@ import type { ContactDetails, EventDetails, FoodTruck, Quote } from '@/domain';
 export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
 export interface BookingRecord {
   threadId?: number | null;
+  customerColor?: string;
   id: string;
   foodtruckId: string;
   businessId: string;

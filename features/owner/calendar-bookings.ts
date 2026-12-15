@@ -6,15 +6,27 @@ import { clockLabel, displayDate } from './schedule-helpers';
 type Entry = Pick<BookingRecord, 'id' | 'status' | 'startsAt' | 'endsAt'> & {
   name: string;
   email?: string;
+  customerColor?: string;
   customerAvatarUrl?: string | null;
   guestCount?: number;
 };
+
+function bookingColor(hex: string | undefined, fallback: string) {
+  if (hex && /^#[0-9a-f]{6}$/i.test(hex)) return hex;
+  // Keep older API responses and offline fixtures usable during rollout.
+  const hash = [...fallback.trim().toLowerCase()].reduce(
+    (value, c) => Math.imul(value ^ c.charCodeAt(0), 16777619),
+    2166136261,
+  );
+  return '#' + (hash & 0xffffff).toString(16).padStart(6, '0');
+}
 
 export function calendarEntry({
   id,
   status,
   name,
   email,
+  customerColor,
   customerAvatarUrl,
   guestCount,
   startsAt,
@@ -37,11 +49,7 @@ export function calendarEntry({
     id,
     status,
     name,
-    hue:
-      [...(email || name).trim().toLowerCase()].reduce(
-        (hash, c) => (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0,
-        0,
-      ) % 360,
+    color: bookingColor(customerColor, email || name),
     customerAvatarUrl,
     guestCount,
     time,
