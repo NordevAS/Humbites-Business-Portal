@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { api, post, errorMessage } from '@/lib/booking/client';
 import { Tabs } from 'radix-ui';
 import { Send, ArrowLeft } from 'lucide-react';
@@ -177,14 +177,15 @@ export function SellerInbox({
     </button>
   );
   if (!visible) return toast;
+  const alerts = <ChatAlerts path={path} destination={destination} />;
   return (
     <section className="seller-inbox service-card" aria-label="Kundemeldinger">
       {toast}
-      <ChatAlerts path={path} destination={destination} />
       {failure && <p role="alert">{failure}</p>}
       {selected ? (
         <Conversation
           key={selected.id}
+          alerts={alerts}
           path={path + '/' + selected.id}
           customer={selected.name}
           customerAvatarUrl={selected.customerAvatarUrl}
@@ -216,10 +217,13 @@ export function SellerInbox({
             setFailure('');
           }}
         >
-          <Tabs.List className="chat-tabs" aria-label="Samtaler">
-            <Tabs.Trigger value="active">Aktive</Tabs.Trigger>
-            <Tabs.Trigger value="closed">Lukkede</Tabs.Trigger>
-          </Tabs.List>
+          <div className="chat-toolbar">
+            <Tabs.List className="chat-tabs" aria-label="Samtaler">
+              <Tabs.Trigger value="active">Aktive</Tabs.Trigger>
+              <Tabs.Trigger value="closed">Lukkede</Tabs.Trigger>
+            </Tabs.List>
+            {alerts}
+          </div>
           <small className="chat-retention">
             Inaktive samtaler slettes 30 dager etter at de lukkes.
           </small>
@@ -292,6 +296,7 @@ export function SellerInbox({
 }
 
 function Conversation({
+  alerts,
   path,
   customer,
   customerAvatarUrl,
@@ -303,6 +308,7 @@ function Conversation({
   refresh,
 }: {
   path: string;
+  alerts: ReactNode;
   customer: string;
   customerAvatarUrl?: string | null;
   text: string;
@@ -346,6 +352,7 @@ function Conversation({
           <ArrowLeft size={16} /> Alle samtaler
         </button>
         <h2>{customer}</h2>
+        {alerts}
       </header>
       {offline && (
         <p role="alert">Kunne ikke hente meldinger. Prøver igjen …</p>
