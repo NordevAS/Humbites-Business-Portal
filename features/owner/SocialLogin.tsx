@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/AppLink';
 
 const messages: Record<string, string> = {
   expired: 'Innloggingen utløp. Prøv igjen.',

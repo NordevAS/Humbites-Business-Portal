@@ -29,6 +29,16 @@ export function resolveTarget(method: string, path: string): Target | null {
       auth: 'guest',
       bookingId: guest[1],
     };
+  if (
+    (path === 'owner/profile' && ['GET', 'PATCH'].includes(method)) ||
+    (method === 'POST' &&
+      [
+        'owner/profile/email',
+        'owner/profile/email/confirm',
+        'owner/profile/disconnect',
+      ].includes(path))
+  )
+    return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
   const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
