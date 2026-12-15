@@ -9,7 +9,7 @@ import {
 import { businessUrl, ownerRoute, permittedByUuid } from './business-url';
 import { businessTrucks } from './business-trucks';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Building2,
   Trash2,
@@ -136,6 +136,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     fleet,
     setFleet,
   } = useOwnerSession();
+  const registering = useSearchParams().has('registrer');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
@@ -356,9 +357,21 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     setSearch('');
     setTab('inbox');
   }
-  async function login(e?: React.FormEvent) {
-    e?.preventDefault();
+  async function authenticate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields = new FormData(e.currentTarget);
     await action(async () => {
+      if (registering) {
+        await post('owner/register', {
+          firstName: String(fields.get('firstName')).trim(),
+          lastName: String(fields.get('lastName')).trim(),
+          email,
+          password,
+        });
+        router.replace('/eier');
+        setPassword('');
+        setNotice('Kontoen er opprettet. Du kan nå logge inn.');
+      }
       const result = await post<{ data: User }>('owner/login', {
         email,
         password,
@@ -597,40 +610,41 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   if (!user)
     return (
       <main id="main" className="owner-entry owner-portal">
-        <div className="owner-entry-copy">
-          <Link href="/" className="owner-wordmark">
-            humbites<span>.</span>
-          </Link>
-          <span className="owner-kicker">FOR DEG SOM SERVERER</span>
-          <h1>
-            Mer smak.
-            <br />
-            <em>Mindre styr.</em>
-          </h1>
-          <p>
-            Et eget sted for trucken din. Hold orden på forespørsler, planlegg
-            dagene og gjør menyen klar for neste samling.
-          </p>
-          <div className="owner-entry-features">
-            <span>
-              <Inbox size={20} /> Forespørsler på ett sted
-            </span>
-            <span>
-              <CalendarDays size={20} /> Kalender på dine premisser
-            </span>
-            <span>
-              <UtensilsCrossed size={20} /> En meny som frister
-            </span>
-          </div>
-          <span className="owner-entry-star" aria-hidden="true">
-            ✳
-          </span>
-        </div>
         <div className="owner-entry-form">
+          <Link href="/" className="partner-brand">
+            Humbites
+          </Link>
+          <h1>
+            {registering
+              ? 'Registrer deg som bedriftspartner'
+              : 'Logg inn som bedriftspartner'}
+          </h1>
           {notices}
-          <form onSubmit={login}>
-            <span className="owner-kicker">VELKOMMEN TILBAKE</span>
-            <h2>Logg inn.</h2>
+          <form onSubmit={authenticate}>
+            {registering && (
+              <>
+                <label className="field">
+                  <span>Fornavn</span>
+                  <input
+                    required
+                    name="firstName"
+                    autoComplete="given-name"
+                    maxLength={75}
+                    pattern=".*\S.*"
+                  />
+                </label>
+                <label className="field">
+                  <span>Etternavn</span>
+                  <input
+                    required
+                    name="lastName"
+                    autoComplete="family-name"
+                    maxLength={75}
+                    pattern=".*\S.*"
+                  />
+                </label>
+              </>
+            )}
             <label className="field">
               <span>E-post</span>
               <input
@@ -642,22 +656,41 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
               />
             </label>
             <label className="field">
-              <span>Passord</span>
+              <span>{registering ? 'Passord (6–64 tegn)' : 'Passord'}</span>
               <input
                 required
-                autoComplete="current-password"
+                autoComplete={registering ? 'new-password' : 'current-password'}
+                minLength={registering ? 6 : undefined}
+                maxLength={registering ? 64 : undefined}
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
             </label>
-            <button disabled={busy} className="button button-primary">
-              {busy ? 'Logger inn …' : 'Logg inn'}
+            <button disabled={busy} className="button">
+              {registering
+                ? busy
+                  ? 'Oppretter konto …'
+                  : 'Opprett konto'
+                : busy
+                  ? 'Logger inn …'
+                  : 'Logg inn'}
             </button>
-            <p className="owner-subtle">
-              Logg inn for å opprette eller administrere en bedrift.
-            </p>
           </form>
+          <p className="partner-switch">
+            {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
+            <Link
+              href={registering ? '/eier' : '/eier?registrer'}
+              onClick={(event) => {
+                if (busy) return event.preventDefault();
+                setPassword('');
+                setError('');
+                setNotice('');
+              }}
+            >
+              {registering ? 'Logg inn' : 'Registrer deg'}
+            </Link>
+          </p>
         </div>
       </main>
     );

@@ -18,6 +18,10 @@ export function serverError(status: number, body: unknown): ApiError {
   const code =
     typeof details.code === 'string' ? details.code : 'request-failed';
   const messages: Record<string, string> = {
+    REGISTRATION_FAILED:
+      'Kontroller opplysningene eller logg inn hvis du har konto.',
+    REGISTRATION_UNAVAILABLE:
+      'Kunne ikke opprette konto nå. Prøv igjen senere.',
     REQUOTE_REQUIRED:
       'Prisen har utløpt eller blitt endret. Hent ny pris og se over totalen før du sender.',
     BOOKING_CONFLICT:
@@ -170,6 +174,7 @@ export async function api<T>(
     handler === ownerAccessHandler &&
     path.startsWith('owner/') &&
     path !== 'owner/login' &&
+    path !== 'owner/register' &&
     (response.status === 401 || response.status === 403)
   ) {
     handler(response.status);

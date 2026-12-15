@@ -498,3 +498,40 @@ test('truck management requires an owner and an individual truck', () => {
     assert.equal(resolveTarget(method, 'owner/businesses/12/trucks'), null);
   }
 });
+
+test('partner registration sends only account fields and keeps BED user data private', async () =>
+  environment(async () => {
+    const account = {
+      firstName: 'Ola',
+      lastName: 'Nordmann',
+      email: 'ola@example.test',
+      password: 'test-only',
+    };
+    let status = 201;
+    globalThis.fetch = async (input, options) => {
+      if (String(input).endsWith('/auth/csrf'))
+        return Response.json(
+          { csrfToken: 'token' },
+          { headers: { 'Set-Cookie': 'connect.sid=initial; Path=/' } },
+        );
+      assert.ok(String(input).endsWith('/auth'));
+      assert.equal(options?.method, 'POST');
+      const headers = new Headers(options.headers);
+      assert.equal(headers.get('cookie'), 'connect.sid=initial');
+      assert.equal(headers.get('x-csrf-token'), 'token');
+      assert.deepEqual(JSON.parse(String(options.body)), account);
+      return Response.json({ password: 'private' }, { status });
+    };
+    const register = () =>
+      POST(
+        request('owner/register', { ...account, role: 'admin' }),
+        context('owner/register'),
+      );
+    const created = await register();
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { created: true });
+    status = 400;
+    const rejected = await register();
+    assert.equal(rejected.status, 400);
+    assert.match(await rejected.text(), /REGISTRATION_FAILED/);
+  }));

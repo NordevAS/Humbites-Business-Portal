@@ -250,6 +250,37 @@ async function handle(
         setCookie(result, request, guestCookie(access[1]), token);
       return result;
     }
+    if (path === 'owner/register' && method === 'POST') {
+      const body = await jsonBody(request);
+      if (!body || typeof body !== 'object')
+        return failure(400, 'VALIDATION_ERROR', 'Kontroller opplysningene.');
+      const { firstName, lastName, email, password } = body as Record<
+        string,
+        unknown
+      >;
+      const initial = await csrf('');
+      const created = await backendFetch('auth', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: initial.session,
+          'X-CSRF-Token': initial.token,
+        },
+        body: JSON.stringify({ firstName, lastName, email, password }),
+      });
+      if (created.status === 201) return response({ created: true }, 201);
+      if (created.status === 400 || created.status === 422)
+        return failure(
+          400,
+          'REGISTRATION_FAILED',
+          'Kontroller opplysningene eller logg inn hvis du har konto.',
+        );
+      return failure(
+        created.status === 429 ? 429 : 502,
+        'REGISTRATION_UNAVAILABLE',
+        'Prøv igjen senere.',
+      );
+    }
     if (path === 'owner/login' && method === 'POST') {
       const body = await jsonBody(request);
       const initial = await csrf('');
