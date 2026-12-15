@@ -29,13 +29,25 @@ const fields = [
   },
 ];
 
-export function BusinessFields({ error }: { error: string }) {
+export type BusinessContact = {
+  name: string;
+  email: string;
+  phoneNumber: string;
+};
+export function BusinessFields({
+  error,
+  initial,
+}: {
+  error: string;
+  initial?: BusinessContact;
+}) {
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const duplicate =
     error === 'A business with this organization number already exists.';
   return (
     <>
       {fields.map(({ name, label, placeholder, maxLength, validate }) => {
+        if (initial && name === 'organizationNumber') return null;
         const message =
           duplicate && name === 'organizationNumber'
             ? 'Registrert'
@@ -71,6 +83,13 @@ export function BusinessFields({ error }: { error: string }) {
             </span>
             <input
               name={name}
+              defaultValue={
+                name === 'name'
+                  ? initial?.name
+                  : name === 'email'
+                    ? initial?.email
+                    : undefined
+              }
               required
               autoComplete="off"
               placeholder={placeholder}
@@ -90,6 +109,7 @@ export function BusinessFields({ error }: { error: string }) {
         );
       })}
       <BusinessPhoneField
+        initial={initial?.phoneNumber}
         serverError={
           duplicate ? 'Organisasjonsnummeret er allerede registrert.' : error
         }

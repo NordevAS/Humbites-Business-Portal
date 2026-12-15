@@ -1793,3 +1793,46 @@ span.truck-badge {
 .business-dialog .field[data-valid] > :is(input:focus, .business-phone-row:focus-within) {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--validation-color) 13%, transparent);
 }
+.business-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: clamp(38px, 8vw, 88px) 0 28px;
+}
+.business-title-row h1 { margin: 0; overflow-wrap: anywhere; }
+.edit-business {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 9px 16px;
+  border-radius: 24px;
+  border: 1px solid #d8d0c5;
+  color: inherit;
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.edit-business:is(:hover,:focus-visible) {
+  border-color: var(--hb-ink);
+  background: #fffcf7;
+}
+.business-dialog fieldset {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.business-org { margin: 6px 0 0; font-size: 14px; color: #665f56; }
+.business-dialog-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+}
+.business-dialog-actions button { flex: 1 0 auto; }

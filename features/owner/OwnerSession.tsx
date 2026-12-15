@@ -22,6 +22,8 @@ export type BusinessOption = Option & {
   approvedAt?: string | null;
   commissionBps?: number;
   organizationNumber: string;
+  email?: string;
+  phoneNumber?: string;
   foodtruckCount?: number;
   canManage?: boolean;
 };
