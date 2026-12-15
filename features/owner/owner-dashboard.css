@@ -1344,45 +1344,82 @@
 }
 
 .owner-context {
-  margin: 14px 0 20px;
+  display: grid;
+  gap: 8px;
+  margin: 24px 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--owner-border);
 }
-.owner-context > div + div {
-  margin-top: 25px;
-  padding-top: 16px;
-  border-top: 1px solid var(--owner-border);
+.owner-picker {
+  position: relative;
+  background: white;
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+  min-width: 0;
 }
-.owner-context button,
-.owner-context-name {
+.owner-picker button {
   display: flex;
+  width: 100%;
   align-items: center;
-  gap: 9px;
-}
-.owner-context button {
-  background: transparent;
-  color: var(--hb-red);
+  gap: 10px;
+  padding: 10px;
+  min-height: 44px;
   border: 0;
-  padding: 8px 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
   font-size: 14px;
-  cursor: pointer;
-}
-.owner-context button:hover {
-  color: var(--hb-red-hover);
-}
-.owner-context > div > span {
-  display: block;
-  margin: 12px 0 5px;
-  color: var(--owner-muted);
-  font-size: 13px;
-  text-transform: uppercase;
-}
-.owner-context-name {
-  font-size: 16px;
-  overflow-wrap: anywhere;
   line-height: 1.35;
 }
-strong.owner-context-name {
-  font-size: 17px;
-  font-weight: 700;
+.owner-picker button span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.owner-picker small {
+  display: block;
+  color: var(--owner-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.owner-picker > button svg:first-child,
+.owner-picker-list button:first-child,
+.owner-picker-list button[aria-current] {
+  color: var(--hb-red);
+}
+.owner-picker > button svg:last-child {
+  color: var(--owner-muted);
+}
+.owner-picker > button[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.owner-picker button:enabled:hover {
+  background: var(--hb-cream);
+}
+.owner-picker-list {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 5px) -1px auto;
+  background: white;
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgb(20 30 45 / 14%);
+  max-height: min(38vh, 320px);
+  overflow-y: auto;
+  padding: 4px;
+}
+.owner-picker-list button {
+  font-size: 13px;
+  padding: 8px;
+}
+.owner-picker-list button[aria-current] {
+  background: var(--owner-highlight);
+  opacity: 1;
+}
+.owner-sidebar .owner-picker-list button:focus-visible {
+  outline-offset: -3px;
 }
 @media (max-width: 760px) {
   .owner-context {

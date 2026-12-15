@@ -1,5 +1,6 @@
 'use client';
 import { AccountAvatar, AccountSettings } from './AccountSettings';
+import { OwnerContext } from './OwnerContext';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
@@ -122,7 +123,8 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
   menu: {
     title: 'Meny',
-    description: 'Administrer priser og valggrupper, og se menyen slik kunden ser den.',
+    description:
+      'Administrer priser og valggrupper, og se menyen slik kunden ser den.',
   },
   images: {
     title: 'Vis hva du byr på.',
@@ -471,6 +473,12 @@ function Dashboard({
         if (!registering) throw error;
         router.replace('/login?registered=1');
       }
+    });
+  }
+  function switchContext(item?: BusinessOption, foodtruck?: Option) {
+    void guard(() => {
+      setMobileMenuOpen(false);
+      selectBusiness(item, foodtruck);
     });
   }
   function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
@@ -1223,36 +1231,35 @@ function Dashboard({
         >
           humbites<span>.</span>
         </Link>
-        <div className="owner-context">
-          <div>
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => selectBusiness())}
-            >
-              <ArrowLeft size={15} aria-hidden="true" /> Alle bedrifter
-            </button>
-            <span>Bedrift</span>
-            <div className="owner-context-name">
-              <Building2 size={16} aria-hidden="true" />
-              {selectedBusiness.name ??
-                selectedBusiness.businessName ??
-                `Bedrift ${business}`}
-            </div>
-          </div>
-          <div>
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => selectBusiness(selectedBusiness))}
-            >
-              <ArrowLeft size={15} aria-hidden="true" /> Alle matvogner
-            </button>
-            <span>Matvogn</span>
-            <strong className="owner-context-name">
-              <Truck size={16} aria-hidden="true" />
-              {truckName}
-            </strong>
-          </div>
-        </div>
+        <OwnerContext
+          disabled={busy || anyEditorBusy}
+          business={{
+            back: () => switchContext(),
+            choices: businesses.map((item) => ({
+              label: item.name ?? item.businessName ?? `Bedrift ${item.id}`,
+              detail: item.organizationNumber
+                ? `Org.nr. ${item.organizationNumber}`
+                : undefined,
+              current: item === selectedBusiness,
+              select: () => switchContext(item),
+            })),
+          }}
+          truck={{
+            back: () => switchContext(selectedBusiness),
+            choices: trucks.map((item) => ({
+              label: item.name ?? `Matvogn ${item.id}`,
+              detail: item.isSuspended
+                ? 'Sperret av Humbites'
+                : item.isDeactivated
+                  ? 'Deaktivert'
+                  : item.isDraft
+                    ? 'Utkast'
+                    : (item.city ?? undefined),
+              current: item === routedTruck,
+              select: () => switchContext(selectedBusiness, item),
+            })),
+          }}
+        />
         <button
           type="button"
           className="owner-mobile-menu-toggle"
