@@ -1,0 +1,193 @@
+.booking-agenda {
+  background: white;
+  color: #171721;
+  border: 1px solid var(--owner-border);
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 24px 0;
+  min-width: 0;
+}
+.booking-agenda header,
+.booking-agenda footer,
+.booking-agenda p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 20px clamp(12px, 3%, 32px);
+}
+.booking-agenda header label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+  font-size: clamp(16px, 2.7vw, 23px);
+  font-weight: 650;
+}
+.booking-agenda header label,
+.agenda-day {
+  text-transform: capitalize;
+}
+.booking-agenda label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.booking-agenda label:focus-within {
+  outline: 2px solid #896cea;
+}
+.booking-agenda button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+.booking-agenda header button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+.booking-agenda header button:hover,
+.agenda-day:hover {
+  background: #f4f2ff;
+}
+.agenda-grid {
+  display: grid;
+  margin: 0 2%;
+  grid-auto-rows: 68px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 67px,
+    #e5e5e9 67px 68px
+  );
+}
+.agenda-highlight {
+  background: #9075fb12;
+  pointer-events: none;
+}
+.booking-agenda .agenda-day {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  margin: 2px 1px 6px;
+  border-radius: 10px;
+  color: #676772;
+  font-size: 13px;
+}
+.agenda-day strong {
+  color: #191920;
+  font-size: 17px;
+  font-weight: 600;
+}
+.agenda-day[data-other='true'] strong {
+  color: #888894;
+}
+.booking-agenda .agenda-day[aria-pressed='true'] {
+  background: #9177f4;
+  color: white;
+}
+.agenda-day[aria-pressed='true'] strong {
+  color: white;
+}
+.booking-agenda [data-status] {
+  --pill: #eceef0;
+  --ink: #41434a;
+}
+.booking-agenda [data-status='ACCEPTED'] {
+  --pill: #09bd80;
+  --ink: #042e24;
+}
+.booking-agenda [data-status='PENDING'] {
+  --pill: #ffb319;
+  --ink: #482900;
+}
+.booking-agenda [data-status='DECLINED'] {
+  --pill: #dce7ff;
+  --ink: #244c92;
+}
+.booking-agenda .agenda-pill {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-content: center;
+  column-gap: 9px;
+  margin: 6px 2px;
+  padding: 0 12px 0 9px;
+  border-radius: 32px;
+  text-align: left;
+  background: var(--pill);
+  color: var(--ink);
+  font-size: 14px;
+}
+.agenda-pill:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.booking-agenda .agenda-pill[aria-pressed='true'] {
+  background:
+    repeating-linear-gradient(120deg, #ffffff15 0 24px, transparent 24px 48px),
+    #7756db;
+  color: white;
+}
+.agenda-pill span:first-child {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  background: #ffffffcc;
+  color: #373255;
+  border: 2px solid white;
+  border-radius: 50%;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.agenda-pill strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.agenda-pill small {
+  font-size: 12px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.booking-agenda footer,
+.booking-agenda p {
+  gap: 14px;
+  color: #60616b;
+  font-size: 13px;
+  margin: 0;
+}
+.booking-agenda footer span::before {
+  content: '';
+  display: inline-block;
+  background: var(--pill);
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+}
+.agenda-pill[aria-pressed='true'] span:first-child {
+  position: relative;
+}
+.agenda-pill[aria-pressed='true'] span:first-child::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: var(--pill);
+}

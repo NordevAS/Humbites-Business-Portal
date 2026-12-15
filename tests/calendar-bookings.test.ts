@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  timelinePosition,
   calendarEntry,
   loadCalendarBookings,
 } from '../features/owner/calendar-bookings';
@@ -56,4 +57,28 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
     ['Bo', 'Ada'],
   );
   assert.match(result[0].time, /11:00–12:00/);
+});
+
+test('timeline keeps the label inside the final column and clips overnight stays', () => {
+  const dates = [
+    '2026-06-26',
+    '2026-06-27',
+    '2026-06-28',
+    '2026-06-29',
+    '2026-06-30',
+  ];
+  assert.deepEqual(timelinePosition(calendarEntry(booking), dates), {
+    start: 4,
+    column: 2,
+    span: 4,
+  });
+  const july = ['2026-07-01', '2026-07-02', '2026-07-03', '2026-07-04'];
+  assert.equal(timelinePosition(calendarEntry(booking), july), null);
+  assert.deepEqual(
+    timelinePosition(
+      calendarEntry({ ...booking, endsAt: '2026-06-30T22:30:00Z' }),
+      july,
+    ),
+    { start: 0, column: 1, span: 4 },
+  );
 });

@@ -30,7 +30,6 @@ import {
   weekDays,
 } from './schedule-helpers';
 import './schedule.css';
-import { BookingAgenda, useCalendarBookings } from './BookingAgenda';
 import { TimeRanges } from './TimeRanges';
 
 type Props = {
@@ -112,13 +111,6 @@ export function OpeningHoursEditor({
   const previewKey = validation.success
     ? `${month}:${keyOf(validation.data)}:${refresh}`
     : '';
-  const agenda = useCalendarBookings(path.replace(/\/booking-settings$/, '/bookings'), month);
-  const hasBooking = (date: string) =>
-    agenda.rows?.some(row => row.firstDate <= date && row.lastDate >= date);
-  function selectDate(date: string) {
-    setSelectedDate(date);
-    setDateToAdd(date);
-  }
   const previewPath = path.replace(/\/booking-settings$/, '/schedule-preview');
   useEffect(() => {
     setRefresh((value) => value + 1);
@@ -1265,7 +1257,7 @@ export function OpeningHoursEditor({
                   <span><i className="open-dot" /> Åpent</span>
                   <span><i className="closed-dot" /> Stengt</span>
                   <span><i className="special-dot" /> Unntak / ferie</span>
-                  <span><i className="booked-dot" /> Booking / reservasjon</span>
+                  <span><i className="booked-dot" /> Godkjent reservasjon</span>
                 </div>
                 <div className="schedule-day-detail schedule-day-detail-skeleton" aria-hidden="true"><strong>Dagens åpningstider og reservasjoner</strong><span /><span /><span /></div>
             </div>
@@ -1291,16 +1283,17 @@ export function OpeningHoursEditor({
                     type="button"
                     key={day.date}
                     className={`schedule-calendar-day ${!validation.success ? 'is-invalid' : ''} ${day.closed ? 'is-closed' : 'is-open'} ${day.source !== 'weekly' ? 'is-special' : ''} ${day.date === today ? 'is-today' : ''}`}
-                    aria-label={`${displayDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${day.closed ? 'stengt' : day.intervals.map(intervalLabel).join(', ')}${day.label ? `, ${day.label}` : ''}${dayReservations(day.date).length ? `, ${dayReservations(day.date).length} godkjente reservasjoner` : hasBooking(day.date) ? ', booking' : ''}`}
+                    aria-label={`${displayDate(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}: ${day.closed ? 'stengt' : day.intervals.map(intervalLabel).join(', ')}${day.label ? `, ${day.label}` : ''}${dayReservations(day.date).length ? `, ${dayReservations(day.date).length} godkjente reservasjoner` : ''}`}
                     aria-pressed={selectedDate === day.date}
                     disabled={!validation.success}
                     onClick={() => {
-                      selectDate(day.date);
+                      setSelectedDate(day.date);
+                      setDateToAdd(day.date);
                     }}
                   >
                     <span>{Number(day.date.slice(-2))}</span>
                   <i className="schedule-day-status-dot" aria-hidden="true" />
-                    {(hasBooking(day.date) || dayReservations(day.date).length > 0) && (
+                    {dayReservations(day.date).length > 0 && (
                       <b
                         className="schedule-booking-marker"
                         aria-hidden="true"
@@ -1320,14 +1313,9 @@ export function OpeningHoursEditor({
                   <i className="special-dot" /> Unntak / ferie
                 </span>
                 <span>
-                  <i className="booked-dot" /> Booking / reservasjon
+                  <i className="booked-dot" /> Godkjent reservasjon
                 </span>
               </div>
-            </>
-          )}
-          <BookingAgenda {...agenda} month={month} selected={selectedDate} onSelect={selectDate} />
-          {!previewError && calendarData && (
-            <>
               {selectedDay && (
                 <details className="schedule-day-detail" aria-live="polite" open>
                   <summary>

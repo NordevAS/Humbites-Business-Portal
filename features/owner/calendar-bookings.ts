@@ -47,3 +47,14 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
   }
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);
 }
+
+// Clip overnight bookings at the edges of the visible date range.
+export function timelinePosition(row: CalendarEntry, dates: string[]) {
+  const start = dates.findIndex((date) => date >= row.firstDate);
+  if (start < 0 || dates[start] > row.lastDate) return null;
+  const after = dates.findIndex((date) => date > row.lastDate);
+  const end = after < 0 ? dates.length : after;
+  // Reserve space for the customer and time label, including at the right edge.
+  const span = Math.max(4, end - start);
+  return { start, column: Math.min(start, dates.length - span) + 1, span };
+}

@@ -67,6 +67,7 @@ import { dateLabel } from '@/features/booking/QuoteSummary';
 import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
+import { BookingAgenda } from './BookingAgenda';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { SellerInbox } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
@@ -1936,17 +1937,20 @@ function Dashboard({
                   onBusy={setEditorBusy}
                 />
                 {tab === 'calendar' && (
-                  <OpeningHoursEditor
-                    key={base}
-                    path={`${base}/booking-settings`}
-                    initial={settings}
-                    onDirtyChange={setDirty}
-                    onBusyChange={setEditorBusy}
-                    onSaved={() => {
-                      setNotice('Åpningstidene er lagret.');
-                      void loadCore().catch((e) => setError(errorMessage(e)));
-                    }}
-                  />
+                  <>
+                    <OpeningHoursEditor
+                      key={base}
+                      path={`${base}/booking-settings`}
+                      initial={settings}
+                      onDirtyChange={setDirty}
+                      onBusyChange={setEditorBusy}
+                      onSaved={() => {
+                        setNotice('Åpningstidene er lagret.');
+                        void loadCore().catch((e) => setError(errorMessage(e)));
+                      }}
+                    />
+                    <BookingAgenda key={base + '/bookings'} path={base + '/bookings'} />
+                  </>
                 )}
                 {tab === 'settings' && (
                   <>
