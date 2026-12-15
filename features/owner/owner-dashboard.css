@@ -1579,3 +1579,36 @@ span.truck-badge {
   color: var(--owner-muted);
   font-size: 14px;
 }
+
+.partner-providers {
+  display: grid;
+  gap: 10px;
+}
+.partner-providers .button {
+  margin: 0;
+  background: white;
+  border: 1px solid #999;
+  color: black;
+}
+.partner-providers .button:hover {
+  background: #f5f5f5;
+}
+.partner-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+  color: #555;
+  font-size: 14px;
+}
+.partner-divider::before,
+.partner-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ddd;
+}
+.partner-message {
+  text-align: center;
+  margin-bottom: 20px;
+}

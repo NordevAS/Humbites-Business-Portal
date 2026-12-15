@@ -535,3 +535,82 @@ test('partner registration sends only account fields and keeps BED user data pri
     assert.equal(rejected.status, 400);
     assert.match(await rejected.text(), /REGISTRATION_FAILED/);
   }));
+
+for (const provider of ['google', 'apple']) {
+  test(
+    provider +
+      ' uses a temporary session, then installs only a rotated owner session',
+    async () =>
+      environment(async () => {
+        const site = 'https://portal.example.test';
+        process.env.SITE_URL = site;
+        const prefix = 'owner/social/' + provider;
+        const callback = prefix + '/callback';
+        const apple = provider === 'apple';
+        const url = apple
+          ? 'https://appleid.apple.com/auth/authorize'
+          : 'https://accounts.google.com/o/oauth2/v2/auth';
+        const options = { method: 'POST', headers: { Origin: site } };
+        globalThis.fetch = async (input, init) => {
+          const path = new URL(String(input)).pathname;
+          if (path.endsWith('/csrf'))
+            return Response.json(
+              { csrfToken: 'csrf' },
+              { headers: { 'set-cookie': 'connect.sid=temp; HttpOnly' } },
+            );
+          const headers = new Headers(init?.headers);
+          assert.equal(headers.get('cookie'), 'connect.sid=temp');
+          assert.equal(headers.get('x-csrf-token'), 'csrf');
+          if (path.endsWith('/start')) return Response.json({ url });
+          assert.ok(path.endsWith('/finish'));
+          const body = JSON.parse(String(init?.body));
+          assert.equal(body.provider, provider);
+          assert.equal(body.code, 'one-time');
+          assert.equal(body.state, 'state');
+          return new Response(null, {
+            status: 204,
+            headers: { 'set-cookie': 'connect.sid=owner; HttpOnly' },
+          });
+        };
+        const base = site + '/api/booking/';
+        const started = await POST(
+          new NextRequest(base + prefix + '/start', options),
+          context(prefix + '/start'),
+        );
+        assert.equal(started.headers.get('location'), url);
+        const temp = started.cookies.get('__Host-humbites_social_' + provider)!;
+        assert.equal(temp.sameSite, apple ? 'none' : 'lax');
+        assert.ok(temp.httpOnly && temp.secure);
+        const finish = async (params: string, cookie: string) => {
+          const req = new NextRequest(
+            base + callback + (apple ? '' : '?' + params),
+            {
+              method: apple ? 'POST' : 'GET',
+              headers: { cookie, 'sec-fetch-site': 'cross-site' },
+              body: apple ? params : undefined,
+            },
+          );
+          return (apple ? POST : GET)(req, context(callback));
+        };
+        const cookie = temp.name + '=' + encodeURIComponent(temp.value);
+        const cancelled = await finish('error=access_denied', cookie);
+        assert.equal(
+          cancelled.headers.get('location'),
+          site + '/eier?social=cancelled',
+        );
+        assert.ok(!cancelled.cookies.get('humbites_owner_session'));
+        const expired = await finish('code=one-time&state=state', '');
+        assert.equal(
+          expired.headers.get('location'),
+          site + '/eier?social=expired',
+        );
+        const completed = await finish('code=one-time&state=state', cookie);
+        assert.equal(completed.headers.get('location'), site + '/eier');
+        assert.equal(
+          completed.cookies.get('humbites_owner_session')?.value,
+          'connect.sid=owner',
+        );
+        assert.equal(completed.cookies.get(temp.name)?.maxAge, 0);
+      }),
+  );
+}

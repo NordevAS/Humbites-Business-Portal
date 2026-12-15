@@ -183,12 +183,131 @@ async function upstreamJson(upstream: Response) {
     };
   return body;
 }
+async function socialAuth(
+  request: NextRequest,
+  provider: string,
+  step: string,
+) {
+  const site = canonicalOrigin() ?? new URL(request.url);
+  const secure = site.protocol === 'https:';
+  const cookie = (secure ? '__Host-' : '') + 'humbites_social_' + provider;
+  const redirect = (target: URL) => {
+    const result = NextResponse.redirect(target, 303);
+    result.headers.set('Cache-Control', 'no-store');
+    result.headers.set('Referrer-Policy', 'no-referrer');
+    return result;
+  };
+  const back = (reason = '') => {
+    const url = new URL('/eier', site);
+    if (reason) url.searchParams.set('social', reason);
+    const result = redirect(url);
+    result.cookies.set(cookie, '', {
+      path: '/',
+      secure,
+      httpOnly: true,
+      maxAge: 0,
+    });
+    return result;
+  };
+  const callback = step === 'callback';
+  if (request.method !== (callback && provider === 'google' ? 'GET' : 'POST'))
+    return failure(405, 'METHOD', 'Ugyldig forespørsel.');
+  if (!callback && !sameOrigin(request))
+    return failure(403, 'ORIGIN_REJECTED', 'Last siden på nytt og prøv igjen.');
+  try {
+    const starting = step === 'start';
+    const session = starting ? '' : request.cookies.get(cookie)?.value;
+    if (!starting && !session) return back('expired');
+    const body: Record<string, string> = { provider };
+    if (!starting) {
+      const params =
+        request.method === 'GET'
+          ? request.nextUrl.searchParams
+          : new URLSearchParams(
+              (await readLimited(request, 16384, 'Ugyldig svar.')).toString(),
+            );
+      if (callback) {
+        if (params.has('error')) return back('cancelled');
+        body.code = params.get('code') ?? '';
+        body.state = params.get('state') ?? '';
+        if (!body.code || !body.state) return back('failed');
+        if (provider === 'apple' && params.has('user')) {
+          const name = JSON.parse(params.get('user')!)?.name;
+          body.firstName = name?.firstName;
+          body.lastName = name?.lastName;
+        }
+      } else {
+        body.password = params.get('password') ?? '';
+      }
+    }
+    const initial = await csrf(session ?? '');
+    const upstream = await backendFetch(
+      'auth/social/' + (callback ? 'finish' : step),
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Cookie: initial.session,
+          'X-CSRF-Token': initial.token,
+        },
+        body: JSON.stringify(body),
+      },
+    );
+    if (!upstream.ok) {
+      if (upstream.status === 409) return back('existing');
+      if (step === 'link') return back('unlinked');
+      return back(starting ? 'unavailable' : 'failed');
+    }
+    const nextSession = captureSession(upstream, initial.session);
+    if (starting) {
+      const { url } = (await upstream.json()) as { url: string };
+      const destination = new URL(url);
+      const expected =
+        provider === 'google'
+          ? 'https://accounts.google.com'
+          : 'https://appleid.apple.com';
+      if (
+        destination.origin !== expected ||
+        !nextSession ||
+        (!secure && provider === 'apple')
+      )
+        return back('unavailable');
+      const result = redirect(destination);
+      result.cookies.set(cookie, nextSession, {
+        path: '/',
+        httpOnly: true,
+        secure,
+        maxAge: 600,
+        sameSite: provider === 'apple' ? 'none' : 'lax',
+      });
+      return result;
+    }
+    if (callback && upstream.status === 202)
+      return redirect(new URL('/eier?bekreft=' + provider, site));
+    if (
+      upstream.status !== 204 ||
+      !nextSession ||
+      nextSession === initial.session
+    )
+      return back('failed');
+    const result = back();
+    setCookie(result, request, ownerCookie, nextSession, 60 * 60 * 8);
+    return result;
+  } catch {
+    return back(step === 'start' ? 'unavailable' : 'failed');
+  }
+}
+
 async function handle(
   request: NextRequest,
   { params }: { params: Promise<{ path: string[] }> },
 ) {
   const path = (await params).path.join('/');
   const method = request.method;
+  const social = path.match(
+    /^owner\/social\/(apple|google)\/(start|callback|link)$/,
+  );
+  if (social) return socialAuth(request, social[1], social[2]);
   const query = permittedQuery(method, path, request.nextUrl.searchParams);
   if (query === null)
     return failure(400, 'INVALID_INPUT', 'Ugyldige URL-parametere.');

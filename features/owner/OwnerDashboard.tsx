@@ -1,4 +1,5 @@
 'use client';
+import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
   useCallback,
   useEffect,
@@ -136,7 +137,9 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     fleet,
     setFleet,
   } = useOwnerSession();
-  const registering = useSearchParams().has('registrer');
+  const params = useSearchParams();
+  const registering = params.has('registrer');
+  const linking = params.get('bekreft');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
@@ -614,83 +617,92 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
           <Link href="/" className="partner-brand">
             Humbites
           </Link>
-          <h1>
-            {registering
-              ? 'Registrer deg som bedriftspartner'
-              : 'Logg inn som bedriftspartner'}
-          </h1>
-          {notices}
-          <form onSubmit={authenticate}>
-            {registering && (
-              <>
+          {linking === 'google' || linking === 'apple' ? (
+            <ConfirmLink provider={linking} />
+          ) : (
+            <>
+              <h1>
+                {registering
+                  ? 'Registrer deg som bedriftspartner'
+                  : 'Logg inn som bedriftspartner'}
+              </h1>
+              {notices}
+              <SocialLogin status={params.get('social')} busy={busy} />
+              <form onSubmit={authenticate}>
+                {registering && (
+                  <>
+                    <label className="field">
+                      <span>Fornavn</span>
+                      <input
+                        required
+                        name="firstName"
+                        autoComplete="given-name"
+                        maxLength={75}
+                        pattern=".*\S.*"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Etternavn</span>
+                      <input
+                        required
+                        name="lastName"
+                        autoComplete="family-name"
+                        maxLength={75}
+                        pattern=".*\S.*"
+                      />
+                    </label>
+                  </>
+                )}
                 <label className="field">
-                  <span>Fornavn</span>
+                  <span>E-post</span>
                   <input
                     required
-                    name="firstName"
-                    autoComplete="given-name"
-                    maxLength={75}
-                    pattern=".*\S.*"
+                    autoComplete="username"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </label>
                 <label className="field">
-                  <span>Etternavn</span>
+                  <span>{registering ? 'Passord (6–64 tegn)' : 'Passord'}</span>
                   <input
                     required
-                    name="lastName"
-                    autoComplete="family-name"
-                    maxLength={75}
-                    pattern=".*\S.*"
+                    autoComplete={
+                      registering ? 'new-password' : 'current-password'
+                    }
+                    minLength={registering ? 6 : undefined}
+                    maxLength={registering ? 64 : undefined}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
                 </label>
-              </>
-            )}
-            <label className="field">
-              <span>E-post</span>
-              <input
-                required
-                autoComplete="username"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="field">
-              <span>{registering ? 'Passord (6–64 tegn)' : 'Passord'}</span>
-              <input
-                required
-                autoComplete={registering ? 'new-password' : 'current-password'}
-                minLength={registering ? 6 : undefined}
-                maxLength={registering ? 64 : undefined}
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <button disabled={busy} className="button">
-              {registering
-                ? busy
-                  ? 'Oppretter konto …'
-                  : 'Opprett konto'
-                : busy
-                  ? 'Logger inn …'
-                  : 'Logg inn'}
-            </button>
-          </form>
-          <p className="partner-switch">
-            {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
-            <Link
-              href={registering ? '/eier' : '/eier?registrer'}
-              onClick={(event) => {
-                if (busy) return event.preventDefault();
-                setPassword('');
-                setError('');
-                setNotice('');
-              }}
-            >
-              {registering ? 'Logg inn' : 'Registrer deg'}
-            </Link>
-          </p>
+                <button disabled={busy} className="button">
+                  {registering
+                    ? busy
+                      ? 'Oppretter konto …'
+                      : 'Opprett konto'
+                    : busy
+                      ? 'Logger inn …'
+                      : 'Logg inn'}
+                </button>
+              </form>
+              <p className="partner-switch">
+                {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
+                <Link
+                  href={registering ? '/eier' : '/eier?registrer'}
+                  onClick={(event) => {
+                    if (busy) return event.preventDefault();
+                    setPassword('');
+                    setError('');
+                    setNotice('');
+                  }}
+                >
+                  {registering ? 'Logg inn' : 'Registrer deg'}
+                </Link>
+              </p>
+            </>
+          )}
         </div>
       </main>
     );
