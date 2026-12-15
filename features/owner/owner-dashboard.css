@@ -1615,6 +1615,7 @@ span.truck-badge {
 
 .partner-reset {
   display: block;
+  width: fit-content;
   margin: 16px auto 0;
   padding: 4px 0;
   background: transparent;

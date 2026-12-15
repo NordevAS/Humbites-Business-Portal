@@ -159,24 +159,18 @@ function Dashboard({
     setFleet,
   } = useOwnerSession();
   const params = useSearchParams();
-  const registering = usePathname() === '/register';
-  const linking = params.get('confirm');
+  const pathname = usePathname();
+  const registering = pathname === '/register';
+  const resetting = pathname === '/forgot-password';
+  const linking = resetting ? null : params.get('confirm');
   const [email, setEmail] = useState('');
-  const [resetStep, setResetStep] = useState<'request' | 'confirm' | null>(
-    null,
-  );
+  const [resetStep, setResetStep] = useState<'request' | 'confirm'>('request');
   const [code, setCode] = useState('');
-  function changeStep(step: typeof resetStep) {
-    setResetStep(step);
-    setPassword('');
-    setCode('');
-    setError('');
-    setNotice('');
-  }
   function sendCode() {
     return action(async () => {
       await post('owner/reset/request', { email });
-      changeStep('confirm');
+      setCode('');
+      setResetStep('confirm');
       setNotice(
         'Hvis kontoen finnes, får du en sekssifret kode på e-post. Den nyeste koden gjelder i 15 minutter.',
       );
@@ -191,8 +185,7 @@ function Dashboard({
         token: code,
         newPassword: password,
       });
-      changeStep(null);
-      setNotice('Passordet er endret. Logg inn med det nye passordet.');
+      router.replace('/login?passwordChanged=1');
     });
   }
   const [password, setPassword] = useState('');
@@ -670,12 +663,16 @@ function Dashboard({
     return (
       <main id="main" className="owner-entry owner-portal">
         <div className="owner-entry-form">
-          <Link href="/" className="partner-brand">
+          <Link
+            href={resetting ? '/login' : '/'}
+            replace={resetting}
+            className="partner-brand"
+          >
             Humbites
           </Link>
           {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
-          ) : !registering && resetStep ? (
+          ) : resetting ? (
             <form key={resetStep} onSubmit={reset}>
               <h1>
                 {resetStep === 'request' ? 'Glemt passord?' : 'Nytt passord'}
@@ -768,14 +765,9 @@ function Dashboard({
                   Send ny kode
                 </button>
               )}
-              <button
-                className="partner-reset"
-                type="button"
-                disabled={busy}
-                onClick={() => changeStep(null)}
-              >
+              <Link href="/login" replace className="partner-reset">
                 Tilbake til innlogging
-              </button>
+              </Link>
             </form>
           ) : (
             <>
@@ -785,6 +777,11 @@ function Dashboard({
                   : 'Logg inn som bedriftspartner'}
               </h1>
               {notices}
+              {!registering && params.get('passwordChanged') === '1' && (
+                <p role="status" className="partner-message">
+                  Passordet er endret. Logg inn med det nye passordet.
+                </p>
+              )}
               {params.has('registered') && (
                 <p role="status" className="partner-message">
                   Kontoen er opprettet. Logg inn for å fortsette.
@@ -845,14 +842,15 @@ function Dashboard({
                   />
                 </label>
                 {!registering && (
-                  <button
-                    type="button"
+                  <Link
+                    href="/forgot-password"
                     className="partner-reset forgot-password"
-                    disabled={busy}
-                    onClick={() => changeStep('request')}
+                    onClick={(event) => {
+                      if (busy) event.preventDefault();
+                    }}
                   >
                     Glemt passord?
-                  </button>
+                  </Link>
                 )}
                 <button disabled={busy} className="button">
                   {registering
