@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  timelinePosition,
+  dayTimeline,
   calendarEntry,
   loadCalendarBookings,
 } from '../features/owner/calendar-bookings';
@@ -59,26 +59,39 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
   assert.match(result[0].time, /11:00–12:00/);
 });
 
-test('timeline keeps the label inside the final column and clips overnight stays', () => {
-  const dates = [
-    '2026-06-26',
-    '2026-06-27',
-    '2026-06-28',
-    '2026-06-29',
-    '2026-06-30',
+test('12–14 bookings on consecutive dates belong to separate day views', () => {
+  const rows = ['21', '22'].map((day) =>
+    calendarEntry({
+      ...booking,
+      id: day,
+      startsAt: '2026-12-' + day + 'T11:00:00Z',
+      endsAt: '2026-12-' + day + 'T13:00:00Z',
+    }),
+  );
+  assert.deepEqual(dayTimeline(rows, '2026-12-08').items, []);
+  for (const day of ['21', '22']) {
+    const { items, ticks } = dayTimeline(rows, '2026-12-' + day);
+    assert.deepEqual(
+      items.map((row) => row.id),
+      [day],
+    );
+    assert.deepEqual(ticks, ['11:00', '12:00', '13:00', '14:00', '15:00']);
+    assert.equal(items[0].left, 25);
+    assert.equal(items[0].width, 50);
+    assert.equal(items[0].interval, '12:00–14:00');
+  }
+});
+test('overnight bookings are clipped to each Oslo day', () => {
+  const rows = [
+    calendarEntry(booking),
+    calendarEntry({ ...booking, endsAt: '2026-06-30T22:30:00Z' }),
   ];
-  assert.deepEqual(timelinePosition(calendarEntry(booking), dates), {
-    start: 4,
-    column: 2,
-    span: 4,
-  });
-  const july = ['2026-07-01', '2026-07-02', '2026-07-03', '2026-07-04'];
-  assert.equal(timelinePosition(calendarEntry(booking), july), null);
   assert.deepEqual(
-    timelinePosition(
-      calendarEntry({ ...booking, endsAt: '2026-06-30T22:30:00Z' }),
-      july,
-    ),
-    { start: 0, column: 1, span: 4 },
+    dayTimeline(rows, '2026-06-30').items.map((row) => row.interval),
+    ['23:00–24:00', '23:00–24:00'],
+  );
+  assert.deepEqual(
+    dayTimeline(rows, '2026-07-01').items.map((row) => row.interval),
+    ['00:00–00:30'],
   );
 });

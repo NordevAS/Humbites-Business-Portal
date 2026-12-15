@@ -1,6 +1,10 @@
 import { api } from '@/lib/booking/client';
 import type { BookingRecord } from '@/lib/booking/types';
-import { osloTime } from '@/lib/showcase/schedule';
+import {
+  addCalendarDays,
+  localInstants,
+  osloTime,
+} from '@/lib/showcase/schedule';
 import { clockLabel, displayDate } from './schedule-helpers';
 
 type Entry = Pick<BookingRecord, 'id' | 'status' | 'startsAt' | 'endsAt'> & {
@@ -28,6 +32,7 @@ export function calendarEntry({ id, status, name, startsAt, endsAt }: Entry) {
     time,
     firstDate: start.date,
     lastDate,
+    until: Date.parse(endsAt),
     timestamp: Date.parse(startsAt),
   };
 }
@@ -48,13 +53,45 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);
 }
 
-// Clip overnight bookings at the edges of the visible date range.
-export function timelinePosition(row: CalendarEntry, dates: string[]) {
-  const start = dates.findIndex((date) => date >= row.firstDate);
-  if (start < 0 || dates[start] > row.lastDate) return null;
-  const after = dates.findIndex((date) => date > row.lastDate);
-  const end = after < 0 ? dates.length : after;
-  // Reserve space for the customer and time label, including at the right edge.
-  const span = Math.max(4, end - start);
-  return { start, column: Math.min(start, dates.length - span) + 1, span };
+// Measure elapsed time between Oslo midnights, including 23- and 25-hour days.
+export function dayTimeline(rows: CalendarEntry[], date: string) {
+  const start = localInstants(date, 0)[0].getTime();
+  const end = localInstants(addCalendarDays(date, 1), 0)[0].getTime();
+  const hour = 3600000;
+  const entries = rows.filter(
+    (row) => row.timestamp < end && row.until > start,
+  );
+  if (!entries.length) return { items: [], ticks: [] };
+  const from = Math.max(
+    start,
+    Math.floor(
+      entries.reduce((min, row) => Math.min(min, row.timestamp), end) / hour,
+    ) *
+      hour -
+      hour,
+  );
+  const to = Math.min(
+    end,
+    Math.ceil(
+      entries.reduce((max, row) => Math.max(max, row.until), start) / hour,
+    ) *
+      hour +
+      hour,
+  );
+  const label = (instant: number) =>
+    instant === end ? '24:00' : clockLabel(osloTime(new Date(instant)).minute);
+  const ticks = Array.from({ length: (to - from) / hour + 1 }, (_, i) =>
+    label(from + i * hour),
+  );
+  const items = entries.map((row) => {
+    const left = Math.max(start, row.timestamp);
+    const right = Math.min(end, row.until);
+    return {
+      ...row,
+      left: (100 * (left - from)) / (to - from),
+      width: (100 * (right - left)) / (to - from),
+      interval: label(left) + '–' + label(right),
+    };
+  });
+  return { items, ticks };
 }

@@ -4,7 +4,7 @@ import { displayDate } from './schedule-helpers';
 import './booking-agenda.css';
 import { useEffect, useRef, useState } from 'react';
 import {
-  timelinePosition,
+  dayTimeline,
   loadCalendarBookings,
   type CalendarEntry,
 } from './calendar-bookings';
@@ -41,12 +41,12 @@ export function BookingAgenda({ path }: { path: string }) {
   const [selected, select] = useState(today);
   const { rows, failed, reload } = useCalendarBookings(path);
   const grid = useRef<HTMLDivElement>(null);
-  const [count, setCount] = useState(15);
+  const [width, setWidth] = useState(810);
+  const count = Math.max(4, Math.min(15, Math.floor(width / 54)));
+
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) =>
-      setCount(
-        Math.max(4, Math.min(15, Math.floor(entry.contentRect.width / 54))),
-      ),
+      setWidth(entry.contentRect.width),
     );
     observer.observe(grid.current!);
     return () => observer.disconnect();
@@ -64,9 +64,18 @@ export function BookingAgenda({ path }: { path: string }) {
     addCalendarDays(visibleStart, i),
   );
   const month = selected.slice(0, 7);
-  const items = rows?.flatMap((row) => {
-    const position = timelinePosition(row, dates);
-    return position ? [{ ...row, ...position }] : [];
+  const { items, ticks } = dayTimeline(rows ?? [], selected);
+  const hours = ticks.length - 1;
+  const step = Math.max(1, Math.ceil((hours * 54) / Math.max(width - 48, 1)));
+  const bookedDates = new Set(
+    dates.filter((date) =>
+      rows?.some((row) => row.firstDate <= date && row.lastDate >= date),
+    ),
+  );
+  const dateLabel = displayDate(selected, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
   });
   function choose(date: string) {
     setFirst(visibleStart);
@@ -125,13 +134,6 @@ export function BookingAgenda({ path }: { path: string }) {
         className="agenda-grid"
         style={{ gridTemplateColumns: 'repeat(' + count + ', minmax(0, 1fr))' }}
       >
-        <div
-          className="agenda-highlight"
-          style={{
-            gridColumn: dates.indexOf(selected) + 1,
-            gridRow: '1 / ' + ((items?.length || 1) + 2),
-          }}
-        />
         {dates.map((date, i) => (
           <button
             type="button"
@@ -139,7 +141,11 @@ export function BookingAgenda({ path }: { path: string }) {
             className="agenda-day"
             data-other={!date.startsWith(month)}
             style={{ gridColumn: i + 1, gridRow: 1 }}
-            aria-label={displayDate(date)}
+            data-booked={bookedDates.has(date)}
+            aria-label={
+              displayDate(date) +
+              (bookedDates.has(date) ? ', har bookinger' : '')
+            }
             aria-pressed={date === selected}
             aria-current={date === today ? 'date' : undefined}
             onClick={() => choose(date)}
@@ -148,39 +154,8 @@ export function BookingAgenda({ path }: { path: string }) {
             <strong>{Number(date.slice(-2))}</strong>
           </button>
         ))}
-        {items?.map((row, i) => {
-          const active = row.firstDate <= selected && row.lastDate >= selected;
-          return (
-            <button
-              key={row.id}
-              type="button"
-              className="agenda-pill"
-              data-status={row.status}
-              aria-pressed={active}
-              style={{
-                gridColumn: row.column + ' / span ' + row.span,
-                gridRow: i + 2,
-              }}
-              onClick={() => choose(dates[row.start])}
-              title={
-                row.name + ' · ' + row.time + ' · ' + statusLabel[row.status]
-              }
-            >
-              <span aria-hidden="true">
-                {row.name
-                  .trim()
-                  .split(/\s+/)
-                  .slice(0, 2)
-                  .map((part) => part[0])
-                  .join('')}
-              </span>
-              <strong>{row.name}</strong>
-              <small>{row.time}</small>
-              <span className="sr-only">{statusLabel[row.status]}</span>
-            </button>
-          );
-        })}
       </div>
+      <h4 aria-live="polite">{dateLabel}</h4>
       {failed ? (
         <p role="alert">
           Kunne ikke hente bookinger.{' '}
@@ -188,20 +163,52 @@ export function BookingAgenda({ path }: { path: string }) {
             Prøv igjen
           </button>
         </p>
-      ) : !items ? (
+      ) : !rows ? (
         <p role="status">Henter bookinger …</p>
       ) : !items.length ? (
-        <p>Ingen bookinger i denne perioden.</p>
+        <p>Ingen bookinger denne dagen.</p>
       ) : (
-        <footer>
-          {items.length} {items.length === 1 ? 'booking' : 'bookinger'} · Norsk
-          tid
-          {Object.entries(statusLabel).map(([key, label]) => (
-            <span key={key} data-status={key}>
-              {label}
-            </span>
-          ))}
-        </footer>
+        <>
+          <div
+            className="agenda-hours"
+            style={{ '--hours': ticks.length - 1 } as React.CSSProperties}
+          >
+            <div className="agenda-ruler" aria-hidden="true">
+              {ticks.map((label, i) => (
+                <span key={i} style={{ left: (100 * i) / hours + '%' }}>
+                  {i === hours ||
+                  i === 0 ||
+                  (i % step === 0 && hours - i >= step)
+                    ? label
+                    : null}
+                </span>
+              ))}
+            </div>
+            {items.map((row) => (
+              <div
+                className="agenda-entry"
+                title={row.time}
+                key={row.id}
+                data-status={row.status}
+              >
+                <div className="agenda-details">
+                  <strong>{row.name}</strong>
+                  <b>{row.interval}</b>
+                  <span>{statusLabel[row.status]}</span>
+                </div>
+                <div className="agenda-track" aria-hidden="true">
+                  <div
+                    style={{ left: row.left + '%', width: row.width + '%' }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+          <footer>
+            {items.length} {items.length === 1 ? 'booking' : 'bookinger'} ·
+            Norsk tid
+          </footer>
+        </>
       )}
     </section>
   );
