@@ -1,4 +1,5 @@
 'use client';
+import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
   useCallback,
@@ -163,6 +164,7 @@ function Dashboard({
   const linking = params.get('confirm');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [businessFormKey, setBusinessFormKey] = useState(0);
   const businessDialog = useRef<HTMLDialogElement>(null);
 
   const selectedBusiness = permittedByUuid(businesses, route.business);
@@ -195,6 +197,9 @@ function Dashboard({
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [tab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -629,6 +634,39 @@ function Dashboard({
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
+  const requestToggle = settings && (
+    <button
+      type="button"
+      className="request-toggle"
+      disabled={
+        busy ||
+        loading ||
+        anyEditorBusy ||
+        hasUnsavedEditorChanges ||
+        !!suspended
+      }
+      onClick={() =>
+        void action(async () => {
+          const { data } = await api<{ data: Settings }>(
+            `${base}/booking-settings`,
+            {
+              method: 'PATCH',
+              body: JSON.stringify({ enabled: !settings.enabled }),
+            },
+          );
+          setSettings(data);
+          reloadCatalogue();
+          setNotice(
+            data.enabled
+              ? 'Forespørsler er slått på.'
+              : 'Forespørsler er slått av.',
+          );
+        })
+      }
+    >
+      {settings.enabled ? 'Slå av forespørsler' : 'Slå på forespørsler'}
+    </button>
+  );
   const notices = (
     <>
       {(error || sessionError) && (
@@ -821,59 +859,19 @@ function Dashboard({
           }}
           onClose={(event) => {
             event.currentTarget.querySelector('form')?.reset();
+            setBusinessFormKey((key) => key + 1);
           }}
         >
-          <form onSubmit={createBusiness}>
+          <form
+            onSubmit={createBusiness}
+            autoComplete="off"
+            onInput={() => {
+              if (error) setError('');
+            }}
+          >
             <h2 id="create-business-title">Opprett bedrift</h2>
             <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
-            <label className="field">
-              <span>Bedriftsnavn</span>
-              <input
-                name="name"
-                required
-                maxLength={50}
-                pattern=".*\S.*"
-                autoComplete="organization"
-              />
-            </label>
-            <label className="field">
-              <span>Organisasjonsnummer (9 sifre)</span>
-              <input
-                name="organizationNumber"
-                required
-                inputMode="numeric"
-                pattern="[0-9]{9}"
-                maxLength={9}
-              />
-            </label>
-            <label className="field">
-              <span>E-post</span>
-              <input
-                name="email"
-                required
-                type="email"
-                defaultValue={user.email}
-              />
-            </label>
-            <label className="field">
-              <span>Telefon med landskode</span>
-              <input
-                name="phoneNumber"
-                type="tel"
-                required
-                pattern="\+[1-9][0-9]{7,14}"
-                placeholder="+4791234567"
-                title="Bruk landskode og 8–15 sifre uten mellomrom"
-              />
-            </label>
-            {error && (
-              <div role="alert" className="service-banner error">
-                {error ===
-                'A business with this organization number already exists.'
-                  ? 'Organisasjonsnummeret er allerede registrert.'
-                  : error}
-              </div>
-            )}
+            <BusinessFields key={businessFormKey} error={error} />
             <button className="button button-primary" disabled={busy}>
               {busy ? 'Oppretter …' : 'Opprett bedrift'}
             </button>
@@ -1142,7 +1140,10 @@ function Dashboard({
                 </button>
               </div>
             )}
-            <section className="owner-switcher" aria-label="Velg truck">
+            <section
+              className="owner-switcher"
+              aria-label="Status for forespørsler"
+            >
               <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
                 <i />
                 {loading
@@ -1159,6 +1160,7 @@ function Dashboard({
                             ? 'Åpen for forespørsler'
                             : 'Forespørsler er slått av'}
               </span>
+              {requestToggle}
             </section>
             <div className="owner-page-heading">
               <div>
@@ -1412,6 +1414,10 @@ function Dashboard({
                 )}
                 {tab === 'inbox' && (
                   <section>
+                    <div className="inbox-toggle">
+                      <strong>Nye forespørsler</strong>
+                      {requestToggle}
+                    </div>
                     <div className="owner-inbox-tools">
                       <form
                         onSubmit={(e) => {
