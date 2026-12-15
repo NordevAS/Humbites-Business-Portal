@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  dayTimeline,
+  bookingTimeline,
   calendarEntry,
   loadCalendarBookings,
 } from '../features/owner/calendar-bookings';
@@ -58,7 +58,7 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
     result.map((row) => row.name),
     ['Bo', 'Ada'],
   );
-  const [item] = dayTimeline(result, '2026-01-01').items;
+  const [item] = singleDay(result, '2026-01-01').items;
   assert.equal(item.customerAvatarUrl, '/bo.png');
   assert.equal(item.guestCount, 12);
   assert.equal(item.name, 'Bo');
@@ -74,16 +74,16 @@ test('12–14 bookings on consecutive dates belong to separate day views', () =>
       endsAt: '2026-12-' + day + 'T13:00:00Z',
     }),
   );
-  assert.deepEqual(dayTimeline(rows, '2026-12-08').items, []);
+  assert.deepEqual(singleDay(rows, '2026-12-08').items, []);
   for (const day of ['21', '22']) {
-    const { items, ticks } = dayTimeline(rows, '2026-12-' + day);
+    const { items, ticks } = singleDay(rows, '2026-12-' + day);
     assert.deepEqual(
       items.map((row) => row.id),
       [day],
     );
     assert.deepEqual(ticks, ['11:00', '12:00', '13:00', '14:00', '15:00']);
-    assert.equal(items[0].left, 25);
-    assert.equal(items[0].width, 50);
+    assert.equal(items[0].start, 720);
+    assert.equal(items[0].right, 840);
     assert.equal(items[0].interval, '12:00–14:00');
   }
 });
@@ -93,11 +93,37 @@ test('overnight bookings are clipped to each Oslo day', () => {
     calendarEntry({ ...booking, endsAt: '2026-06-30T22:30:00Z' }),
   ];
   assert.deepEqual(
-    dayTimeline(rows, '2026-06-30').items.map((row) => row.interval),
+    singleDay(rows, '2026-06-30').items.map((row) => row.interval),
     ['23:00–24:00', '23:00–24:00'],
   );
   assert.deepEqual(
-    dayTimeline(rows, '2026-07-01').items.map((row) => row.interval),
+    singleDay(rows, '2026-07-01').items.map((row) => row.interval),
     ['00:00–00:30'],
   );
+});
+
+function singleDay(rows: ReturnType<typeof calendarEntry>[], date: string) {
+  const { days, ticks } = bookingTimeline(rows, date, 1);
+  return { items: days[0].items, ticks };
+}
+
+test('weekly rows reuse a lane at the end of a booking and stack overlaps', () => {
+  const rows = ['09', '10', '11'].map((hour, i) =>
+    calendarEntry({
+      ...booking,
+      id: String(i),
+      startsAt: '2026-12-21T' + hour + ':00:00Z',
+      endsAt: '2026-12-21T' + (11 + i) + ':00:00Z',
+    }),
+  );
+  const { days, ticks } = bookingTimeline(rows, '2026-12-21');
+  assert.equal(days.length, 7);
+  assert.deepEqual(
+    days[0].items.map((r) => r.lane),
+    [0, 1, 0],
+  );
+  assert.equal(days[0].lanes, 2);
+  assert.equal(days[1].lanes, 1);
+  assert.equal(ticks[0], '09:00');
+  assert.equal(ticks.at(-1), '15:00');
 });

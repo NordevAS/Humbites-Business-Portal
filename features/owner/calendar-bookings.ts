@@ -1,14 +1,11 @@
 import { api } from '@/lib/booking/client';
 import type { BookingRecord } from '@/lib/booking/types';
-import {
-  addCalendarDays,
-  localInstants,
-  osloTime,
-} from '@/lib/showcase/schedule';
+import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
 import { clockLabel, displayDate } from './schedule-helpers';
 
 type Entry = Pick<BookingRecord, 'id' | 'status' | 'startsAt' | 'endsAt'> & {
   name: string;
+  email?: string;
   customerAvatarUrl?: string | null;
   guestCount?: number;
 };
@@ -17,6 +14,7 @@ export function calendarEntry({
   id,
   status,
   name,
+  email,
   customerAvatarUrl,
   guestCount,
   startsAt,
@@ -39,6 +37,11 @@ export function calendarEntry({
     id,
     status,
     name,
+    hue:
+      [...(email || name).trim().toLowerCase()].reduce(
+        (hash, c) => (Math.imul(hash, 31) + c.charCodeAt(0)) >>> 0,
+        0,
+      ) % 360,
     customerAvatarUrl,
     guestCount,
     time,
@@ -64,6 +67,7 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
         calendarEntry({
           ...row,
           name: row.contact.name,
+          email: row.contact.email,
           guestCount: row.event?.guestCount,
         }),
       );
@@ -72,45 +76,49 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);
 }
 
-// Measure elapsed time between Oslo midnights, including 23- and 25-hour days.
-export function dayTimeline(rows: CalendarEntry[], date: string) {
-  const start = localInstants(date, 0)[0].getTime();
-  const end = localInstants(addCalendarDays(date, 1), 0)[0].getTime();
-  const hour = 3600000;
-  const entries = rows.filter(
-    (row) => row.timestamp < end && row.until > start,
-  );
-  if (!entries.length) return { items: [], ticks: [] };
-  const from = Math.max(
-    start,
-    Math.floor(
-      entries.reduce((min, row) => Math.min(min, row.timestamp), end) / hour,
-    ) *
-      hour -
-      hour,
-  );
-  const to = Math.min(
-    end,
-    Math.ceil(
-      entries.reduce((max, row) => Math.max(max, row.until), start) / hour,
-    ) *
-      hour +
-      hour,
-  );
-  const label = (instant: number) =>
-    instant === end ? '24:00' : clockLabel(osloTime(new Date(instant)).minute);
-  const ticks = Array.from({ length: (to - from) / hour + 1 }, (_, i) =>
-    label(from + i * hour),
-  );
-  const items = entries.map((row) => {
-    const left = Math.max(start, row.timestamp);
-    const right = Math.min(end, row.until);
-    return {
-      ...row,
-      left: (100 * (left - from)) / (to - from),
-      width: (100 * (right - left)) / (to - from),
-      interval: label(left) + '–' + label(right),
-    };
+// Align local clock times across dates, even in weeks with a DST change.
+export function bookingTimeline(
+  rows: CalendarEntry[],
+  first: string,
+  count = 7,
+) {
+  let earliest = 1440,
+    latest = 0;
+  const days = Array.from({ length: count }, (_, i) => {
+    const date = addCalendarDays(first, i);
+    const ends: number[] = [];
+    const items = rows
+      .filter((r) => r.firstDate <= date && r.lastDate >= date)
+      .sort((a, b) => a.timestamp - b.timestamp)
+      .map((row) => {
+        const start =
+          row.firstDate < date ? 0 : osloTime(new Date(row.timestamp)).minute;
+        const end = osloTime(new Date(row.until));
+        const stop = end.date > date ? 1440 : end.minute;
+        // A booking may end in the repeated hour when clocks go back.
+        const right =
+          stop > start
+            ? stop
+            : Math.min(1440, start + (row.until - row.timestamp) / 60000);
+        earliest = Math.min(earliest, start);
+        latest = Math.max(latest, right);
+        let lane = ends.findIndex((time) => time <= start);
+        if (lane < 0) lane = ends.length;
+        ends[lane] = right;
+        return {
+          ...row,
+          start,
+          right,
+          lane,
+          interval: clockLabel(start) + '–' + clockLabel(stop),
+        };
+      });
+    return { date, items, lanes: Math.max(1, ends.length) };
   });
-  return { items, ticks };
+  const from = latest ? Math.max(0, Math.floor(earliest / 60) - 1) : 8;
+  const to = latest ? Math.min(24, Math.ceil(latest / 60) + 1) : 20;
+  const ticks = Array.from({ length: to - from + 1 }, (_, i) =>
+    clockLabel((from + i) * 60),
+  );
+  return { days, ticks, from, hours: to - from };
 }
