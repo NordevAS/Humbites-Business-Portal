@@ -51,15 +51,18 @@
   letter-spacing: 0.13em;
   font-weight: 800;
 }
-.owner-wordmark {
+.owner-portal .owner-wordmark {
   font-family: 'Arial Black', Arial, sans-serif;
-  font-size: 33px;
-  font-weight: 900;
-  letter-spacing: -2px;
+  font-size: 30px;
+  font-weight: 950;
+  letter-spacing: -0.085em;
   line-height: 1;
+  color: #251d16;
 }
-.owner-wordmark > span {
-  color: #f6cc47;
+@media (max-width: 680px) {
+  .owner-portal .owner-wordmark {
+    font-size: 26px;
+  }
 }
 .owner-shell {
   --hb-ink: #20242b;
@@ -77,9 +80,6 @@
   min-height: calc(100vh - 55px);
   width: 100%;
   margin: 0;
-}
-.owner-shell .owner-wordmark > span {
-  color: #ff7518;
 }
 .owner-shell .owner-sidebar {
   background: white;
@@ -100,11 +100,6 @@
   align-self: stretch;
 }
 .owner-mobile-menu-toggle { display:none; }
-.owner-sidebar > .owner-wordmark {
-  color: var(--hb-red);
-  font-size: 28px;
-  letter-spacing: -1px;
-}
 .owner-sidebar nav {
   display: grid;
   gap: 6px;
@@ -1060,7 +1055,6 @@
     grid-row: 1;
     display: inline-block;
     padding: 0;
-    font-size: 30px;
   }
   .owner-mobile-menu-toggle {
     grid-column: 2;
@@ -1440,9 +1434,6 @@
   justify-content: space-between;
   padding-block: 24px;
   border-bottom: 1px solid #e9e6e2;
-}
-.business-home-header .owner-wordmark {
-  color: var(--hb-ink);
 }
 .business-home-header button {
   display: flex;

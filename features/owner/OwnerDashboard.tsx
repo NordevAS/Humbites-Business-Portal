@@ -993,7 +993,7 @@ function Dashboard({
         <div className="business-home-inner">
           <header className="business-home-header">
             <Link href="/" className="owner-wordmark">
-              humbites<span>.</span>
+              Humbites
             </Link>
             {accountButton}
             <button disabled={busy} onClick={() => void logout()}>
@@ -1237,7 +1237,7 @@ function Dashboard({
           className="owner-wordmark"
           aria-label="Humbites bedriftsdashboard"
         >
-          humbites<span>.</span>
+          Humbites
         </Link>
         <OwnerContext
           disabled={busy || anyEditorBusy}
