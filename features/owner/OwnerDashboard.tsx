@@ -1437,11 +1437,6 @@ function Dashboard({
                         ) : (
                           <Truck size={86} />
                         )}
-                        <span>
-                          GOD MAT.
-                          <br />
-                          GOD FLYT.
-                        </span>
                       </div>
                     </div>
                     <div className="owner-metrics">
