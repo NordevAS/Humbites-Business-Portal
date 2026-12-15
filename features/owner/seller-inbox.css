@@ -44,7 +44,6 @@
   color: white;
 }
 .seller-inbox .button:not(.button-primary):enabled:hover,
-.chat-filters button[aria-pressed='false']:hover,
 .seller-row:hover {
   background: var(--owner-highlight);
 }
@@ -191,22 +190,35 @@
   margin: 0;
   padding: 0;
 }
-.chat-filters {
+.chat-tabs {
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  border-bottom: 1px solid var(--owner-border);
 }
-.chat-filters button {
+.chat-tabs button {
+  flex: 0 1 140px;
+  min-height: 46px;
+  padding: 10px 16px;
+  margin-bottom: -1px;
+  background: transparent;
   border: 0;
-  border-radius: 24px;
-  background: var(--hb-cream);
-  color: inherit;
-  padding: 9px 18px;
+  border-bottom: 3px solid transparent;
+  color: var(--owner-muted);
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
-.chat-filters button[aria-pressed='true'] {
-  background: var(--hb-red);
-  color: white;
+.chat-tabs button:hover,
+.chat-tabs button[aria-selected='true'] {
+  color: var(--hb-red);
+}
+.chat-tabs button[aria-selected='true'] {
+  border-bottom-color: currentColor;
+}
+.chat-panel:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 18px;
 }
 .chat-closed {
   border-top: 1px solid var(--owner-border);

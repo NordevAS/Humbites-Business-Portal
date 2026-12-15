@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { api, post, errorMessage } from '@/lib/booking/client';
+import { Tabs } from 'radix-ui';
 import { Send, ArrowLeft } from 'lucide-react';
 import { ChatAlerts, useLive } from './ChatAlerts';
 import { statusLabel } from '@/lib/booking/types';
@@ -206,89 +207,87 @@ export function SellerInbox({
           refresh={refresh}
         />
       ) : (
-        <>
-          <div className="chat-filters" aria-label="Samtaler">
-            {[false, true].map((value) => (
-              <button
-                type="button"
-                key={String(value)}
-                aria-pressed={closed === value}
-                onClick={() => {
-                  if (closed !== value) {
-                    setClosed(value);
-                    setPage(1);
-                    setResult(undefined);
-                  }
-                }}
-              >
-                {value ? 'Lukkede' : 'Aktive'}
-              </button>
-            ))}
-          </div>
-          {closed && (
-            <small>
-              Lukkede samtaler slettes for begge parter etter 30 dager.
-            </small>
-          )}
-          {!result && !failure && <p role="status">Henter samtaler …</p>}
-          {closed && result && !result.data.length && (
-            <p>Ingen lukkede samtaler.</p>
-          )}
-          {!closed && result && !result.data.length && (
-            <>
-              <h2>Ingen samtaler ennå</h2>
-              <p>
-                Her ser du meldinger fra kunder som velger «Kontakt selger» på
-                menyen.
-              </p>
-            </>
-          )}
-          {result?.data.map((thread) => (
-            <button
-              key={thread.id}
-              className="seller-row"
-              onClick={() => setSelected(thread)}
-            >
-              <strong>
-                {thread.name} · #{thread.id}{' '}
-                {thread.unread > 0 && (
-                  <span className="chat-count">{thread.unread}</span>
-                )}
-              </strong>
-              <small>{date(thread.closedAt ?? thread.updatedAt)}</small>
-              <span>
-                {!closed && drafts[thread.id]
-                  ? 'Utkast: ' + drafts[thread.id]
-                  : (thread.lastSender === 'seller' ? 'Du: ' : '') +
-                    thread.preview}
-              </span>
-              {thread.closedAt ? (
-                <b>Lukket</b>
-              ) : (
-                thread.lastSender === 'guest' && <b>Venter på svar</b>
+        <Tabs.Root
+          value={closed ? 'closed' : 'active'}
+          onValueChange={(value) => {
+            setClosed(value === 'closed');
+            setPage(1);
+            setResult(undefined);
+            setFailure('');
+          }}
+        >
+          <Tabs.List className="chat-tabs" aria-label="Samtaler">
+            <Tabs.Trigger value="active">Aktive</Tabs.Trigger>
+            <Tabs.Trigger value="closed">Lukkede</Tabs.Trigger>
+          </Tabs.List>
+          {['active', 'closed'].map((value) => (
+            <Tabs.Content key={value} value={value} className="chat-panel">
+              {closed && (
+                <small>
+                  Lukkede samtaler slettes for begge parter etter 30 dager.
+                </small>
               )}
-            </button>
+              {!result && !failure && <p role="status">Henter samtaler …</p>}
+              {closed && result && !result.data.length && (
+                <p>Ingen lukkede samtaler.</p>
+              )}
+              {!closed && result && !result.data.length && (
+                <>
+                  <h2>Ingen samtaler ennå</h2>
+                  <p>
+                    Her ser du meldinger fra kunder som velger «Kontakt selger»
+                    på menyen.
+                  </p>
+                </>
+              )}
+              {result?.data.map((thread) => (
+                <button
+                  key={thread.id}
+                  className="seller-row"
+                  onClick={() => setSelected(thread)}
+                >
+                  <strong>
+                    {thread.name} · #{thread.id}{' '}
+                    {thread.unread > 0 && (
+                      <span className="chat-count">{thread.unread}</span>
+                    )}
+                  </strong>
+                  <small>{date(thread.closedAt ?? thread.updatedAt)}</small>
+                  <span>
+                    {!closed && drafts[thread.id]
+                      ? 'Utkast: ' + drafts[thread.id]
+                      : (thread.lastSender === 'seller' ? 'Du: ' : '') +
+                        thread.preview}
+                  </span>
+                  {thread.closedAt ? (
+                    <b>Lukket</b>
+                  ) : (
+                    thread.lastSender === 'guest' && <b>Venter på svar</b>
+                  )}
+                </button>
+              ))}
+              {result && result.pages > 1 && (
+                <footer>
+                  <button
+                    className="button"
+                    disabled={page === 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    Forrige
+                  </button>
+                  Side {page} av {result.pages}
+                  <button
+                    className="button"
+                    disabled={page >= result.pages}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Neste
+                  </button>
+                </footer>
+              )}
+            </Tabs.Content>
           ))}
-          {result && result.pages > 1 && (
-            <footer>
-              <button
-                className="button"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Forrige
-              </button>
-              Side {page} av {result.pages}
-              <button
-                className="button"
-                disabled={page >= result.pages}
-                onClick={() => setPage(page + 1)}
-              >
-                Neste
-              </button>
-            </footer>
-          )}
-        </>
+        </Tabs.Root>
       )}
     </section>
   );
