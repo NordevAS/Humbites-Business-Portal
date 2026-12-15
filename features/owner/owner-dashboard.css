@@ -1612,3 +1612,62 @@ span.truck-badge {
   text-align: center;
   margin-bottom: 20px;
 }
+
+.partner-reset {
+  display: block;
+  margin: 16px auto 0;
+  padding: 4px 0;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.partner-reset.forgot-password {
+  margin: -10px 0 12px auto;
+}
+
+/* One native input keeps paste, selection, arrow keys and mobile OTP autofill. */
+.owner-entry-form .reset-digits {
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  height: 58px;
+  width: 100%;
+  margin: 6px 0;
+}
+.reset-boxes {
+  position: absolute;
+  inset: 2px 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.reset-boxes > span {
+  margin: 0 5%;
+  background: #fffaf5;
+  border: 1px solid #a58f7e;
+  border-radius: 10px;
+}
+.reset-boxes > [data-filled='true'] {
+  border-color: #ed805c;
+}
+.reset-digits:focus-within .reset-boxes > [data-current='true'] {
+  border: 2px solid #b94626;
+  background: #fff1e8;
+}
+.owner-entry-form .reset-digits input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 112%;
+  height: 100%;
+  padding: 0 0 0 calc(100cqw / 12 - 0.5ch);
+  background: transparent;
+  color: #292018;
+  border: 0;
+  outline: none;
+  font: bold clamp(20px, 8cqw, 28px) monospace;
+  letter-spacing: calc(100cqw / 6 - 1ch);
+}

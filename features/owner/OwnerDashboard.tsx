@@ -162,6 +162,39 @@ function Dashboard({
   const registering = usePathname() === '/register';
   const linking = params.get('confirm');
   const [email, setEmail] = useState('');
+  const [resetStep, setResetStep] = useState<'request' | 'confirm' | null>(
+    null,
+  );
+  const [code, setCode] = useState('');
+  function changeStep(step: typeof resetStep) {
+    setResetStep(step);
+    setPassword('');
+    setCode('');
+    setError('');
+    setNotice('');
+  }
+  function sendCode() {
+    return action(async () => {
+      await post('owner/reset/request', { email });
+      changeStep('confirm');
+      setNotice(
+        'Hvis kontoen finnes, får du en sekssifret kode på e-post. Den nyeste koden gjelder i 15 minutter.',
+      );
+    });
+  }
+  function reset(e: React.FormEvent) {
+    e.preventDefault();
+    if (resetStep === 'request') return void sendCode();
+    void action(async () => {
+      await post('owner/reset/confirm', {
+        email,
+        token: code,
+        newPassword: password,
+      });
+      changeStep(null);
+      setNotice('Passordet er endret. Logg inn med det nye passordet.');
+    });
+  }
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
 
@@ -642,6 +675,108 @@ function Dashboard({
           </Link>
           {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
+          ) : !registering && resetStep ? (
+            <form key={resetStep} onSubmit={reset}>
+              <h1>
+                {resetStep === 'request' ? 'Glemt passord?' : 'Nytt passord'}
+              </h1>
+              {notices}
+              {resetStep === 'request' ? (
+                <label className="field">
+                  <span>E-post</span>
+                  <input
+                    required
+                    autoComplete="username"
+                    type="email"
+                    value={email}
+                    disabled={busy}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+              ) : (
+                <>
+                  <label className="field">
+                    <span>Kode sendt til {email}</span>
+                    <span className="reset-digits">
+                      <span className="reset-boxes" aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <span
+                            key={index}
+                            data-filled={index < code.length}
+                            data-current={index === Math.min(code.length, 5)}
+                          />
+                        ))}
+                      </span>
+                      <input
+                        required
+                        dir="ltr"
+                        inputMode="numeric"
+                        autoComplete="one-time-code"
+                        pattern="[0-9]{6}"
+                        aria-describedby="reset-tip"
+                        value={code}
+                        onPaste={(event) => {
+                          const digits = event.clipboardData
+                            .getData('text')
+                            .replace(/[^0-9]/g, '');
+                          if (digits.length === 6) {
+                            event.preventDefault();
+                            setCode(digits);
+                          }
+                        }}
+                        onChange={(event) =>
+                          setCode(
+                            event.target.value
+                              .replace(/[^0-9]/g, '')
+                              .slice(0, 6),
+                          )
+                        }
+                      />
+                    </span>
+                    <small id="reset-tip">
+                      Skriv inn eller lim inn alle seks sifrene.
+                    </small>
+                  </label>
+                  <label className="field">
+                    <span>Nytt passord (6–64 tegn)</span>
+                    <input
+                      required
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={64}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                  </label>
+                </>
+              )}
+              <button className="button" disabled={busy}>
+                {busy
+                  ? 'Vent litt …'
+                  : resetStep === 'request'
+                    ? 'Send kode'
+                    : 'Endre passord'}
+              </button>
+              {resetStep === 'confirm' && (
+                <button
+                  type="button"
+                  className="partner-reset"
+                  disabled={busy}
+                  onClick={() => void sendCode()}
+                >
+                  Send ny kode
+                </button>
+              )}
+              <button
+                className="partner-reset"
+                type="button"
+                disabled={busy}
+                onClick={() => changeStep(null)}
+              >
+                Tilbake til innlogging
+              </button>
+            </form>
           ) : (
             <>
               <h1>
@@ -709,6 +844,16 @@ function Dashboard({
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </label>
+                {!registering && (
+                  <button
+                    type="button"
+                    className="partner-reset forgot-password"
+                    disabled={busy}
+                    onClick={() => changeStep('request')}
+                  >
+                    Glemt passord?
+                  </button>
+                )}
                 <button disabled={busy} className="button">
                   {registering
                     ? busy
