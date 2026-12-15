@@ -32,6 +32,7 @@ function request(
   });
 }
 async function environment(run: () => Promise<void>) {
+  const appleFlag = process.env.APPLE_LOGIN_ENABLED;
   const mode = process.env.HUMBITES_MODE,
     bed = process.env.BED_API_URL,
     site = process.env.SITE_URL,
@@ -48,6 +49,8 @@ async function environment(run: () => Promise<void>) {
     else process.env.BED_API_URL = bed;
     if (site === undefined) delete process.env.SITE_URL;
     else process.env.SITE_URL = site;
+    if (appleFlag === undefined) delete process.env.APPLE_LOGIN_ENABLED;
+    else process.env.APPLE_LOGIN_ENABLED = appleFlag;
     globalThis.fetch = fetcher;
   }
 }
@@ -544,13 +547,18 @@ for (const provider of ['google', 'apple']) {
       environment(async () => {
         const site = 'https://portal.example.test';
         process.env.SITE_URL = site;
+        process.env.APPLE_LOGIN_ENABLED = 'true';
+        const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
         const prefix = 'owner/social/' + provider;
         const callback = prefix + '/callback';
         const apple = provider === 'apple';
         const url = apple
           ? 'https://appleid.apple.com/auth/authorize'
           : 'https://accounts.google.com/o/oauth2/v2/auth';
-        const options = { method: 'POST', headers: { Origin: site } };
+        const options = {
+          method: 'POST',
+          headers: { Origin: site, 'user-agent': agent },
+        };
         globalThis.fetch = async (input, init) => {
           const path = new URL(String(input)).pathname;
           if (path.endsWith('/csrf'))
@@ -586,7 +594,11 @@ for (const provider of ['google', 'apple']) {
             base + callback + (apple ? '' : '?' + params),
             {
               method: apple ? 'POST' : 'GET',
-              headers: { cookie, 'sec-fetch-site': 'cross-site' },
+              headers: {
+                cookie,
+                'user-agent': agent,
+                'sec-fetch-site': 'cross-site',
+              },
               body: apple ? params : undefined,
             },
           );
@@ -614,3 +626,31 @@ for (const provider of ['google', 'apple']) {
       }),
   );
 }
+
+test('Apple stays off by default and requires HTTPS and an Apple device when enabled', async () =>
+  environment(async () => {
+    const site = 'https://portal.example.test';
+    process.env.SITE_URL = site;
+    delete process.env.APPLE_LOGIN_ENABLED;
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return new Response(null, { status: 503 });
+    };
+    const start = (agent: string) =>
+      POST(
+        request('owner/social/apple/start', {}, { 'user-agent': agent }),
+        context('owner/social/apple/start'),
+      );
+    await start('Mozilla/5.0 (Macintosh; Intel Mac OS X)');
+    process.env.APPLE_LOGIN_ENABLED = 'true';
+    await start('Mozilla/5.0 (Windows NT 10.0)');
+    await start('Mozilla/5.0 (Linux; Android 14)');
+    process.env.SITE_URL = origin;
+    await start('Mozilla/5.0 (iPad; CPU OS 17)');
+    assert.equal(calls, 0);
+    process.env.SITE_URL = site;
+    await start('Mozilla/5.0 (Macintosh; Intel Mac OS X)');
+    await start('Mozilla/5.0 (iPad; CPU OS 17)');
+    assert.equal(calls, 2);
+  }));

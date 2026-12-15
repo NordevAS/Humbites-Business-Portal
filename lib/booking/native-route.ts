@@ -1,3 +1,4 @@
+import { appleLoginAvailable } from './apple-login';
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import {
@@ -209,6 +210,11 @@ async function socialAuth(
     });
     return result;
   };
+  if (
+    provider === 'apple' &&
+    !appleLoginAvailable(request.headers.get('user-agent'))
+  )
+    return back('unavailable');
   const callback = step === 'callback';
   if (request.method !== (callback && provider === 'google' ? 'GET' : 'POST'))
     return failure(405, 'METHOD', 'Ugyldig forespørsel.');

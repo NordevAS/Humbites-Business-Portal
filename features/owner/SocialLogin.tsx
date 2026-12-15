@@ -12,9 +12,11 @@ const messages: Record<string, string> = {
 };
 
 export function SocialLogin({
+  appleEnabled,
   status,
   busy,
 }: {
+  appleEnabled: boolean;
   status: string | null;
   busy: boolean;
 }) {
@@ -26,7 +28,7 @@ export function SocialLogin({
         </p>
       )}
       <div className="partner-providers">
-        {(['google', 'apple'] as const).map((provider) => (
+        {(appleEnabled ? ['google', 'apple'] : ['google']).map((provider) => (
           <form
             key={provider}
             method="post"

@@ -111,18 +111,25 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     description: 'Kapasitet og arbeidsområde samlet på ett sted.',
   },
 };
-export function OwnerDashboard() {
+export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
   const pathname = usePathname();
   const { user } = useOwnerSession();
   return (
     <Dashboard
       key={pathname + ':' + (user?.id ?? 'guest')}
+      appleEnabled={appleEnabled}
       route={ownerRoute(pathname)}
     />
   );
 }
 
-function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
+function Dashboard({
+  route,
+  appleEnabled,
+}: {
+  appleEnabled: boolean;
+  route: ReturnType<typeof ownerRoute>;
+}) {
   const confirm = useConfirmation();
   const router = useRouter();
   const { reloadCatalogue, catalogue } = useDemo();
@@ -617,7 +624,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
           <Link href="/" className="partner-brand">
             Humbites
           </Link>
-          {linking === 'google' || linking === 'apple' ? (
+          {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
           ) : (
             <>
@@ -627,7 +634,11 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
                   : 'Logg inn som bedriftspartner'}
               </h1>
               {notices}
-              <SocialLogin status={params.get('social')} busy={busy} />
+              <SocialLogin
+                appleEnabled={appleEnabled}
+                status={params.get('social')}
+                busy={busy}
+              />
               <form onSubmit={authenticate}>
                 {registering && (
                   <>
