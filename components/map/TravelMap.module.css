@@ -46,7 +46,7 @@
   border-block: 1px solid var(--line, #e8ddd1);
 }
 .compact .mapFrame {
-  height: 260px;
+  height: var(--compact-map-height, 260px);
 }
 .map {
   position: absolute;
@@ -185,7 +185,7 @@
     height: 280px;
   }
   .compact .mapFrame {
-    height: 240px;
+    height: var(--compact-map-height, 240px);
   }
   .caption {
     padding-inline: 16px;
@@ -215,4 +215,7 @@
 .separateSearch .mapFrame {
   border: 1px solid var(--line, #e8ddd1);
   border-radius: 14px;
+}
+.separateSearch .travel:empty {
+  padding: 0;
 }

@@ -474,25 +474,6 @@ export function OpeningHoursEditor({
 
   return (
     <section ref={editorRef} className="schedule-editor" aria-label="Åpningstider og kalender">
-      <div className="schedule-intro">
-        <div>
-          <span className="eyebrow">DIN RYTME. DIN UKE.</span>
-          <h2>
-            Åpent for gode
-            <br />
-            <em>samlinger.</em>
-          </h2>
-          <p>
-            Sett serveringstidene, ta fri når du trenger det, og se hvordan
-            kalenderen blir.
-          </p>
-        </div>
-        <div className="schedule-timezone">
-          <Icon name="clock" size={25} />
-          <strong>Europe/Oslo</strong>
-          <span>Norsk tid · sommer- og vintertid håndteres automatisk.</span>
-        </div>
-      </div>
       {notice && (
         <p className="service-banner" role="status">
           {notice}
@@ -520,7 +501,7 @@ export function OpeningHoursEditor({
           {!currentPreview && validation.success && !previewError ? (
             <div className="schedule-status-card-skeleton" aria-label="Laster status" aria-busy="true"><i /><b /><span /><span /></div>
           ) : <>
-          <span>NÅ, ETTER {dirty ? 'UTKASTET' : 'LAGRET PLAN'}</span>
+          <span>Status nå · {dirty ? 'Utkast' : 'Lagret plan'}</span>
           <strong>
             {!validation.success
               ? 'Kontroller planen'
@@ -536,16 +517,16 @@ export function OpeningHoursEditor({
           </strong>
           <p>
             {currentPreview?.enabled === false
-              ? 'Slå på forespørsler under priser og innstillinger.'
-              : 'Viser serveringstidene. Kalender og kapasitet sjekkes også for hver forespørsel.'}
+              ? 'Matvognen tar ikke imot nye forespørsler.'
+              : 'Ledig kapasitet sjekkes for hver forespørsel.'}
           </p>
           </>}
         </div>
-        <div className="schedule-status-card is-yellow">
+        <div className="schedule-status-card schedule-next">
           {!currentPreview && validation.success && !previewError ? (
             <div className="schedule-status-card-skeleton" aria-label="Laster neste åpning" aria-busy="true"><i /><b /><span /><span /></div>
           ) : <>
-          <span>NESTE ÅPNING</span>
+          <span>Neste åpning</span>
           <strong>
             {!validation.success
               ? 'Kontroller planen'
@@ -568,7 +549,7 @@ export function OpeningHoursEditor({
                   !currentPreview.nextOpening &&
                   !currentPreview.now.open
                 ? `Ingen åpning funnet frem til ${displayDate(currentPreview.nextOpeningSearchThrough, { day: 'numeric', month: 'long', year: 'numeric' })}.`
-                : 'Forhåndsvisningen viser dine egne timer, ikke en garanti om ledig kapasitet.'}
+                : 'Basert på åpningstidene i kalenderen.'}
           </p>
           </>}
         </div>
@@ -581,7 +562,7 @@ export function OpeningHoursEditor({
             minute: '2-digit',
             timeZone: 'Europe/Oslo',
           }).format(new Date(preview.value.generatedAt))}
-          . Bruk «Oppdater» for fersk status og nye reservasjoner.
+          . Alle tider vises i norsk tid.
         </p>
       )}
       <div className="schedule-layout">
@@ -1221,7 +1202,7 @@ export function OpeningHoursEditor({
               <h3>Kalender</h3>
               <p>
                 {dirty ? 'Forhåndsvisning av ulagret utkast' : 'Lagret plan'} ·
-                Europe/Oslo
+                Norsk tid (Europe/Oslo)
               </p>
             </div>
           </div>
@@ -1349,7 +1330,7 @@ export function OpeningHoursEditor({
                   <span className="eyebrow">
                     {sourceLabels[selectedDay.source]}
                   </span>
-                  <h4>Dagens åpningstider og reservasjoner</h4>
+                  <h4>Åpningstider og reservasjoner</h4>
                   {selectedDay.label && (
                     <p>
                       <strong>{selectedDay.label}</strong>

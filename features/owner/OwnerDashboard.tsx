@@ -119,9 +119,9 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     description: 'Samtaler med kunder som har kontaktet deg fra menyen.',
   },
   calendar: {
-    title: 'Gjør plass til mer.',
+    title: 'Kalender og åpningstider',
     description:
-      'Sett åpningstidene, planlegg unntak og se når trucken kan bookes.',
+      'Se reservasjoner og tilpass åpningstider, fridager og bestillingsfrister.',
   },
   menu: {
     title: 'Meny',
