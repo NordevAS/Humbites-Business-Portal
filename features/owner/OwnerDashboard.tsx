@@ -1322,53 +1322,57 @@ function Dashboard({
                 Den er skjult for kunder. Bare Humbites kan oppheve sperren.
               </div>
             )}
-            {routedTruck?.isDraft && !deactivated && !suspended && (
+            {routedTruck?.isDraft && (
               <div className="owner-draft">
                 <div className="owner-draft-copy">
                   <Info size={22} aria-hidden="true" />
                   <div>
                     <strong>Matvognen er et utkast</strong>
                     <p>
-                      {pendingApproval
-                        ? 'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.'
-                        : 'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.'}
+                      {suspended || deactivated
+                        ? 'Matvognen må være aktiv og uten sperrer før den kan publiseres.'
+                        : pendingApproval
+                          ? 'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.'
+                          : 'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.'}
                     </p>
                     {hasUnsavedEditorChanges && (
                       <p>Lagre eller forkast endringene før du publiserer.</p>
                     )}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={truckActionDisabled}
-                  onClick={() =>
-                    void action(async () => {
-                      const published = await publishTruck(
-                        base,
-                        truckName,
-                        pendingApproval,
-                        confirm,
-                      );
-                      if (!published) return;
-                      setSettings(published);
-                      setTrucks((current) =>
-                        current.map((item) =>
-                          String(item.id) === truck
-                            ? { ...item, isDraft: false }
-                            : item,
-                        ),
-                      );
-                      setNotice(
-                        pendingApproval
-                          ? 'Matvognen blir synlig og åpen for forespørsler når bedriften er godkjent.'
-                          : 'Matvognen er publisert og åpen for forespørsler.',
-                      );
-                      reloadCatalogue();
-                    })
-                  }
-                >
-                  Publiser matvogn <ArrowRight size={17} aria-hidden="true" />
-                </button>
+                {!suspended && !deactivated && (
+                  <button
+                    type="button"
+                    disabled={truckActionDisabled}
+                    onClick={() =>
+                      void action(async () => {
+                        const published = await publishTruck(
+                          base,
+                          truckName,
+                          pendingApproval,
+                          confirm,
+                        );
+                        if (!published) return;
+                        setSettings(published);
+                        setTrucks((current) =>
+                          current.map((item) =>
+                            String(item.id) === truck
+                              ? { ...item, isDraft: false }
+                              : item,
+                          ),
+                        );
+                        setNotice(
+                          pendingApproval
+                            ? 'Matvognen blir synlig og åpen for forespørsler når bedriften er godkjent.'
+                            : 'Matvognen er publisert og åpen for forespørsler.',
+                        );
+                        reloadCatalogue();
+                      })
+                    }
+                  >
+                    Publiser matvogn <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
             {(!routedTruck?.isDraft || suspended || deactivated) && (

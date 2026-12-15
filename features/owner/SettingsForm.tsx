@@ -8,7 +8,6 @@ import type { Settings } from '@/lib/booking/types';
 
 const formFor = (initial: Settings | null) => ({
   faq: initial?.faq ?? [],
-  enabled: initial?.enabled ?? false,
   maxGuests: initial ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
   before: initial ? String(initial.bufferBeforeMinutes) : '',
@@ -125,7 +124,6 @@ export function SettingsForm({
             'Fyll inn alle kapasitets-, område- og riggverdiene.',
           );
       const settings = {
-        enabled: form.enabled,
         maxGuests: Number(form.maxGuests),
         // Legacy API field remains stable; event rentals do not reserve food portions.
         maxPortions: initial?.maxPortions ?? 100000,
@@ -176,14 +174,6 @@ export function SettingsForm({
       )}
       <fieldset disabled={busy}>
         <legend className="sr-only">Kapasitet og rigg</legend>
-        <label className="capacity-requests">
-          <input
-            type="checkbox"
-            checked={form.enabled}
-            onChange={(e) => field('enabled', e.target.checked)}
-          />
-          Ta imot bookingforespørsler
-        </label>
         <div className="capacity-grid">
           {(
             [
