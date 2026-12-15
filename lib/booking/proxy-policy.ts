@@ -64,6 +64,16 @@ export function resolveTarget(method: string, path: string): Target | null {
       path: `payments/bookings/${payment[1]}${payment[2] ? `/${payment[2]}` : ''}`,
       auth: 'owner',
     };
+  const messages = path.match(
+    /^owner\/businesses\/([1-9]\d*)\/trucks\/([1-9]\d*)\/messages(?:\/([1-9]\d*))?$/,
+  );
+  if (messages && (method === 'GET' || (messages[3] && method === 'POST'))) {
+    const [, business, truck, message] = messages;
+    return {
+      path: `me/businesses/${business}/foodtrucks/${truck}/messages${message ? '/' + message : ''}`,
+      auth: 'owner',
+    };
+  }
   const owner = path.match(
     /^owner\/businesses\/(\d+)\/trucks(?:\/(\d+)(?:\/(overview|bookings|booking-settings|schedule|schedule-preview|menu|menu-options|menu-categories)(?:\/([A-Za-z0-9_-]+)(?:\/(accept|decline|cancel|assignment))?)?)?)?$/,
   );
@@ -144,6 +154,20 @@ export function permittedQuery(
   query: URLSearchParams,
 ): string | null {
   if (!query.size) return '';
+  if (
+    method === 'GET' &&
+    /^owner\/businesses\/\d+\/trucks\/\d+\/messages$/.test(path)
+  )
+    return /^page=[1-9]\d{0,3}$/.test(query.toString())
+      ? '?' + query.toString()
+      : null;
+  if (
+    method === 'GET' &&
+    /^owner\/businesses\/\d+\/trucks\/\d+\/messages\/\d+$/.test(path)
+  )
+    return /^before=[1-9]\d{0,9}$/.test(query.toString())
+      ? '?' + query.toString()
+      : null;
   const truckList = /^owner\/businesses\/\d+\/trucks$/.test(path);
   if (
     method !== 'GET' ||

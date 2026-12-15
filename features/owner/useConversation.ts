@@ -1,0 +1,114 @@
+import { useEffect, useRef, useState } from 'react';
+import { api, post } from '@/lib/booking/client';
+
+export type Message = {
+  id: number;
+  sender: 'guest' | 'seller';
+  text: string;
+  createdAt: string;
+};
+type History = { data: Message[]; name: string | null; more: boolean };
+
+export function mergeMessages(current: Message[], incoming: Message[]) {
+  const rows = new Map(
+    [...current, ...incoming].map((message) => [message.id, message]),
+  );
+  return [...rows.values()].sort((a, b) => a.id - b.id);
+}
+
+// The parent keys this component by conversation so requests cannot cross threads.
+export function useConversation(path: string, refresh: number) {
+  const [history, setHistory] = useState<History>();
+  const [offline, setOffline] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const feed = useRef<HTMLDivElement>(null);
+  const bottom = useRef(true);
+  const last = history?.data.at(-1)?.id;
+  useEffect(() => {
+    let active = true;
+    let pending = false;
+    async function poll() {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const next = await api<History>(path);
+        if (!active) return;
+        setHistory((prev) => {
+          if (
+            !prev ||
+            (next.more && next.data[0].id > (prev.data.at(-1)?.id ?? 0))
+          )
+            return next;
+          return {
+            name: next.name ?? prev.name,
+            more: prev.more,
+            data: mergeMessages(prev.data, next.data),
+          };
+        });
+        setOffline(false);
+      } catch {
+        if (active) setOffline(true);
+      } finally {
+        pending = false;
+      }
+    }
+    void poll();
+    const timer = setInterval(poll, 4000);
+    document.addEventListener('visibilitychange', poll);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', poll);
+    };
+  }, [path, refresh]);
+  useEffect(() => {
+    const el = feed.current;
+    if (el && bottom.current) el.scrollTop = el.scrollHeight;
+  }, [last]);
+  async function older() {
+    if (!history?.more || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const next = await api<History>(path + '?before=' + history.data[0].id);
+      const el = feed.current;
+      const height = el?.scrollHeight ?? 0;
+      setHistory(
+        (prev) =>
+          prev && {
+            ...prev,
+            more: next.more,
+            data: mergeMessages(next.data, prev.data),
+          },
+      );
+      if (el)
+        requestAnimationFrame(() => {
+          el.scrollTop += el.scrollHeight - height;
+        });
+    } catch {
+      setOffline(true);
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
+  async function send(text: string, name?: string) {
+    const result = await post<{ data: Message; name?: string }>(path, {
+      text,
+      ...(name ? { name } : {}),
+    });
+    bottom.current = true;
+    setHistory(
+      (prev) =>
+        prev && {
+          ...prev,
+          name: result.name ?? prev.name,
+          data: mergeMessages(prev.data, [result.data]),
+        },
+    );
+  }
+  function scroll() {
+    const el = feed.current;
+    if (el)
+      bottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+  }
+  return { history, offline, send, feed, scroll, older, loadingOlder };
+}

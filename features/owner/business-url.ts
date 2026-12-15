@@ -26,6 +26,7 @@ export function portalDestination(
   pathname: string,
   signedIn: boolean,
   next: string | null,
+  messages = false,
 ) {
   const auth = ['/login', '/register', '/forgot-password'].includes(pathname);
   if (signedIn && auth) {
@@ -36,14 +37,16 @@ export function portalDestination(
         businessUrl({ uuid: business }, truck ? { uuid: truck } : undefined) ===
           next
       )
-        return next;
+        return truck && messages ? next + '?tab=messages' : next;
     }
     return '/portal';
   }
   if (!signedIn && !auth) {
     return pathname === '/portal'
       ? '/login'
-      : '/login?next=' + encodeURIComponent(pathname);
+      : '/login?next=' +
+          encodeURIComponent(pathname) +
+          (messages ? '&tab=messages' : '');
   }
   return null;
 }

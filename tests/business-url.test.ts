@@ -80,3 +80,19 @@ test('forgot password is public and redirects signed-in users to the portal', ()
   assert.equal(portalDestination('/forgot-password', false, null), null);
   assert.equal(portalDestination('/forgot-password', true, null), '/portal');
 });
+
+test('messages tab survives login for internal truck links only', () => {
+  const path = businessUrl(owner, truck)!;
+  assert.equal(
+    portalDestination(path, false, null, true),
+    '/login?next=' + encodeURIComponent(path) + '&tab=messages',
+  );
+  assert.equal(
+    portalDestination('/login', true, path, true),
+    path + '?tab=messages',
+  );
+  assert.equal(
+    portalDestination('/login', true, '//other.example', true),
+    '/portal',
+  );
+});
