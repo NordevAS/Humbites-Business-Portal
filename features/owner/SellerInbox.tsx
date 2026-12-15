@@ -1,5 +1,12 @@
 'use client';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  type Ref,
+  useImperativeHandle,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { api, post, errorMessage } from '@/lib/booking/client';
 import { Tabs } from 'radix-ui';
 import { Send, ArrowLeft } from 'lucide-react';
@@ -19,7 +26,9 @@ type Thread = {
   lastSender: 'guest' | 'seller';
 };
 type Page = { data: Thread[]; pages: number; waiting: number };
+export type InboxHandle = { openThread: (id: number, name: string) => void };
 type Props = {
+  ref?: Ref<InboxHandle>;
   path: string;
   refresh: number;
   visible: boolean;
@@ -35,6 +44,7 @@ const date = (value: string) =>
   });
 
 export function SellerInbox({
+  ref,
   path,
   refresh,
   visible,
@@ -52,6 +62,23 @@ export function SellerInbox({
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [revision, setRevision] = useState(0);
   const [notice, setNotice] = useState<Thread>();
+  useImperativeHandle(
+    ref,
+    () => ({
+      openThread(id, name) {
+        setNotice(undefined);
+        setSelected({
+          id,
+          name,
+          preview: '',
+          unread: 0,
+          updatedAt: '',
+          lastSender: 'guest',
+        });
+      },
+    }),
+    [],
+  );
   const opened = useRef<number | undefined>(undefined);
   const [destination, setDestination] = useState('');
   useEffect(() => {

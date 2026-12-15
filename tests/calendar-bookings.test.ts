@@ -33,7 +33,8 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
       ...booking,
       id: 'b',
       status: 'CANCELLED',
-      contact: { name: 'Bo' },
+      contact: { name: 'Bo Hansen', companyName: 'Bo' },
+      threadId: 42,
       customerAvatarUrl: '/bo.png',
       event: { guestCount: 12 },
       startsAt: '2026-01-01T10:00:00Z',
@@ -59,6 +60,9 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
     result.map((row) => row.name),
     ['Bo', 'Ada'],
   );
+  assert.equal(result[0].booking.threadId, 42);
+  assert.equal(result[0].booking.contact.name, 'Bo Hansen');
+  assert.equal(result[1].booking.threadId, undefined);
   const [item] = singleDay(result, '2026-01-01').items;
   assert.equal(item.customerAvatarUrl, '/bo.png');
   assert.equal(item.guestCount, 12);

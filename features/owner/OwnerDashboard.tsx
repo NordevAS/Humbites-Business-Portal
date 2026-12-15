@@ -69,7 +69,7 @@ import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
 import { BookingAgenda } from './BookingAgenda';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
-import { SellerInbox } from './SellerInbox';
+import { SellerInbox, type InboxHandle } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
 import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
@@ -279,6 +279,8 @@ function Dashboard({
   // Separate generations prevent stale truck/filter responses from replacing current data.
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
+  const inboxHandle = useRef<InboxHandle>(null);
+  const [calendarRevision, setCalendarRevision] = useState(0);
   const actionRunning = useRef(false);
   const [payment, setPayment] = useState<{
     booking: BookingRecord;
@@ -642,6 +644,7 @@ function Dashboard({
       return;
     await action(async () => {
       await post(`${base}/bookings/${booking.id}/${decision}`, {});
+      setCalendarRevision((value) => value + 1);
       await refresh();
       setNotice('Forespørselen er oppdatert.');
     });
@@ -1918,6 +1921,7 @@ function Dashboard({
                   </section>
                 )}
                 <SellerInbox
+                  ref={inboxHandle}
                   key={base}
                   path={base + '/messages'}
                   refresh={messageRefresh}
@@ -1938,6 +1942,23 @@ function Dashboard({
                 />
                 {tab === 'calendar' && (
                   <>
+                    <BookingAgenda
+                      key={base + '/bookings'}
+                      path={base + '/bookings'}
+                      revision={calendarRevision}
+                      busy={busy || anyEditorBusy}
+                      decide={decide}
+                      inspectPayment={inspectPayment}
+                      message={(id, name) => {
+                        void guard(() => {
+                          inboxHandle.current?.openThread(id, name);
+                          setTab('messages');
+                          setMobileMenuOpen(false);
+                          setNotice('');
+                          setPayment(null);
+                        });
+                      }}
+                    />
                     <OpeningHoursEditor
                       key={base}
                       path={`${base}/booking-settings`}
@@ -1949,7 +1970,6 @@ function Dashboard({
                         void loadCore().catch((e) => setError(errorMessage(e)));
                       }}
                     />
-                    <BookingAgenda key={base + '/bookings'} path={base + '/bookings'} />
                   </>
                 )}
                 {tab === 'settings' && (

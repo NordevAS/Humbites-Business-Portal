@@ -55,22 +55,22 @@ export function calendarEntry({
 export type CalendarEntry = ReturnType<typeof calendarEntry>;
 
 export async function loadCalendarBookings(path: string, signal: AbortSignal) {
-  const entries = new Map<string, CalendarEntry>();
+  const entries = new Map<string, CalendarEntry & { booking: BookingRecord }>();
   for (let page = 1; ; page++) {
     const result = await api<{
       data: BookingRecord[];
       pagination: { totalPages: number };
     }>(path + '?limit=100&page=' + page, { signal });
     for (const row of result.data)
-      entries.set(
-        row.id,
-        calendarEntry({
+      entries.set(row.id, {
+        booking: row,
+        ...calendarEntry({
           ...row,
-          name: row.contact.name,
+          name: row.contact.companyName || row.contact.name,
           email: row.contact.email,
           guestCount: row.event?.guestCount,
         }),
-      );
+      });
     if (page >= result.pagination.totalPages) break;
   }
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);

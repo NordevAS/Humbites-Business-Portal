@@ -8,13 +8,14 @@ import {
   type AgendaView,
   bookingTimeline,
   loadCalendarBookings,
-  type CalendarEntry,
 } from './calendar-bookings';
+import { BookingPanel, type BookingActions } from './BookingPanel';
 import { Status, ownerStatus } from './BookingPresentation';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
-function useCalendarBookings(path: string) {
-  const [entries, setEntries] = useState<CalendarEntry[]>();
+function useCalendarBookings(path: string, revision: number) {
+  const [entries, setEntries] =
+    useState<Awaited<ReturnType<typeof loadCalendarBookings>>>();
   const [failed, setFailed] = useState(false);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -28,7 +29,7 @@ function useCalendarBookings(path: string) {
         if (!signal.aborted) setFailed(true);
       });
     return () => controller.abort();
-  }, [path, retry]);
+  }, [path, retry, revision]);
   return {
     rows: entries,
     failed,
@@ -49,10 +50,14 @@ function revealToday(pane: HTMLDivElement | null) {
   }
 }
 
-export function BookingAgenda({ path }: { path: string }) {
+export function BookingAgenda({
+  path,
+  revision,
+  ...actions
+}: { path: string; revision: number } & BookingActions) {
   const today = osloTime(new Date()).date;
   const [selected, select] = useState(today);
-  const { rows, failed, reload } = useCalendarBookings(path);
+  const { rows, failed, reload } = useCalendarBookings(path, revision);
 
   const [active, setActive] = useState<string>();
   const [view, setView] = useState<AgendaView>('week');
@@ -63,6 +68,7 @@ export function BookingAgenda({ path }: { path: string }) {
     count,
   );
   const hours = ticks.length;
+  const loaded = !!rows;
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const pane = scroll.current;
@@ -70,14 +76,26 @@ export function BookingAgenda({ path }: { path: string }) {
     const ruler = pane.querySelector('.agenda-ruler');
     if (ruler)
       pane.scrollTop = (ruler.clientHeight * focusMinute) / (hours * 60);
-  }, [rows, first, view, focusMinute, hours]);
+  }, [loaded, first, view, focusMinute, hours]);
   useEffect(() => {
     if (selected === today) revealToday(scroll.current);
     else if (scroll.current) scroll.current.scrollLeft = 0;
-  }, [selected, today, view, rows]);
+  }, [selected, today, view, loaded]);
 
   const entries = days.flatMap((day) => day.items);
-  const current = entries.find((item) => item.id === active);
+  const current = entries.some((item) => item.id === active)
+    ? rows?.find((row) => row.id === active)
+    : undefined;
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (active && trigger.current?.isConnected) {
+      const pane = scroll.current;
+      if (!pane) return;
+      const edge = trigger.current.getBoundingClientRect().right;
+      const right = pane.getBoundingClientRect().left + pane.clientWidth;
+      if (edge > right) pane.scrollLeft += edge - right;
+    }
+  }, [active]);
   const total = new Set(entries.map((item) => item.id)).size;
   const month = selected.slice(0, 7);
   const periodName = view === 'week' ? 'uke' : 'måned';
@@ -156,123 +174,122 @@ export function BookingAgenda({ path }: { path: string }) {
         <p role="status">Henter bookinger …</p>
       ) : (
         <>
-          <div
-            ref={scroll}
-            className="agenda-scroll"
-            role="region"
-            aria-label="Bookinger etter dato og klokkeslett"
-            tabIndex={0}
-          >
+          <div className="agenda-layout">
             <div
-              className="agenda-hours"
-              style={
-                { '--days': count, '--hours': hours } as React.CSSProperties
-              }
+              ref={scroll}
+              className="agenda-scroll"
+              role="region"
+              aria-label="Bookinger etter dato og klokkeslett"
+              tabIndex={0}
             >
-              <span className="agenda-corner">Kl.</span>
-              {days.map(({ date }) => (
-                <time
-                  key={date}
-                  className="agenda-day"
-                  dateTime={date}
-                  aria-current={date === today ? 'date' : undefined}
-                >
-                  {displayDate(date, { weekday: 'short' }).replace('.', '')}
-                  <strong>
-                    {displayDate(date, { day: 'numeric', month: 'short' })}
-                  </strong>
-                </time>
-              ))}
-              <div className="agenda-ruler">
-                {ticks.map((label) => (
-                  <span key={label}>{label}</span>
+              <div
+                className="agenda-hours"
+                style={
+                  { '--days': count, '--hours': hours } as React.CSSProperties
+                }
+              >
+                <span className="agenda-corner">Kl.</span>
+                {days.map(({ date }) => (
+                  <time
+                    key={date}
+                    className="agenda-day"
+                    dateTime={date}
+                    aria-current={date === today ? 'date' : undefined}
+                  >
+                    {displayDate(date, { weekday: 'short' }).replace('.', '')}
+                    <strong>
+                      {displayDate(date, { day: 'numeric', month: 'short' })}
+                    </strong>
+                  </time>
                 ))}
-              </div>
-              {days.map(({ date, items }) => (
-                <div className="agenda-track" key={'track-' + date}>
-                  {items.map((row) => (
-                    <button
-                      type="button"
-                      className="agenda-bar"
-                      key={row.id}
-                      aria-label={
-                        row.name +
-                        ', ' +
-                        row.time +
-                        ', ' +
-                        ownerStatus[row.status]
-                      }
-                      title={
-                        row.name +
-                        ' · ' +
-                        row.interval +
-                        ' · ' +
-                        ownerStatus[row.status]
-                      }
-                      aria-pressed={active === row.id}
-                      onClick={() =>
-                        setActive(active === row.id ? undefined : row.id)
-                      }
-                      style={
-                        {
-                          top: ((row.start / 60) * 100) / hours + '%',
-                          height:
-                            ((row.right - row.start) * 100) / (60 * hours) +
-                            '%',
-                          left: (100 * row.lane) / row.columns + '%',
-                          width: 100 / row.columns + '%',
-                          '--hue': row.hue,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <span className="agenda-details">
-                        <Avatar className="agenda-avatar" aria-hidden="true">
-                          {row.customerAvatarUrl && (
-                            <AvatarImage
-                              src={row.customerAvatarUrl}
-                              alt=""
-                              referrerPolicy="no-referrer"
-                            />
-                          )}
-                          <AvatarFallback>
-                            {row.name
-                              .trim()
-                              .split(/\s+/)
-                              .slice(0, 2)
-                              .map((part) => part[0])
-                              .join('')}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="agenda-customer">
-                          <strong>{row.name}</strong>
-                          <small>{row.interval}</small>
-                        </span>
-                        <Status value={row.status} />
-                      </span>
-                    </button>
+                <div className="agenda-ruler">
+                  {ticks.map((label) => (
+                    <span key={label}>{label}</span>
                   ))}
                 </div>
-              ))}
+                {days.map(({ date, items }) => (
+                  <div className="agenda-track" key={'track-' + date}>
+                    {items.map((row) => (
+                      <button
+                        type="button"
+                        className="agenda-bar"
+                        key={row.id}
+                        aria-label={
+                          row.name +
+                          ', ' +
+                          row.time +
+                          ', ' +
+                          ownerStatus[row.status]
+                        }
+                        title={
+                          row.name +
+                          ' · ' +
+                          row.interval +
+                          ' · ' +
+                          ownerStatus[row.status]
+                        }
+                        aria-pressed={active === row.id}
+                        onClick={(event) => {
+                          trigger.current = event.currentTarget;
+                          setActive(active === row.id ? undefined : row.id);
+                        }}
+                        style={
+                          {
+                            top: ((row.start / 60) * 100) / hours + '%',
+                            height:
+                              ((row.right - row.start) * 100) / (60 * hours) +
+                              '%',
+                            left: (100 * row.lane) / row.columns + '%',
+                            width: 100 / row.columns + '%',
+                            '--hue': row.hue,
+                          } as React.CSSProperties
+                        }
+                      >
+                        <span className="agenda-details">
+                          <Avatar className="agenda-avatar" aria-hidden="true">
+                            {row.customerAvatarUrl && (
+                              <AvatarImage
+                                src={row.customerAvatarUrl}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                              />
+                            )}
+                            <AvatarFallback>
+                              {row.name
+                                .trim()
+                                .split(/\s+/)
+                                .slice(0, 2)
+                                .map((part) => part[0])
+                                .join('')}
+                            </AvatarFallback>
+                          </Avatar>
+                          <span className="agenda-customer">
+                            <strong>{row.name}</strong>
+                            <small>{row.interval}</small>
+                          </span>
+                          <Status value={row.status} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
+            {current && (
+              <BookingPanel
+                key={current.id}
+                booking={current.booking}
+                time={current.time}
+                {...actions}
+                close={() => {
+                  setActive(undefined);
+                  trigger.current?.focus();
+                }}
+              />
+            )}
           </div>
           <footer aria-live="polite">
-            {current ? (
-              <>
-                <strong>{current.name}</strong>
-                {current.time}
-                {current.guestCount != null && (
-                  <span>
-                    {current.guestCount}{' '}
-                    {current.guestCount === 1 ? 'gjest' : 'gjester'}
-                  </span>
-                )}
-                <Status value={current.status} />
-              </>
-            ) : (
-              <>
-                {total} {total === 1 ? 'booking' : 'bookinger'} · Norsk tid
-              </>
-            )}
+            {total} {total === 1 ? 'booking' : 'bookinger'} · Norsk tid
           </footer>
         </>
       )}
