@@ -1329,13 +1329,6 @@
 
 .business-dialog {
   margin: auto;
-  width: min(28rem, 92vw);
-  padding: 1.5rem;
-  border: 0;
-  border-radius: 1.25rem;
-}
-.business-dialog::backdrop {
-  background: rgb(16 26 20 / 55%);
 }
 .business-dialog form {
   display: grid;
@@ -1873,15 +1866,16 @@ span.truck-badge {
   margin: 0;
   border: 0;
 }
-.business-org { margin: 6px 0 0; font-size: 14px; color: #665f56; }
-.business-dialog-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap-reverse;
-  justify-content: flex-end;
+.business-dialog form > p,
+.business-org { margin: 0; font-size: 14px; color: #606975; }
+.business-dialog .business-org { margin-top: 6px; }
+.business-dialog label.field > input,
+.business-dialog .business-phone-row { border-radius: 9px; }
+.business-dialog label.field > input:focus,
+.business-dialog .business-phone-row:focus-within {
+  border-color: #bd4700;
+  box-shadow: 0 0 0 3px rgb(189 71 0 / 12%);
 }
-.business-dialog-actions button { flex: 1 0 auto; }
-
 .partner-reset {
   display: block;
   width: fit-content;
@@ -1940,4 +1934,60 @@ span.truck-badge {
   outline: none;
   font: bold clamp(20px, 8cqw, 28px) monospace;
   letter-spacing: calc(100cqw / 6 - 1ch);
+}
+
+.owner-draft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 24px 0 32px;
+  padding: 18px 20px;
+  background: rgb(255 214 64 / 18%);
+  border: 1px solid rgb(190 137 0 / 32%);
+  border-radius: 12px;
+}
+.owner-draft-copy {
+  display: flex;
+  align-items: flex-start;
+  flex: 1 1 320px;
+  gap: 12px;
+}
+.owner-draft-copy svg {
+  margin-top: 1px;
+  color: #885900;
+}
+.owner-draft-copy p {
+  margin: 3px 0 0;
+  color: #615333;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.owner-draft button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hb-red);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.owner-draft button:hover:enabled {
+  background: var(--hb-red-hover);
+}
+.owner-draft button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (max-width: 600px), (min-width: 761px) and (max-width: 850px) {
+  .owner-draft button {
+    width: 100%;
+  }
 }

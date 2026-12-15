@@ -1,5 +1,6 @@
 'use client';
 import { AccountAvatar, AccountSettings } from './AccountSettings';
+import { publishTruck } from './publish-truck';
 import { OwnerContext } from './OwnerContext';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
@@ -21,6 +22,7 @@ import { businessTrucks } from './business-trucks';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  Info,
   Building2,
   Trash2,
   Plus,
@@ -697,7 +699,7 @@ function Dashboard({
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
-  const requestToggle = settings && (
+  const requestToggle = settings && !routedTruck?.isDraft && (
     <button
       type="button"
       className="request-toggle"
@@ -1064,20 +1066,26 @@ function Dashboard({
             <h2 id="create-business-title">Opprett bedrift</h2>
             <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
             <BusinessFields key={businessFormKey} error={error} />
-            <button className="button button-primary" disabled={busy}>
-              {busy ? 'Oppretter …' : 'Opprett bedrift'}
-            </button>
-            <button
-              className="button"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setError('');
-                businessDialog.current?.close();
-              }}
-            >
-              Avbryt
-            </button>
+            <div className="business-dialog-actions">
+              <button
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setError('');
+                  businessDialog.current?.close();
+                }}
+              >
+                Avbryt
+              </button>
+              <button
+                type="submit"
+                className="button button-primary"
+                disabled={busy}
+              >
+                {busy ? 'Oppretter …' : 'Opprett bedrift'}
+              </button>
+            </div>
           </form>
         </dialog>
       </main>
@@ -1315,27 +1323,34 @@ function Dashboard({
               </div>
             )}
             {routedTruck?.isDraft && !deactivated && !suspended && (
-              <div className="service-banner">
-                Utkast · Matvognen er ikke offentlig.
+              <div className="owner-draft">
+                <div className="owner-draft-copy">
+                  <Info size={22} aria-hidden="true" />
+                  <div>
+                    <strong>Matvognen er et utkast</strong>
+                    <p>
+                      {pendingApproval
+                        ? 'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.'
+                        : 'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.'}
+                    </p>
+                    {hasUnsavedEditorChanges && (
+                      <p>Lagre eller forkast endringene før du publiserer.</p>
+                    )}
+                  </div>
+                </div>
                 <button
-                  className="button button-primary"
-                  disabled={busy || anyEditorBusy || hasUnsavedEditorChanges}
+                  type="button"
+                  disabled={truckActionDisabled}
                   onClick={() =>
                     void action(async () => {
-                      if (
-                        !(await confirm({
-                          title: 'Publiser matvognen?',
-                          message: pendingApproval
-                            ? 'Publisering av matvognen endrer ikke bedriftens godkjenningsstatus.'
-                            : 'Matvognen blir synlig i den offentlige katalogen.',
-                          confirmLabel: 'Publiser',
-                        }))
-                      )
-                        return;
-                      await api(base, {
-                        method: 'PATCH',
-                        body: JSON.stringify({ isDraft: false }),
-                      });
+                      const published = await publishTruck(
+                        base,
+                        truckName,
+                        pendingApproval,
+                        confirm,
+                      );
+                      if (!published) return;
+                      setSettings(published);
                       setTrucks((current) =>
                         current.map((item) =>
                           String(item.id) === truck
@@ -1343,37 +1358,41 @@ function Dashboard({
                             : item,
                         ),
                       );
-                      setNotice('Matvognen er publisert.');
+                      setNotice(
+                        pendingApproval
+                          ? 'Matvognen blir synlig og åpen for forespørsler når bedriften er godkjent.'
+                          : 'Matvognen er publisert og åpen for forespørsler.',
+                      );
                       reloadCatalogue();
                     })
                   }
                 >
-                  Publiser matvogn
+                  Publiser matvogn <ArrowRight size={17} aria-hidden="true" />
                 </button>
               </div>
             )}
-            <section
-              className="owner-switcher"
-              aria-label="Status for forespørsler"
-            >
-              <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
-                <i />
-                {loading
-                  ? 'Henter status'
-                  : suspended
-                    ? 'Sperret av Humbites'
-                    : pendingApproval
-                      ? 'Venter på godkjenning av bedriften'
-                      : deactivated
-                        ? 'Matvognen er deaktivert'
-                        : routedTruck?.isDraft
-                          ? 'Utkast'
+            {(!routedTruck?.isDraft || suspended || deactivated) && (
+              <section
+                className="owner-switcher"
+                aria-label="Status for forespørsler"
+              >
+                <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
+                  <i />
+                  {loading
+                    ? 'Henter status'
+                    : suspended
+                      ? 'Sperret av Humbites'
+                      : pendingApproval
+                        ? 'Venter på godkjenning av bedriften'
+                        : deactivated
+                          ? 'Matvognen er deaktivert'
                           : bookable
                             ? 'Åpen for forespørsler'
                             : 'Forespørsler er slått av'}
-              </span>
-              {requestToggle}
-            </section>
+                </span>
+                {requestToggle}
+              </section>
+            )}
             <div className="owner-page-heading">
               <div>
                 <span className="owner-kicker">
