@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, X } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
 import { canConfirm, createConfirmationGate } from '@/lib/confirmation';
 
@@ -86,7 +86,10 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         }}
       >
         <AlertDialog.Portal>
-          <AlertDialog.Overlay className="confirmation-overlay" />
+          <AlertDialog.Overlay
+            className="confirmation-overlay"
+            onClick={prompt?.keyword ? () => settle(false) : undefined}
+          />
           <AlertDialog.Content
             className="confirmation-dialog"
             onOpenAutoFocus={(event) => {
@@ -111,6 +114,16 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
               }
             }}
           >
+            {prompt?.keyword && (
+              <button
+                type="button"
+                className="confirmation-close"
+                aria-label={english ? 'Close' : 'Lukk'}
+                onClick={() => settle(false)}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            )}
             <CircleAlert
               className="confirmation-icon"
               size={22}
