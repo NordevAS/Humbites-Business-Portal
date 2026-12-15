@@ -923,98 +923,82 @@
   color: #a62a1b;
   font-size: 17px;
 }
-.owner-entry {
+.owner-entry.owner-portal {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  min-height: calc(100vh - 60px);
-}
-.owner-entry-copy {
-  position: relative;
-  background: #c93522;
-  color: #fff5e8;
-  padding: 55px max(38px, 7vw) 80px;
-  overflow: hidden;
-}
-.owner-entry-copy > .owner-wordmark {
-  display: block;
-  margin-bottom: 70px;
-  width: max-content;
-}
-.owner-entry-copy h1 {
-  font-size: clamp(55px, 6.5vw, 90px);
-  letter-spacing: -0.075em;
-  line-height: 0.97;
-  margin: 22px 0;
-}
-.owner-entry-copy h1 em {
-  color: #f6cc47;
-  font-style: normal;
-}
-.owner-entry-copy > p {
-  font-size: 16px;
-  line-height: 1.7;
-  max-width: 430px;
-}
-.owner-entry-features {
-  display: grid;
-  gap: 18px;
-  margin-top: 40px;
-}
-.owner-entry-features > span {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 13px;
-  font-weight: 700;
-}
-.owner-entry-star {
-  position: absolute;
-  right: 25px;
-  bottom: 20px;
-  font-size: 115px;
-  color: #f6cc47;
-  line-height: 1;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  background: white;
+  color: black;
+  font-family: Arial, sans-serif;
 }
 .owner-entry-form {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  max-width: 530px;
-  width: 100%;
-  padding: 55px;
+  width: min(100%, 380px);
+}
+.partner-brand {
+  display: block;
+  width: fit-content;
   margin: auto;
+  font-family: 'Arial Black', Arial, sans-serif;
+  font-size: 30px;
+  font-weight: 950;
+  letter-spacing: -0.085em;
+  line-height: 1;
 }
-.owner-entry-form h2 {
-  font-size: 40px;
-  letter-spacing: -0.055em;
-  margin: 14px 0 20px;
+@media (max-width: 680px) {
+  .partner-brand {
+    font-size: 26px;
+  }
 }
-.owner-entry-form p {
-  line-height: 1.75;
-  font-size: 15px;
-  margin-bottom: 24px;
+.owner-entry-form h1 {
+  margin: 12px 0 32px;
+  font:
+    400 18px/1.4 Arial,
+    sans-serif;
+  text-align: center;
+  letter-spacing: normal;
 }
-.owner-entry-form .button {
-  width: 100%;
-  margin: 6px 0 20px;
-  justify-content: space-between;
+.partner-switch {
+  margin: 20px 0 0;
+  text-align: center;
 }
-.owner-entry-form .owner-subtle {
-  font-size: 12px;
+.partner-switch a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.owner-entry-form .field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.owner-entry-form .field span {
+  color: black;
+  font-weight: 600;
 }
 .owner-entry-form input {
   width: 100%;
   min-height: 48px;
-  background: #fffdf8;
-  border: 1px solid #9b846d;
-  border-radius: 7px;
+  background: white;
+  border: 1px solid #888;
+  border-radius: 8px;
   padding: 10px 12px;
 }
-.owner-entry-form .field {
-  margin-bottom: 18px;
+.owner-entry-form .button {
+  width: 100%;
+  margin-top: 6px;
+  justify-content: center;
+  background: black;
+  color: white;
+  border-radius: 8px;
 }
-.owner-entry-copy :focus-visible {
-  outline-color: #f6cc47;
+.owner-entry-form .button:hover {
+  background: #292929;
+}
+.owner-entry-form :focus-visible {
+  outline: 2px solid black;
+  outline-offset: 3px;
 }
 @media (min-width: 1500px) {
   .owner-workspace {
@@ -1071,12 +1055,6 @@
   }
   .owner-overview-grid {
     grid-template-columns: 1fr;
-  }
-  .owner-entry-copy {
-    padding-inline: 40px;
-  }
-  .owner-entry-form {
-    padding: 38px;
   }
 }
 @media (max-width: 760px) {
@@ -1360,39 +1338,6 @@
   .owner-footer > span:last-child {
     text-align: right;
   }
-  .owner-entry {
-    display: block;
-  }
-  .owner-entry-copy {
-    padding: 30px 25px 40px;
-  }
-  .owner-entry-copy > .owner-wordmark {
-    margin-bottom: 40px;
-  }
-  .owner-entry-copy h1 {
-    font-size: 66px;
-  }
-  .owner-entry-copy > p {
-    max-width: 380px;
-    font-size: 15px;
-  }
-  .owner-entry-features {
-    margin-top: 25px;
-    gap: 12px;
-    max-width: 270px;
-  }
-  .owner-entry-star {
-    font-size: 75px;
-    right: 17px;
-    bottom: 20px;
-  }
-  .owner-entry-form {
-    padding: 40px 25px;
-    max-width: 540px;
-  }
-  .owner-entry-form h2 {
-    font-size: 35px;
-  }
   .owner-portal .service-card {
     padding: 20px 17px;
   }
@@ -1633,4 +1578,37 @@ span.truck-badge {
   margin: 0;
   color: var(--owner-muted);
   font-size: 14px;
+}
+
+.partner-providers {
+  display: grid;
+  gap: 10px;
+}
+.partner-providers .button {
+  margin: 0;
+  background: white;
+  border: 1px solid #999;
+  color: black;
+}
+.partner-providers .button:hover {
+  background: #f5f5f5;
+}
+.partner-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 20px 0;
+  color: #555;
+  font-size: 14px;
+}
+.partner-divider::before,
+.partner-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #ddd;
+}
+.partner-message {
+  text-align: center;
+  margin-bottom: 20px;
 }

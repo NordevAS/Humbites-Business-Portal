@@ -1,4 +1,5 @@
 'use client';
+import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
   useCallback,
   useEffect,
@@ -6,10 +7,15 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { businessUrl, ownerRoute, permittedByUuid } from './business-url';
+import {
+  businessUrl,
+  ownerRoute,
+  permittedByUuid,
+  portalDestination,
+} from './business-url';
 import { businessTrucks } from './business-trucks';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Building2,
   Trash2,
@@ -110,18 +116,34 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     description: 'Kapasitet og arbeidsområde samlet på ett sted.',
   },
 };
-export function OwnerDashboard() {
+export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
   const pathname = usePathname();
-  const { user } = useOwnerSession();
+  const { user, checking } = useOwnerSession();
+  const router = useRouter();
+  const params = useSearchParams();
+  const destination = checking
+    ? null
+    : portalDestination(pathname, !!user, params.get('next'));
+  useEffect(() => {
+    if (destination) router.replace(destination);
+  }, [destination, router]);
+  if (destination) return null;
   return (
     <Dashboard
       key={pathname + ':' + (user?.id ?? 'guest')}
+      appleEnabled={appleEnabled}
       route={ownerRoute(pathname)}
     />
   );
 }
 
-function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
+function Dashboard({
+  route,
+  appleEnabled,
+}: {
+  appleEnabled: boolean;
+  route: ReturnType<typeof ownerRoute>;
+}) {
   const confirm = useConfirmation();
   const router = useRouter();
   const { reloadCatalogue, catalogue } = useDemo();
@@ -136,6 +158,9 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     fleet,
     setFleet,
   } = useOwnerSession();
+  const params = useSearchParams();
+  const registering = usePathname() === '/register';
+  const linking = params.get('confirm');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
@@ -356,15 +381,29 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     setSearch('');
     setTab('inbox');
   }
-  async function login(e?: React.FormEvent) {
-    e?.preventDefault();
+  async function authenticate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fields = new FormData(e.currentTarget);
     await action(async () => {
-      const result = await post<{ data: User }>('owner/login', {
-        email,
-        password,
-      });
-      setPassword('');
-      await startSession(result.data);
+      if (registering) {
+        await post('owner/register', {
+          firstName: String(fields.get('firstName')).trim(),
+          lastName: String(fields.get('lastName')).trim(),
+          email,
+          password,
+        });
+      }
+      try {
+        const result = await post<{ data: User }>('owner/login', {
+          email,
+          password,
+        });
+        setPassword('');
+        await startSession(result.data);
+      } catch (error) {
+        if (!registering) throw error;
+        router.replace('/login?registered=1');
+      }
     });
   }
   function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
@@ -406,7 +445,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
       if (deleting) {
         await api(base, { method: 'DELETE', body: '{}' });
         setFleet(null);
-        router.replace(businessUrl(selectedBusiness) ?? '/eier');
+        router.replace(businessUrl(selectedBusiness) ?? '/portal');
       } else {
         await api(base, {
           method: 'PATCH',
@@ -450,7 +489,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
         items.filter((item) => item.id !== selectedBusiness.id),
       );
       reloadCatalogue();
-      router.replace('/eier');
+      router.replace('/portal');
     });
   }
   function openBusinessForm() {
@@ -485,7 +524,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
       await post('owner/logout', {});
       setCreatingTruck(false);
       clearSession();
-      router.replace('/eier');
+      router.replace('/login');
 
       setBookings([]);
       setOverview(null);
@@ -597,67 +636,105 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   if (!user)
     return (
       <main id="main" className="owner-entry owner-portal">
-        <div className="owner-entry-copy">
-          <Link href="/" className="owner-wordmark">
-            humbites<span>.</span>
-          </Link>
-          <span className="owner-kicker">FOR DEG SOM SERVERER</span>
-          <h1>
-            Mer smak.
-            <br />
-            <em>Mindre styr.</em>
-          </h1>
-          <p>
-            Et eget sted for trucken din. Hold orden på forespørsler, planlegg
-            dagene og gjør menyen klar for neste samling.
-          </p>
-          <div className="owner-entry-features">
-            <span>
-              <Inbox size={20} /> Forespørsler på ett sted
-            </span>
-            <span>
-              <CalendarDays size={20} /> Kalender på dine premisser
-            </span>
-            <span>
-              <UtensilsCrossed size={20} /> En meny som frister
-            </span>
-          </div>
-          <span className="owner-entry-star" aria-hidden="true">
-            ✳
-          </span>
-        </div>
         <div className="owner-entry-form">
-          {notices}
-          <form onSubmit={login}>
-            <span className="owner-kicker">VELKOMMEN TILBAKE</span>
-            <h2>Logg inn.</h2>
-            <label className="field">
-              <span>E-post</span>
-              <input
-                required
-                autoComplete="username"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+          <Link href="/" className="partner-brand">
+            Humbites
+          </Link>
+          {linking === 'google' || (appleEnabled && linking === 'apple') ? (
+            <ConfirmLink provider={linking} />
+          ) : (
+            <>
+              <h1>
+                {registering
+                  ? 'Registrer deg som bedriftspartner'
+                  : 'Logg inn som bedriftspartner'}
+              </h1>
+              {notices}
+              {params.has('registered') && (
+                <p role="status" className="partner-message">
+                  Kontoen er opprettet. Logg inn for å fortsette.
+                </p>
+              )}
+              <SocialLogin
+                appleEnabled={appleEnabled}
+                status={params.get('social')}
+                busy={busy}
               />
-            </label>
-            <label className="field">
-              <span>Passord</span>
-              <input
-                required
-                autoComplete="current-password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
-            <button disabled={busy} className="button button-primary">
-              {busy ? 'Logger inn …' : 'Logg inn'}
-            </button>
-            <p className="owner-subtle">
-              Logg inn for å opprette eller administrere en bedrift.
-            </p>
-          </form>
+              <form onSubmit={authenticate}>
+                {registering && (
+                  <>
+                    <label className="field">
+                      <span>Fornavn</span>
+                      <input
+                        required
+                        name="firstName"
+                        autoComplete="given-name"
+                        maxLength={75}
+                        pattern=".*\S.*"
+                      />
+                    </label>
+                    <label className="field">
+                      <span>Etternavn</span>
+                      <input
+                        required
+                        name="lastName"
+                        autoComplete="family-name"
+                        maxLength={75}
+                        pattern=".*\S.*"
+                      />
+                    </label>
+                  </>
+                )}
+                <label className="field">
+                  <span>E-post</span>
+                  <input
+                    required
+                    autoComplete="username"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </label>
+                <label className="field">
+                  <span>{registering ? 'Passord (6–64 tegn)' : 'Passord'}</span>
+                  <input
+                    required
+                    autoComplete={
+                      registering ? 'new-password' : 'current-password'
+                    }
+                    minLength={registering ? 6 : undefined}
+                    maxLength={registering ? 64 : undefined}
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </label>
+                <button disabled={busy} className="button">
+                  {registering
+                    ? busy
+                      ? 'Oppretter konto …'
+                      : 'Opprett konto'
+                    : busy
+                      ? 'Logger inn …'
+                      : 'Logg inn'}
+                </button>
+              </form>
+              <p className="partner-switch">
+                {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
+                <Link
+                  href={registering ? '/login' : '/register'}
+                  onClick={(event) => {
+                    if (busy) return event.preventDefault();
+                    setPassword('');
+                    setError('');
+                    setNotice('');
+                  }}
+                >
+                  {registering ? 'Logg inn' : 'Registrer deg'}
+                </Link>
+              </p>
+            </>
+          )}
         </div>
       </main>
     );

@@ -40,7 +40,7 @@ export function MyRequests() {
         <Link href="/foodtrucks" className="button button-primary">
           Lag en ny forespørsel
         </Link>
-        <Link href="/eier" className="button button-secondary">
+        <Link href="/portal" className="button button-secondary">
           Åpne eierdemo
         </Link>
         <button

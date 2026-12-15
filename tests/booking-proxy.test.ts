@@ -32,6 +32,7 @@ function request(
   });
 }
 async function environment(run: () => Promise<void>) {
+  const appleFlag = process.env.APPLE_LOGIN_ENABLED;
   const mode = process.env.HUMBITES_MODE,
     bed = process.env.BED_API_URL,
     site = process.env.SITE_URL,
@@ -48,6 +49,8 @@ async function environment(run: () => Promise<void>) {
     else process.env.BED_API_URL = bed;
     if (site === undefined) delete process.env.SITE_URL;
     else process.env.SITE_URL = site;
+    if (appleFlag === undefined) delete process.env.APPLE_LOGIN_ENABLED;
+    else process.env.APPLE_LOGIN_ENABLED = appleFlag;
     globalThis.fetch = fetcher;
   }
 }
@@ -498,3 +501,156 @@ test('truck management requires an owner and an individual truck', () => {
     assert.equal(resolveTarget(method, 'owner/businesses/12/trucks'), null);
   }
 });
+
+test('partner registration sends only account fields and keeps BED user data private', async () =>
+  environment(async () => {
+    const account = {
+      firstName: 'Ola',
+      lastName: 'Nordmann',
+      email: 'ola@example.test',
+      password: 'test-only',
+    };
+    let status = 201;
+    globalThis.fetch = async (input, options) => {
+      if (String(input).endsWith('/auth/csrf'))
+        return Response.json(
+          { csrfToken: 'token' },
+          { headers: { 'Set-Cookie': 'connect.sid=initial; Path=/' } },
+        );
+      assert.ok(String(input).endsWith('/auth'));
+      assert.equal(options?.method, 'POST');
+      const headers = new Headers(options.headers);
+      assert.equal(headers.get('cookie'), 'connect.sid=initial');
+      assert.equal(headers.get('x-csrf-token'), 'token');
+      assert.deepEqual(JSON.parse(String(options.body)), account);
+      return Response.json({ password: 'private' }, { status });
+    };
+    const register = () =>
+      POST(
+        request('owner/register', { ...account, role: 'admin' }),
+        context('owner/register'),
+      );
+    const created = await register();
+    assert.equal(created.status, 201);
+    assert.deepEqual(await created.json(), { created: true });
+    status = 400;
+    const rejected = await register();
+    assert.equal(rejected.status, 400);
+    assert.match(await rejected.text(), /REGISTRATION_FAILED/);
+  }));
+
+for (const provider of ['google', 'apple']) {
+  test(
+    provider +
+      ' uses a temporary session, then installs only a rotated owner session',
+    async () =>
+      environment(async () => {
+        const site = 'https://portal.example.test';
+        process.env.SITE_URL = site;
+        process.env.APPLE_LOGIN_ENABLED = 'true';
+        const agent = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)';
+        const prefix = 'owner/social/' + provider;
+        const callback = prefix + '/callback';
+        const apple = provider === 'apple';
+        const url = apple
+          ? 'https://appleid.apple.com/auth/authorize'
+          : 'https://accounts.google.com/o/oauth2/v2/auth';
+        const options = {
+          method: 'POST',
+          headers: { Origin: site, 'user-agent': agent },
+        };
+        globalThis.fetch = async (input, init) => {
+          const path = new URL(String(input)).pathname;
+          if (path.endsWith('/csrf'))
+            return Response.json(
+              { csrfToken: 'csrf' },
+              { headers: { 'set-cookie': 'connect.sid=temp; HttpOnly' } },
+            );
+          const headers = new Headers(init?.headers);
+          assert.equal(headers.get('cookie'), 'connect.sid=temp');
+          assert.equal(headers.get('x-csrf-token'), 'csrf');
+          if (path.endsWith('/start')) return Response.json({ url });
+          assert.ok(path.endsWith('/finish'));
+          const body = JSON.parse(String(init?.body));
+          assert.equal(body.provider, provider);
+          assert.equal(body.code, 'one-time');
+          assert.equal(body.state, 'state');
+          return new Response(null, {
+            status: 204,
+            headers: { 'set-cookie': 'connect.sid=owner; HttpOnly' },
+          });
+        };
+        const base = site + '/api/booking/';
+        const started = await POST(
+          new NextRequest(base + prefix + '/start', options),
+          context(prefix + '/start'),
+        );
+        assert.equal(started.headers.get('location'), url);
+        const temp = started.cookies.get('__Host-humbites_social_' + provider)!;
+        assert.equal(temp.sameSite, apple ? 'none' : 'lax');
+        assert.ok(temp.httpOnly && temp.secure);
+        const finish = async (params: string, cookie: string) => {
+          const req = new NextRequest(
+            base + callback + (apple ? '' : '?' + params),
+            {
+              method: apple ? 'POST' : 'GET',
+              headers: {
+                cookie,
+                'user-agent': agent,
+                'sec-fetch-site': 'cross-site',
+              },
+              body: apple ? params : undefined,
+            },
+          );
+          return (apple ? POST : GET)(req, context(callback));
+        };
+        const cookie = temp.name + '=' + encodeURIComponent(temp.value);
+        const cancelled = await finish('error=access_denied', cookie);
+        assert.equal(
+          cancelled.headers.get('location'),
+          site + '/login?social=cancelled',
+        );
+        assert.ok(!cancelled.cookies.get('humbites_owner_session'));
+        const expired = await finish('code=one-time&state=state', '');
+        assert.equal(
+          expired.headers.get('location'),
+          site + '/login?social=expired',
+        );
+        const completed = await finish('code=one-time&state=state', cookie);
+        assert.equal(completed.headers.get('location'), site + '/portal');
+        assert.equal(
+          completed.cookies.get('humbites_owner_session')?.value,
+          'connect.sid=owner',
+        );
+        assert.equal(completed.cookies.get(temp.name)?.maxAge, 0);
+      }),
+  );
+}
+
+test('Apple stays off by default and requires HTTPS and an Apple device when enabled', async () =>
+  environment(async () => {
+    const site = 'https://portal.example.test';
+    process.env.SITE_URL = site;
+    delete process.env.APPLE_LOGIN_ENABLED;
+    let calls = 0;
+    globalThis.fetch = async () => {
+      calls++;
+      return new Response(null, { status: 503 });
+    };
+    const start = (agent: string) =>
+      POST(
+        request('owner/social/apple/start', {}, { 'user-agent': agent }),
+        context('owner/social/apple/start'),
+      );
+    await start('Mozilla/5.0 (Macintosh; Intel Mac OS X)');
+    process.env.APPLE_LOGIN_ENABLED = 'true';
+    await start('Mozilla/5.0 (Windows NT 10.0)');
+    await start('Mozilla/5.0 (Linux; Android 14)');
+    process.env.SITE_URL = origin;
+    await start('Mozilla/5.0 (iPad; CPU OS 17)');
+    assert.equal(calls, 0);
+    process.env.SITE_URL = site;
+    await start('Mozilla/5.0 (Macintosh; Intel Mac OS X)');
+    await start('Mozilla/5.0 (iPad; CPU OS 17)');
+    assert.equal(calls, 2);
+  }));

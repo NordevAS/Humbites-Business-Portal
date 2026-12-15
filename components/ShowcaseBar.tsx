@@ -11,7 +11,8 @@ export function ShowcaseBar() {
   const confirm = useConfirmation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  if (!showcase || pathname.startsWith('/eier')) return null;
+  if (!showcase || /^\/(login|register|portal)(?:\/|$)/.test(pathname))
+    return null;
   async function reset() {
     if (
       busy ||

@@ -253,7 +253,7 @@ export function Receipt({ id }: { id: string }) {
           </p>
           <Link
             className="button button-secondary"
-            href={`/eier?truck=${booking.foodtruckId}`}
+            href={`/portal?truck=${booking.foodtruckId}`}
           >
             Behandle i eierdemoen
           </Link>

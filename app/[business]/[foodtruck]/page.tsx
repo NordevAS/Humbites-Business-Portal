@@ -1,1 +1,1 @@
-export { default, metadata } from '../../eier/page';
+export { default } from '../page';
