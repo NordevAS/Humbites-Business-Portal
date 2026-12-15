@@ -1,10 +1,13 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { ChevronDown } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
 
 const formFor = (initial: Settings | null) => ({
+  faq: initial?.faq ?? [],
   enabled: initial?.enabled ?? false,
   maxGuests: initial ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
@@ -29,15 +32,18 @@ export function SettingsForm({
 }) {
   const confirm = useConfirmation();
   const incoming = JSON.stringify(formFor(initial));
-  const incomingSeen = useRef(incoming);
+  const [incomingSeen, setIncomingSeen] = useState(incoming);
   const [form, setForm] = useState(() => formFor(initial));
+  const [collapsed, setCollapsed] = useState<number[]>([]);
   const [baseline, setBaseline] = useState(incoming);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const dirty = JSON.stringify(form) !== baseline;
   const callbacks = useRef({ onDirtyChange, onBusyChange });
-  callbacks.current = { onDirtyChange, onBusyChange };
+  useEffect(() => {
+    callbacks.current = { onDirtyChange, onBusyChange };
+  }, [onDirtyChange, onBusyChange]);
   useEffect(() => {
     onDirtyChange?.(dirty);
   }, [dirty, onDirtyChange]);
@@ -51,19 +57,31 @@ export function SettingsForm({
     },
     [],
   );
-  useEffect(() => {
-    if (incomingSeen.current !== incoming) {
-      incomingSeen.current = incoming;
-      if (!dirty) {
-        setForm(JSON.parse(incoming));
-        setBaseline(incoming);
-      }
+  if (incomingSeen !== incoming) {
+    setIncomingSeen(incoming);
+    if (!dirty) {
+      setCollapsed([]);
+      setForm(JSON.parse(incoming));
+      setBaseline(incoming);
     }
-  }, [incoming, dirty]);
-  const field = (key: keyof typeof form, value: string | boolean) => {
+  }
+  const field = <K extends keyof typeof form>(
+    key: K,
+    value: (typeof form)[K],
+  ) => {
     setSaved(false);
     setForm((current) => ({ ...current, [key]: value }));
   };
+  function moveCategory(index: number, offset: number) {
+    const next = form.faq.slice();
+    [next[index], next[index + offset]] = [next[index + offset], next[index]];
+    setCollapsed((indices) =>
+      indices.map((i) =>
+        i === index ? index + offset : i === index + offset ? index : i,
+      ),
+    );
+    field('faq', next);
+  }
   const lines = (value: string) =>
     value
       .split('\n')
@@ -119,6 +137,10 @@ export function SettingsForm({
           .split(',')
           .map((x) => x.trim())
           .filter(Boolean),
+        faq: form.faq.map(({ category, text }) => ({
+          category: category.trim(),
+          text: text.trim(),
+        })),
         practicalInfo: lines(form.practical),
       };
       const result = await api<{ data: Settings }>(path, {
@@ -239,6 +261,109 @@ export function SettingsForm({
             onChange={(e) => field('practical', e.target.value)}
           />
         </label>
+        <section className="faq-editor">
+          <h3>Ofte stilte spørsmål (FAQ)</h3>
+          <p>
+            Klikk på teksten for å redigere. Pilen skjuler svaret bare her i
+            redigeringsvisningen.
+          </p>
+          {form.faq.map((item, i) => {
+            const expanded = !collapsed.includes(i);
+            const expand = () =>
+              setCollapsed((indices) => indices.filter((index) => index !== i));
+            const update = (patch: Partial<typeof item>) =>
+              field(
+                'faq',
+                form.faq.map((row, index) =>
+                  index === i ? { ...row, ...patch } : row,
+                ),
+              );
+            return (
+              <div key={i} className="faq-entry">
+                <input
+                  className="faq-title"
+                  aria-label={`Spørsmål ${i + 1}`}
+                  required
+                  maxLength={100}
+                  placeholder="Skriv et spørsmål"
+                  value={item.category}
+                  onFocus={expand}
+                  onChange={(e) => update({ category: e.target.value })}
+                />
+                <button
+                  type="button"
+                  className="faq-toggle"
+                  aria-label={`${expanded ? 'Skjul' : 'Vis'} svar på spørsmål ${i + 1}`}
+                  aria-expanded={expanded}
+                  onClick={() =>
+                    expanded
+                      ? setCollapsed((indices) => [...indices, i])
+                      : expand()
+                  }
+                >
+                  <ChevronDown aria-hidden="true" size={22} />
+                </button>
+                <div className="faq-details" hidden={!expanded}>
+                  <textarea
+                    aria-label={`Svar ${i + 1}`}
+                    required
+                    rows={1}
+                    maxLength={2000}
+                    placeholder="Skriv et svar"
+                    value={item.text}
+                    onInvalid={() => {
+                      // Reveal the required field before the browser focuses it.
+                      if (!expanded) flushSync(expand);
+                    }}
+                    onChange={(e) => update({ text: e.target.value })}
+                  />
+                  <div className="faq-actions">
+                    <button
+                      type="button"
+                      disabled={!i}
+                      onClick={() => moveCategory(i, -1)}
+                    >
+                      ↑ Flytt opp
+                    </button>
+                    <button
+                      type="button"
+                      disabled={i === form.faq.length - 1}
+                      onClick={() => moveCategory(i, 1)}
+                    >
+                      ↓ Flytt ned
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCollapsed((indices) =>
+                          indices
+                            .filter((index) => index !== i)
+                            .map((index) => (index > i ? index - 1 : index)),
+                        );
+                        field(
+                          'faq',
+                          form.faq.filter((_, j) => j !== i),
+                        );
+                      }}
+                    >
+                      Fjern spørsmål
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <div className="faq-actions">
+            <button
+              type="button"
+              onClick={() =>
+                field('faq', [...form.faq, { category: '', text: '' }])
+              }
+            >
+              + Legg til spørsmål
+            </button>
+          </div>
+        </section>
       </fieldset>
       <p className="schedule-help">
         Rigg før servering og rydding etterpå reserverer tid rundt oppdraget.

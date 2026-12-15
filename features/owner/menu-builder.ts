@@ -29,7 +29,12 @@ export type Group = {
   type: keyof typeof kinds;
   min: number;
   max: number | null;
-  options: { name: string; names?: MenuTexts; priceMinor: number }[];
+  options: {
+    name: string;
+    names?: MenuTexts;
+    max?: number;
+    priceMinor: number;
+  }[];
 };
 export type MenuPlan = {
   basePriceMinor: number;
@@ -118,6 +123,21 @@ export function validate(group: Group) {
     (max !== null && (!Number.isSafeInteger(max) || max < 1 || min > max))
   )
     throw Error('Kontroller minimum og maksimum.');
+  if (
+    options.some(
+      (o) =>
+        o.max !== undefined &&
+        (type !== 'quantity' || !Number.isSafeInteger(o.max) || o.max < 1),
+    )
+  )
+    throw Error('Maks per rett må være et heltall på minst 1.');
+  if (
+    type === 'quantity' &&
+    options.reduce((sum, o) => sum + (o.max ?? Infinity), 0) < min
+  )
+    throw Error(
+      'Maksgrensene per rett er for lave til å nå minimum for gruppen.',
+    );
   if (type === 'multiple' && (max ?? min) > options.length)
     throw Error('Legg til flere alternativer eller reduser antall valg.');
 }
@@ -137,7 +157,9 @@ export function preview(
       );
       const count = counts.reduce((a, b) => a + b, 0);
       const valid =
-        count >= group.min && (group.max === null || count <= group.max);
+        group.options.every((o, j) => counts[j] <= (o.max ?? Infinity)) &&
+        count >= group.min &&
+        (group.max === null || count <= group.max);
       group.options.forEach((o, j) => {
         if (group.type === 'quantity') fixed += o.priceMinor * counts[j];
         else perPerson += o.priceMinor * counts[j];

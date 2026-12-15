@@ -654,3 +654,22 @@ test('Apple stays off by default and requires HTTPS and an Apple device when ena
     await start('Mozilla/5.0 (iPad; CPU OS 17)');
     assert.equal(calls, 2);
   }));
+
+test('only owner PATCH is routed for image ordering', () => {
+  const path = 'owner/businesses/1/trucks/2/media/images/order';
+  assert.deepEqual(resolveTarget('PATCH', path), {
+    auth: 'owner',
+    path: 'me/businesses/1/foodtrucks/2/images/order',
+  });
+  assert.equal(resolveTarget('GET', path), null);
+});
+
+test('editing a business requires owner authentication and one numeric ID', () => {
+  assert.deepEqual(resolveTarget('PATCH', 'owner/businesses/15'), {
+    path: 'me/businesses/15',
+    auth: 'owner',
+  });
+  for (const suffix of ['', '/0', '/-1', '/undefined', '/15/all']) {
+    assert.equal(resolveTarget('PATCH', 'owner/businesses' + suffix), null);
+  }
+});

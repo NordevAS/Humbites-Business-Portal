@@ -91,6 +91,22 @@ export function TruckProfile({ truck }: { truck: FoodTruck }) {
               forespørsel er ikke en bekreftet booking.
             </p>
           </section>
+          {!!truck.faq?.length && (
+            <section className="practical-section">
+              <h2>Ofte stilte spørsmål</h2>
+              {truck.faq.map(({ category, text }, i) => (
+                <details
+                  key={i}
+                  style={{ overflowWrap: 'anywhere', paddingBlock: 12 }}
+                >
+                  <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+                    {category}
+                  </summary>
+                  <p style={{ whiteSpace: 'pre-wrap' }}>{text}</p>
+                </details>
+              ))}
+            </section>
+          )}
           <section id="kart" className="map-section">
             <span className="eyebrow">FRA TRUCK TIL ARRANGEMENT</span>
             <h2>Hvor skal dere samles?</h2>

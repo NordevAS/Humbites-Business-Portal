@@ -28,7 +28,7 @@ const icons = {
   quantity: Hash,
   automatic: CheckCheck,
 };
-const blank = { name: '', price: '0', names: {} as MenuTexts };
+const blank = { max: '', name: '', price: '0', names: {} as MenuTexts };
 export function ChoiceGroupForm({
   initial,
   save,
@@ -52,7 +52,6 @@ export function ChoiceGroupForm({
     initial?.descriptions ?? {},
   );
   const [type, setType] = useState<Group['type']>(initial?.type ?? 'single');
-  const [required, setRequired] = useState(initial ? initial.min > 0 : true);
   const [limit, setLimit] = useState(
     initial?.max == null ||
       initial.type === 'single' ||
@@ -60,32 +59,20 @@ export function ChoiceGroupForm({
       ? ''
       : String(initial.max),
   );
-  const [unlimited, setUnlimited] = useState(!limit);
-  const [minimum, setMinimum] = useState(String(initial?.min || 1));
+  const [minimum, setMinimum] = useState(String(initial?.min ?? 0));
   const [options, setOptions] = useState(
     initial?.options.map((o) => ({
       name: o.name,
       names: o.names ?? {},
+      max: String(o.max ?? ''),
       price: kroner(o.priceMinor),
     })) ?? [blank],
   );
   const [message, setMessage] = useState('');
   const auto = type === 'automatic',
     single = type === 'single';
-  const min = auto
-    ? options.length
-    : !required
-      ? 0
-      : single
-        ? 1
-        : Number(minimum);
-  const max = auto
-    ? options.length
-    : single
-      ? 1
-      : unlimited
-        ? null
-        : Number(limit);
+  const min = auto ? options.length : Number(minimum);
+  const max = auto ? options.length : single ? 1 : limit ? Number(limit) : null;
   const moves = optionMoves(options);
   function moveOption(from: number, to: number) {
     if (to < 0) return;
@@ -121,6 +108,7 @@ export function ChoiceGroupForm({
               name: o.name.trim(),
               names: cleanTexts(o.names),
               priceMinor: amount(o.price),
+              ...(type === 'quantity' && o.max ? { max: Number(o.max) } : {}),
             })),
           };
           validate(group);
@@ -153,88 +141,66 @@ export function ChoiceGroupForm({
           />
         </label>
         <h3>Hvordan skal kunden velge?</h3>
-        {(Object.keys(kinds) as Group['type'][]).map((k) => {
-          const Icon = icons[k];
-          return (
-            <label key={k} className={s.kind}>
-              <Icon size={21} />
-              <span>
-                <strong>{kinds[k][0]}</strong>
-                <small>{kinds[k][1]}</small>
-              </span>
-              <input
-                type="radio"
-                name="kind"
-                checked={type === k}
-                onChange={() => setType(k)}
-              />
-            </label>
-          );
-        })}
+        <div className={s.kinds}>
+          {(Object.keys(kinds) as Group['type'][]).map((k) => {
+            const Icon = icons[k];
+            return (
+              <label key={k} className={s.kind}>
+                <Icon size={21} />
+                <span>
+                  <strong>{kinds[k][0]}</strong>
+                </span>
+                <input
+                  type="radio"
+                  name="kind"
+                  checked={type === k}
+                  onChange={() => {
+                    if (k === 'single' && Number(minimum) > 1) setMinimum('1');
+                    setType(k);
+                  }}
+                />
+              </label>
+            );
+          })}
+        </div>
+        <small>{kinds[type][1]}</small>
         {!auto && (
-          <>
-            <hr />
-            <label className={s.line}>
+          <div className={s.grid}>
+            <label>
+              Minimum {type === 'quantity' ? 'enheter totalt' : 'valg'}
               <input
-                type="checkbox"
-                checked={required}
-                onChange={(e) => setRequired(e.target.checked)}
+                type="number"
+                required
+                min={0}
+                max={single ? 1 : undefined}
+                value={minimum}
+                onChange={(e) => setMinimum(e.target.value)}
               />
-              Kunden må gjøre et valg
             </label>
             {!single && (
-              <>
-                <label className={s.line}>
-                  <input
-                    type="checkbox"
-                    checked={unlimited}
-                    onChange={(e) => {
-                      setUnlimited(e.target.checked);
-                      if (!limit)
-                        setLimit(String(Math.max(1, min, options.length)));
-                    }}
-                  />
-                  Ingen øvre begrensning
-                </label>
-                <div className={s.grid}>
-                  <label>
-                    Minimum antall {type === 'quantity' ? 'enheter' : 'valg'}
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      disabled={!required}
-                      value={required ? minimum : '0'}
-                      onChange={(e) => setMinimum(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Maksimum antall {type === 'quantity' ? 'enheter' : 'valg'}
-                    <input
-                      type="number"
-                      min={1}
-                      required
-                      disabled={unlimited}
-                      placeholder="Ubegrenset"
-                      value={unlimited ? '' : limit}
-                      onChange={(e) => setLimit(e.target.value)}
-                    />
-                  </label>
-                </div>
-              </>
+              <label>
+                Maks {type === 'quantity' ? 'enheter totalt' : 'valg'}
+                <input
+                  type="number"
+                  min={1}
+                  placeholder="Ubegrenset"
+                  value={limit}
+                  onChange={(e) => setLimit(e.target.value)}
+                />
+              </label>
             )}
-          </>
+          </div>
         )}
-        <section className={s.note}>
-          <small>Forhåndsvisning av valgregel</small>
-          <strong>{name || 'Ny valggruppe'}</strong>
-          {rule({ type, min, max })}
-        </section>
-        <h3>Alternativer</h3>
         <small>
-          Sett prisen til 0 for å inkludere alternativet. Ved lagring vises
-          inkluderte alternativer først. Bruk pilene til å sortere innenfor hver
-          prisgruppe.
+          {!auto && 'Minimum 0 gjør gruppen valgfri. '}
+          {rule({ type, min, max })}
+        </small>
+        <h3>Alternativer for {name.trim() || 'kunden'}</h3>
+        <small>
+          {type === 'quantity'
+            ? 'Legg inn én rett per rad. Maks per rett gjelder hele bestillingen. Tomt felt betyr ingen egen grense.'
+            : 'Legg inn én rett eller ett tilbehør per rad.'}{' '}
+          Pris 0 betyr inkludert. Inkluderte alternativer vises først.
         </small>
         {options.map((o, i) => (
           <div className={s.groupRow} key={i}>
@@ -260,12 +226,13 @@ export function ChoiceGroupForm({
                 <ArrowDown size={17} />
               </button>
             </div>
-            <div className={s.option}>
+            <div className={s.option} data-units={type === 'quantity'}>
               <label>
-                Navn
+                Alternativ {i + 1}
                 <input
                   required
                   maxLength={100}
+                  placeholder="F.eks. vegetarburger"
                   value={o.name}
                   onChange={(e) => patch(i, { name: e.target.value })}
                 />
@@ -279,6 +246,18 @@ export function ChoiceGroupForm({
                   onChange={(e) => patch(i, { price: e.target.value })}
                 />
               </label>
+              {type === 'quantity' && (
+                <label>
+                  Maks per rett
+                  <input
+                    type="number"
+                    min={1}
+                    placeholder="Ubegrenset"
+                    value={o.max}
+                    onChange={(e) => patch(i, { max: e.target.value })}
+                  />
+                </label>
+              )}
               <button
                 type="button"
                 disabled={options.length === 1}

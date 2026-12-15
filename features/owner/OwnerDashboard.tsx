@@ -1,4 +1,6 @@
 'use client';
+import { EditBusiness } from './EditBusiness';
+import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
   useCallback,
@@ -163,9 +165,17 @@ function Dashboard({
   const linking = params.get('confirm');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [businessFormKey, setBusinessFormKey] = useState(0);
   const businessDialog = useRef<HTMLDialogElement>(null);
 
   const selectedBusiness = permittedByUuid(businesses, route.business);
+  const pendingApproval = selectedBusiness?.approvedAt === null;
+  const approvalNotice = pendingApproval && (
+    <div className="business-approval" role="status">
+      <strong>Bedriften venter på godkjenning</strong>
+      Du kan legge til matvogner og gjøre klar menyen mens du venter.
+    </div>
+  );
   const business = selectedBusiness ? String(selectedBusiness.id) : '';
   const [creatingTruck, setCreatingTruck] = useState(false);
   const hasFleet = !!business && fleet?.business === business;
@@ -188,6 +198,9 @@ function Dashboard({
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [tab]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -419,7 +432,13 @@ function Dashboard({
   const truckActionDisabled =
     busy || loading || anyEditorBusy || hasUnsavedEditorChanges;
   const deactivated = routedTruck?.isDeactivated;
-  const bookable = !deactivated && !routedTruck?.isDraft && settings?.enabled;
+  const suspended = routedTruck?.isSuspended;
+  const bookable =
+    !suspended &&
+    !pendingApproval &&
+    !deactivated &&
+    !routedTruck?.isDraft &&
+    settings?.enabled;
 
   async function changeTruckState(
     change: 'activate' | 'deactivate' | 'delete',
@@ -432,7 +451,9 @@ function Dashboard({
       ? 'Matvognen fjernes fra portalen og skjules for kundene med én gang. Den slettes permanent etter 30 dager. Bedriften og de andre matvognene beholdes.'
       : disabling
         ? 'Kundene kan ikke lenger finne matvognen eller sende nye forespørsler. Du kan aktivere den igjen med de samme innstillingene.'
-        : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
+        : pendingApproval
+          ? 'Bedriften venter fortsatt på godkjenning.'
+          : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
     if (
       !(await confirm({
         title: `${verb} «${truckName}»?`,
@@ -514,7 +535,10 @@ function Dashboard({
         },
       );
       businessDialog.current?.close();
-      setBusinesses((current) => [...current, { ...data, foodtruckCount: 0 }]);
+      setBusinesses((current) => [
+        ...current,
+        { ...data, approvedAt: data.approvedAt ?? null, foodtruckCount: 0 },
+      ]);
       selectBusiness(data);
       setNotice(`${data.name} er opprettet.`);
     });
@@ -611,6 +635,39 @@ function Dashboard({
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
+  const requestToggle = settings && (
+    <button
+      type="button"
+      className="request-toggle"
+      disabled={
+        busy ||
+        loading ||
+        anyEditorBusy ||
+        hasUnsavedEditorChanges ||
+        !!suspended
+      }
+      onClick={() =>
+        void action(async () => {
+          const { data } = await api<{ data: Settings }>(
+            `${base}/booking-settings`,
+            {
+              method: 'PATCH',
+              body: JSON.stringify({ enabled: !settings.enabled }),
+            },
+          );
+          setSettings(data);
+          reloadCatalogue();
+          setNotice(
+            data.enabled
+              ? 'Forespørsler er slått på.'
+              : 'Forespørsler er slått av.',
+          );
+        })
+      }
+    >
+      {settings.enabled ? 'Slå av forespørsler' : 'Slå på forespørsler'}
+    </button>
+  );
   const notices = (
     <>
       {(error || sessionError) && (
@@ -778,6 +835,11 @@ function Dashboard({
                         ? '1 matvogn'
                         : `${item.foodtruckCount ?? '–'} matvogner`}
                     </span>
+                    {item.approvedAt === null && (
+                      <span className="business-approval">
+                        Venter på godkjenning
+                      </span>
+                    )}
                   </span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
@@ -798,58 +860,19 @@ function Dashboard({
           }}
           onClose={(event) => {
             event.currentTarget.querySelector('form')?.reset();
+            setBusinessFormKey((key) => key + 1);
           }}
         >
-          <form onSubmit={createBusiness}>
+          <form
+            onSubmit={createBusiness}
+            autoComplete="off"
+            onInput={() => {
+              if (error) setError('');
+            }}
+          >
             <h2 id="create-business-title">Opprett bedrift</h2>
-            <label className="field">
-              <span>Bedriftsnavn</span>
-              <input
-                name="name"
-                required
-                maxLength={50}
-                pattern=".*\S.*"
-                autoComplete="organization"
-              />
-            </label>
-            <label className="field">
-              <span>Organisasjonsnummer (9 sifre)</span>
-              <input
-                name="organizationNumber"
-                required
-                inputMode="numeric"
-                pattern="[0-9]{9}"
-                maxLength={9}
-              />
-            </label>
-            <label className="field">
-              <span>E-post</span>
-              <input
-                name="email"
-                required
-                type="email"
-                defaultValue={user.email}
-              />
-            </label>
-            <label className="field">
-              <span>Telefon med landskode</span>
-              <input
-                name="phoneNumber"
-                type="tel"
-                required
-                pattern="\+[1-9][0-9]{7,14}"
-                placeholder="+4791234567"
-                title="Bruk landskode og 8–15 sifre uten mellomrom"
-              />
-            </label>
-            {error && (
-              <div role="alert" className="service-banner error">
-                {error ===
-                'A business with this organization number already exists.'
-                  ? 'Organisasjonsnummeret er allerede registrert.'
-                  : error}
-              </div>
-            )}
+            <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
+            <BusinessFields key={businessFormKey} error={error} />
             <button className="button button-primary" disabled={busy}>
               {busy ? 'Oppretter …' : 'Opprett bedrift'}
             </button>
@@ -914,11 +937,30 @@ function Dashboard({
               <LogOut size={17} /> Logg ut
             </button>
           </header>
-          <h1>
-            {selectedBusiness.name ??
-              selectedBusiness.businessName ??
-              `Bedrift ${business}`}
-          </h1>
+          <div className="business-title-row">
+            <h1>
+              {selectedBusiness.name ??
+                selectedBusiness.businessName ??
+                `Bedrift ${business}`}
+            </h1>
+            <EditBusiness
+              key={business}
+              business={selectedBusiness}
+              disabled={busy || loading}
+              onSaved={(updated) => {
+                setBusinesses((current) =>
+                  current.map((item) =>
+                    String(item.id) === business
+                      ? { ...item, ...updated }
+                      : item,
+                  ),
+                );
+                setNotice('Bedriftsopplysningene er oppdatert.');
+                reloadCatalogue();
+              }}
+            />
+          </div>
+          {approvalNotice}
           {notices}
           {loading ? (
             <p role="status">Henter matvogner …</p>
@@ -945,7 +987,9 @@ function Dashboard({
                       <span className="business-details">
                         <strong>{item.name ?? `Matvogn ${item.id}`}</strong>
                         {item.city && <span>{item.city}</span>}
-                        {item.isDeactivated ? (
+                        {item.isSuspended ? (
+                          <span>Sperret av Humbites</span>
+                        ) : item.isDeactivated ? (
                           <span>Deaktivert</span>
                         ) : (
                           item.isDraft && <span>Utkast</span>
@@ -1068,9 +1112,16 @@ function Dashboard({
             <span className="owner-session">{user.email}</span>
           </div>
         </header>
+        {approvalNotice}
         {base && (
           <>
-            {routedTruck?.isDraft && !deactivated && (
+            {suspended && (
+              <div className="business-approval" role="status">
+                <strong>Matvognen er sperret av Humbites</strong>
+                Den er skjult for kunder. Bare Humbites kan oppheve sperren.
+              </div>
+            )}
+            {routedTruck?.isDraft && !deactivated && !suspended && (
               <div className="service-banner">
                 Utkast · Matvognen er ikke offentlig.
                 <button
@@ -1081,8 +1132,9 @@ function Dashboard({
                       if (
                         !(await confirm({
                           title: 'Publiser matvognen?',
-                          message:
-                            'Matvognen blir synlig i den offentlige katalogen.',
+                          message: pendingApproval
+                            ? 'Publisering av matvognen endrer ikke bedriftens godkjenningsstatus.'
+                            : 'Matvognen blir synlig i den offentlige katalogen.',
                           confirmLabel: 'Publiser',
                         }))
                       )
@@ -1107,19 +1159,27 @@ function Dashboard({
                 </button>
               </div>
             )}
-            <section className="owner-switcher" aria-label="Velg truck">
+            <section
+              className="owner-switcher"
+              aria-label="Status for forespørsler"
+            >
               <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
                 <i />
                 {loading
                   ? 'Henter status'
-                  : deactivated
-                    ? 'Matvognen er deaktivert'
-                    : routedTruck?.isDraft
-                      ? 'Utkast'
-                      : bookable
-                        ? 'Åpen for forespørsler'
-                        : 'Forespørsler er slått av'}
+                  : suspended
+                    ? 'Sperret av Humbites'
+                    : pendingApproval
+                      ? 'Venter på godkjenning av bedriften'
+                      : deactivated
+                        ? 'Matvognen er deaktivert'
+                        : routedTruck?.isDraft
+                          ? 'Utkast'
+                          : bookable
+                            ? 'Åpen for forespørsler'
+                            : 'Forespørsler er slått av'}
               </span>
+              {requestToggle}
             </section>
             <div className="owner-page-heading">
               <div>
@@ -1373,6 +1433,10 @@ function Dashboard({
                 )}
                 {tab === 'inbox' && (
                   <section>
+                    <div className="inbox-toggle">
+                      <strong>Nye forespørsler</strong>
+                      {requestToggle}
+                    </div>
                     <div className="owner-inbox-tools">
                       <form
                         onSubmit={(e) => {
@@ -1688,7 +1752,7 @@ function Dashboard({
                       {hasUnsavedEditorChanges && (
                         <p>Lagre eller forkast endringene først.</p>
                       )}
-                      {!routedTruck?.isDraft && (
+                      {!suspended && !routedTruck?.isDraft && (
                         <div>
                           <p>
                             {deactivated
