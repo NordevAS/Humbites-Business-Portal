@@ -1655,7 +1655,45 @@ span.truck-badge {
 .request-toggle:disabled, .faq-actions button:disabled {opacity:.5;cursor:default;}
 .faq-editor {margin-top:24px;display:grid;gap:12px;}
 .faq-editor :is(h3,p){margin:0;}
-.faq-entry {display:grid;gap:10px;padding:16px;border:1px solid #ded3c4;border-radius:14px;}
+.faq-editor, .faq-entry, .faq-details { min-width: 0; }
+.faq-editor { grid-template-columns: minmax(0, 1fr); }
+.faq-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  align-items: center;
+  padding: 14px 8px;
+  border-bottom: 1px solid #ded3c4;
+}
+.faq-entry :is(input, textarea) {
+  width: 100%;
+  padding: 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #53556e;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.faq-entry input.faq-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #27283f;
+  text-overflow: ellipsis;
+}
+.faq-entry :is(input, textarea):is(:hover, :focus) { outline: 1px solid #85869a; }
+.faq-details { grid-column: 1 / -1; }
+.faq-details textarea { field-sizing: content; resize: vertical; }
+.faq-details .faq-actions { margin-top: 12px; }
+.faq-toggle {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: none;
+  background: transparent;
+  color: #27283f;
+  cursor: pointer;
+}
+.faq-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
 .faq-actions {display:flex;flex-wrap:wrap;gap:8px;}
 .business-dialog .field { min-width: 0; gap: 7px; }
 .business-dialog .field > span:first-child { color: #182130; font-weight: 600; }
