@@ -27,3 +27,22 @@ export function createConfirmationGate() {
     },
   };
 }
+
+export function bookingCancellation(
+  language: string,
+  customer: string,
+  date: string,
+  time: string,
+) {
+  const english = /^en(?:-|$)/i.test(language);
+  return {
+    title: english ? 'Cancel booking?' : 'Avlyse booking?',
+    message: [customer, date, time].join(' · '),
+    confirmLabel: english ? 'Cancel booking' : 'Avlys booking',
+    keyword: english ? ('CANCEL' as const) : ('AVLYS' as const),
+  };
+}
+
+export function canConfirm(keyword: string | undefined, typed: string) {
+  return keyword === undefined || typed === keyword;
+}

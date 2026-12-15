@@ -50,6 +50,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { bookingCancellation } from '@/lib/confirmation';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
 import { useDemo } from '@/components/DemoProvider';
@@ -67,8 +68,9 @@ import { dateLabel } from '@/features/booking/QuoteSummary';
 import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm } from './TruckLocationForm';
+import { BookingAgenda } from './BookingAgenda';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
-import { SellerInbox } from './SellerInbox';
+import { SellerInbox, type InboxHandle } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
 import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
@@ -278,6 +280,8 @@ function Dashboard({
   // Separate generations prevent stale truck/filter responses from replacing current data.
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
+  const inboxHandle = useRef<InboxHandle>(null);
+  const [calendarRevision, setCalendarRevision] = useState(0);
   const actionRunning = useRef(false);
   const [payment, setPayment] = useState<{
     booking: BookingRecord;
@@ -623,24 +627,25 @@ function Dashboard({
     booking: BookingRecord,
     decision: 'accept' | 'decline' | 'cancel',
   ) {
-    const label = { accept: 'Godkjenne', decline: 'Avslå', cancel: 'Avlyse' }[
-      decision
-    ];
-    if (
-      busy ||
-      !(await confirm({
-        title: `${label} denne forespørselen?`,
-        message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
-        confirmLabel: {
-          accept: 'Ja, godkjenn',
-          decline: 'Ja, avslå',
-          cancel: 'Ja, avlys',
-        }[decision],
-      }))
-    )
-      return;
+    if (busy) return;
+    const approved = await confirm(
+      decision === 'cancel'
+        ? bookingCancellation(
+            document.documentElement.lang,
+            booking.contact.companyName || booking.contact.name,
+            booking.event.date,
+            booking.event.startTime,
+          )
+        : {
+            title: decision === 'accept' ? 'Godkjenne denne forespørselen?' : 'Avslå denne forespørselen?',
+            message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
+            confirmLabel: decision === 'accept' ? 'Ja, godkjenn' : 'Ja, avslå',
+          },
+    );
+    if (!approved) return;
     await action(async () => {
       await post(`${base}/bookings/${booking.id}/${decision}`, {});
+      setCalendarRevision((value) => value + 1);
       await refresh();
       setNotice('Forespørselen er oppdatert.');
     });
@@ -1917,6 +1922,7 @@ function Dashboard({
                   </section>
                 )}
                 <SellerInbox
+                  ref={inboxHandle}
                   key={base}
                   path={base + '/messages'}
                   refresh={messageRefresh}
@@ -1936,17 +1942,36 @@ function Dashboard({
                   onBusy={setEditorBusy}
                 />
                 {tab === 'calendar' && (
-                  <OpeningHoursEditor
-                    key={base}
-                    path={`${base}/booking-settings`}
-                    initial={settings}
-                    onDirtyChange={setDirty}
-                    onBusyChange={setEditorBusy}
-                    onSaved={() => {
-                      setNotice('Åpningstidene er lagret.');
-                      void loadCore().catch((e) => setError(errorMessage(e)));
-                    }}
-                  />
+                  <>
+                    <BookingAgenda
+                      key={base + '/bookings'}
+                      path={base + '/bookings'}
+                      revision={calendarRevision}
+                      busy={busy || anyEditorBusy}
+                      decide={decide}
+                      inspectPayment={inspectPayment}
+                      message={(id, name) => {
+                        void guard(() => {
+                          inboxHandle.current?.openThread(id, name);
+                          setTab('messages');
+                          setMobileMenuOpen(false);
+                          setNotice('');
+                          setPayment(null);
+                        });
+                      }}
+                    />
+                    <OpeningHoursEditor
+                      key={base}
+                      path={`${base}/booking-settings`}
+                      initial={settings}
+                      onDirtyChange={setDirty}
+                      onBusyChange={setEditorBusy}
+                      onSaved={() => {
+                        setNotice('Åpningstidene er lagret.');
+                        void loadCore().catch((e) => setError(errorMessage(e)));
+                      }}
+                    />
+                  </>
                 )}
                 {tab === 'settings' && (
                   <>
