@@ -1,5 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { Mail, MessageCircle, Phone, X } from 'lucide-react';
+import {
+  Mail,
+  MessageCircle,
+  Phone,
+  X,
+  Plus,
+  CalendarClock,
+  MapPin,
+  Users,
+  ReceiptText,
+  CreditCard,
+  ChevronRight,
+  NotebookPen,
+} from 'lucide-react';
 import { formatNok } from '@/domain';
 import type { BookingRecord } from '@/lib/booking/types';
 import { Status } from './BookingPresentation';
@@ -28,6 +41,13 @@ export function BookingPanel({
   close: () => void;
 }) {
   const { contact, event, quote, status, threadId } = booking;
+  const name = contact.companyName || contact.name;
+  const initials = name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('');
   const phone = contact.phone.replace(/[^+0-9]/g, '');
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -48,68 +68,124 @@ export function BookingPanel({
           <X size={18} />
         </button>
       </div>
-      <h3 tabIndex={-1} ref={heading}>
-        {contact.companyName || contact.name}
-      </h3>
-      {contact.companyName && contact.companyName !== contact.name && (
-        <span>{contact.name}</span>
-      )}
-      <strong>{time}</strong>
-      <span>
-        {event.location.label} · {event.guestCount}{' '}
-        {event.guestCount === 1 ? 'gjest' : 'gjester'}
-      </span>
-      <a href={'tel:' + phone}>
-        <Phone size={15} />
-        {contact.phone}
-      </a>
-      <a href={'mailto:' + contact.email}>
-        <Mail size={15} />
-        {contact.email}
-      </a>
-      <div className="agenda-panel-actions">
-        {threadId && (
-          <button
-            type="button"
-            className="button button-primary"
-            disabled={busy}
-            onClick={() => message(threadId, contact.name)}
-          >
-            <MessageCircle size={16} />
-            Send melding
-          </button>
-        )}
-        <a href={'sms:' + phone}>
-          <MessageCircle size={16} />
-          Send SMS
-        </a>
+      <div className="agenda-identity">
+        <span
+          className="agenda-monogram"
+          aria-hidden="true"
+          style={
+            {
+              '--identity': booking.customerColor || 'var(--hb-red)',
+            } as React.CSSProperties
+          }
+        >
+          {initials}
+        </span>
+        <div>
+          <h3 tabIndex={-1} ref={heading}>
+            {name}
+          </h3>
+          {name !== contact.name && <span>{contact.name}</span>}
+        </div>
       </div>
-      {event.notes && <div className="agenda-note">{event.notes}</div>}
-      <details>
-        <summary>Bestilling · {formatNok(quote.totalMinor)}</summary>
-        {quote.lines.map((line) => (
-          <div key={line.itemId}>
-            {quote.pricingModel !== 'rental-v1' && line.quantity + ' × '}
-            {line.name}
+      <div className="agenda-facts">
+        <strong>
+          <CalendarClock size={16} />
+          {time}
+        </strong>
+        <span>
+          <MapPin size={16} />
+          {event.location.label}
+        </span>
+        <span>
+          <Users size={16} />
+          {event.guestCount} {event.guestCount === 1 ? 'gjest' : 'gjester'}
+        </span>
+      </div>
+      <div className="agenda-contact">
+        <a href={'tel:' + phone}>
+          <Phone size={15} />
+          {contact.phone}
+        </a>
+        <a href={'mailto:' + contact.email}>
+          <Mail size={15} />
+          {contact.email}
+        </a>
+        <div className="agenda-panel-actions">
+          {threadId && (
+            <button
+              type="button"
+              className="agenda-primary"
+              disabled={busy}
+              onClick={() => message(threadId, contact.name)}
+            >
+              <MessageCircle size={15} />
+              Send melding
+            </button>
+          )}
+          <a href={'sms:' + phone}>
+            <MessageCircle size={15} />
+            Send SMS
+          </a>
+        </div>
+      </div>
+      {event.notes && (
+        <div className="agenda-note">
+          <NotebookPen size={15} aria-label="Merknad" />
+          <span>{event.notes}</span>
+        </div>
+      )}
+      <div className="agenda-purchase">
+        <details>
+          <summary>
+            <ReceiptText size={16} />
+            Bestilling
+            <strong>{formatNok(quote.totalMinor)}</strong>
+            <span className="agenda-toggle" aria-hidden="true">
+              <Plus size={16} />
+            </span>
+          </summary>
+          <div className="agenda-lines">
+            {quote.lines.map((line) => (
+              <div key={line.itemId}>
+                <span>
+                  {quote.pricingModel !== 'rental-v1' && line.quantity + ' × '}
+                  {line.name}
+                </span>
+                {quote.pricingModel !== 'rental-v1' && (
+                  <strong>{formatNok(line.lineTotalMinor)}</strong>
+                )}
+              </div>
+            ))}
+            {quote.rentalFeeMinor != null && (
+              <div>
+                Leie<strong>{formatNok(quote.rentalFeeMinor)}</strong>
+              </div>
+            )}
+            {quote.transportFeeMinor > 0 && (
+              <div>
+                Transport<strong>{formatNok(quote.transportFeeMinor)}</strong>
+              </div>
+            )}
+            <small>Referanse {booking.id}</small>
           </div>
-        ))}
-        <small>Referanse {booking.id}</small>
-      </details>
-      <button
-        type="button"
-        className="owner-payment-link"
-        disabled={busy}
-        onClick={() => void inspectPayment(booking)}
-      >
-        Betalingsstatus
-      </button>
+        </details>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void inspectPayment(booking)}
+        >
+          <CreditCard size={16} />
+          Betalingsstatus
+          <ChevronRight size={16} />
+        </button>
+      </div>
       <div className="agenda-panel-actions">
         {status === 'PENDING' && (
           <>
             <button
               type="button"
               disabled={busy}
-              className="button button-primary"
+              className="agenda-primary"
               onClick={() => void decide(booking, 'accept')}
             >
               Godkjenn

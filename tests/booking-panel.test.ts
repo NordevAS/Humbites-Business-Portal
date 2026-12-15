@@ -81,3 +81,11 @@ test('pending bookings can be decided and terminal bookings have no status actio
   for (const status of ['CANCELLED', 'DECLINED'] as const)
     assert.doesNotMatch(panel(status), /Godkjenn|Avslå<|Avlys booking/);
 });
+
+test('order summary keeps the total visible and the reference inside the disclosure', () => {
+  const html = panel('ACCEPTED');
+  assert.match(
+    html,
+    /<details><summary>.*Bestilling.*150.*kr.*agenda-toggle.*<\/summary>.*Referanse b1.*<\/details>/,
+  );
+});
