@@ -1,5 +1,15 @@
 import { useState } from 'react';
-import { ArrowUp, ArrowDown, Copy, Trash2, Eye, EyeOff } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowDown,
+  Pencil,
+  Plus,
+  Save,
+  Copy,
+  Trash2,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import { formatNok } from '@/domain';
@@ -137,90 +147,122 @@ export function MenuBuilder({
     );
   return (
     <div className={s.builder}>
-      <fieldset disabled={busy} className={s.panel}>
-        <h2>Pris per oppdrag</h2>
-        <small>
-          Serviceavgift til Humbites ·{' '}
-          {(commissionBps / 100).toLocaleString('nb-NO')} % av oppdragsprisen.
-          Av {formatNok(100000)} beholder bedriften{' '}
-          {formatNok(100000 - commissionBps * 10)} etter avgiften.
-        </small>
-        <div className={s.grid}>
-          <label>
-            Pris per person (NOK)
-            <input
-              inputMode="decimal"
-              value={price}
-              onChange={(e) => {
-                setPrice(e.target.value);
-                setNotice('');
-                onDirty(
-                  e.target.value !== kroner(plan.basePriceMinor) ||
-                    minimum !== savedMinimum,
-                );
-              }}
-            />
-          </label>
-          <label>
-            Minstepris per oppdrag (NOK)
-            <input
-              inputMode="decimal"
-              placeholder="0"
-              value={minimum}
-              onChange={(e) => {
-                setMinimum(e.target.value);
-                setNotice('');
-                onDirty(
-                  e.target.value !== savedMinimum ||
-                    price !== kroner(plan.basePriceMinor),
-                );
-              }}
-            />
-          </label>
-        </div>
-        <small>
-          Minsteprisen inkluderer leie, transport og rigg. Kunden betaler minst
-          dette beløpet. Sett prisen til 0 for å slå av minsteprisen.
-        </small>
-        {!!fixedFeeMinor && (
+      <fieldset disabled={busy}>
+        <section className={s.panel}>
+          <h2>Pris per oppdrag</h2>
           <small>
-            Den tidligere leieprisen er tatt med i forslaget. Lagre priser for å
-            samle beløpet i minsteprisen.
+            Serviceavgift til Humbites ·{' '}
+            {(commissionBps / 100).toLocaleString('nb-NO')} % av oppdragsprisen.
+            Av {formatNok(100000)} beholder bedriften{' '}
+            {formatNok(100000 - commissionBps * 10)} etter avgiften.
           </small>
-        )}
-        <PricingExample price={price} minimum={minimum} plan={plan} />
-        <div className={s.actions}>
-          <button
-            className={s.primary}
-            disabled={!priceChanged && !fixedFeeMinor}
-            onClick={() => persist(groups)}
-          >
-            Lagre priser
-          </button>
-          {priceChanged && (
-            <button
-              onClick={() => {
-                setPrice(kroner(plan.basePriceMinor));
-                setMinimum(savedMinimum);
-                onDirty(false);
-                setError('');
-              }}
-            >
-              Avbryt
-            </button>
+          <div className={s.grid}>
+            <label>
+              Pris per person (NOK)
+              <input
+                inputMode="decimal"
+                value={price}
+                onChange={(e) => {
+                  setPrice(e.target.value);
+                  setNotice('');
+                  onDirty(
+                    e.target.value !== kroner(plan.basePriceMinor) ||
+                      minimum !== savedMinimum,
+                  );
+                }}
+              />
+            </label>
+            <label>
+              Minstepris per oppdrag (NOK)
+              <input
+                inputMode="decimal"
+                placeholder="0"
+                value={minimum}
+                onChange={(e) => {
+                  setMinimum(e.target.value);
+                  setNotice('');
+                  onDirty(
+                    e.target.value !== savedMinimum ||
+                      price !== kroner(plan.basePriceMinor),
+                  );
+                }}
+              />
+            </label>
+          </div>
+          <small>
+            Minsteprisen inkluderer leie, transport og rigg. Kunden betaler
+            minst dette beløpet. Sett prisen til 0 for å slå av minsteprisen.
+          </small>
+          {!!fixedFeeMinor && (
+            <small>
+              Den tidligere leieprisen er tatt med i forslaget. Lagre priser for
+              å samle beløpet i minsteprisen.
+            </small>
           )}
-        </div>
-        {error && <p role="alert">{error}</p>}
-        {notice && <small role="status">{notice}</small>}
-        <hr />
-        <h2>Valggrupper</h2>
-        {!groups.length && (
-          <small>
-            Samle retter, tilbehør eller tjenester i grupper og bestem hvordan
-            kunden kan velge.
-          </small>
-        )}
-        <fieldset disabled={priceChanged}>
+          <PricingExample price={price} minimum={minimum} plan={plan} />
+          <div className={s.actions}>
+            <button
+              className={s.primary}
+              disabled={!priceChanged && !fixedFeeMinor}
+              onClick={() => persist(groups)}
+            >
+              <Save size={16} /> Lagre priser
+            </button>
+            {priceChanged && (
+              <button
+                onClick={() => {
+                  setPrice(kroner(plan.basePriceMinor));
+                  setMinimum(savedMinimum);
+                  onDirty(false);
+                  setError('');
+                }}
+              >
+                Avbryt
+              </button>
+            )}
+          </div>
+          {error && <p role="alert">{error}</p>}
+          {notice && <small role="status">{notice}</small>}
+        </section>
+        <fieldset className={s.panel} disabled={priceChanged}>
+          <div className={s.between}>
+            <h2>
+              Valggrupper <span className={s.count}>{groups.length}</span>
+            </h2>
+            <div className={s.actions}>
+              <button className={s.primary} onClick={() => edit(groups.length)}>
+                <Plus size={17} /> Opprett valggruppe
+              </button>
+              <button aria-expanded={show} onClick={() => setShow(!show)}>
+                <Eye size={17} />{' '}
+                {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
+              </button>
+            </div>
+          </div>
+          {show && (
+            <MenuPreview
+              commissionBps={commissionBps}
+              plan={{
+                ...plan,
+                minimumTotalMinor: Math.max(
+                  plan.minimumTotalMinor ?? 0,
+                  fixedFeeMinor,
+                ),
+              }}
+            />
+          )}
+          {priceChanged && (
+            <small>
+              Lagre eller avbryt prisendringene før du redigerer menyen.
+            </small>
+          )}
+          {!groups.length && (
+            <small>
+              Samle retter, tilbehør eller tjenester i grupper og bestem hvordan
+              kunden kan velge.
+            </small>
+          )}
+
           {groups.map((g, i) => (
             <div key={i} className={s.groupRow}>
               <div
@@ -254,13 +296,17 @@ export function MenuBuilder({
                 {g.description && <p>{g.description}</p>}
                 <details className={s.optionList}>
                   <summary>
-                    {g.options.length}{' '}
-                    {g.options.length === 1 ? 'alternativ' : 'alternativer'} ·{' '}
-                    {g.options
-                      .slice(0, 3)
-                      .map((o) => o.name)
-                      .join(', ')}
-                    {g.options.length > 3 && ' …'}
+                    <strong>
+                      {g.options.length}{' '}
+                      {g.options.length === 1 ? 'alternativ' : 'alternativer'}
+                    </strong>
+                    <span>
+                      {g.options
+                        .slice(0, 3)
+                        .map((o) => o.name)
+                        .join(', ')}
+                      {g.options.length > 3 && ' …'}
+                    </span>
                   </summary>
                   <ul className={s.menuItems}>
                     {g.options.map((o) => (
@@ -275,7 +321,12 @@ export function MenuBuilder({
                   </ul>
                 </details>
                 <div className={s.actions}>
-                  <button onClick={() => edit(i)}>Rediger</button>
+                  <button
+                    onClick={() => edit(i)}
+                    aria-label={'Rediger ' + g.name}
+                  >
+                    <Pencil size={16} /> Rediger
+                  </button>
                   <button
                     aria-label={'Dupliser ' + g.name}
                     onClick={() => {
@@ -336,26 +387,6 @@ export function MenuBuilder({
               </section>
             </div>
           ))}
-          <div className={s.actions}>
-            <button className={s.primary} onClick={() => edit(groups.length)}>
-              + Opprett valggruppe
-            </button>
-            <button aria-expanded={show} onClick={() => setShow(!show)}>
-              {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
-            </button>
-          </div>
-          {show && (
-            <MenuPreview
-              commissionBps={commissionBps}
-              plan={{
-                ...plan,
-                minimumTotalMinor: Math.max(
-                  plan.minimumTotalMinor ?? 0,
-                  fixedFeeMinor,
-                ),
-              }}
-            />
-          )}
         </fieldset>
       </fieldset>
     </div>

@@ -108,8 +108,12 @@
 .confirmation-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(37, 29, 22, 0.62);
   z-index: 1000;
+}
+.confirmation-overlay,
+.business-dialog::backdrop {
+  background: rgb(16 24 40 / 42%);
+  backdrop-filter: blur(4px);
 }
 .confirmation-dialog {
   position: fixed;
@@ -117,45 +121,81 @@
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 1001;
-  width: min(540px, calc(100vw - 40px));
-  max-height: calc(100dvh - 40px);
+}
+.confirmation-dialog,
+.business-dialog {
+  box-sizing: border-box;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
   overflow: auto;
-  background: #fff5e8;
-  color: #251d16;
-  border: 2px solid #251d16;
-  border-radius: 22px;
-  padding: 30px;
-  box-shadow: 7px 8px 0 #251d16;
+  overflow-wrap: anywhere;
+  background: white;
+  color: #20242b;
+  border: 1px solid #e3e6ea;
+  border-radius: 16px;
+  padding: clamp(20px, 4vw, 28px);
+  box-shadow: 0 20px 60px rgb(16 24 40 / 18%);
 }
-.confirmation-title {
-  font-size: clamp(25px, 4vw, 34px);
-  line-height: 1.15;
-  margin: 10px 0 16px;
-  letter-spacing: -0.03em;
+.confirmation-icon {
+  box-sizing: content-box;
+  display: block;
+  padding: 10px;
+  color: #bd4700;
+  background: #fff2e8;
+  border-radius: 50%;
+  margin-bottom: 16px;
 }
-.confirmation-description {
-  font-size: 16px;
-  line-height: 1.6;
-  margin: 0 0 24px;
+.confirmation-dialog .confirmation-title,
+.business-dialog h2 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+  letter-spacing: -0.025em;
 }
-.confirmation-actions {
+.confirmation-dialog .confirmation-description {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #606975;
+  margin: 10px 0 22px;
+}
+.confirmation-actions,
+.business-dialog-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid #e3e6ea;
   flex-wrap: wrap;
 }
-.confirmation-dialog :focus-visible {
-  outline: 3px solid #2456a8;
-  outline-offset: 4px;
+:is(.confirmation-actions, .business-dialog-actions) .button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: white;
+  border-color: #cdd3dc;
+  color: #20242b;
+  font-weight: 600;
 }
-@media (max-width: 520px) {
-  .confirmation-dialog {
-    padding: 24px;
-  }
-  .confirmation-actions {
+:is(.confirmation-actions, .business-dialog-actions) .button:hover {
+  background: #f6f7f8;
+}
+:is(.confirmation-actions, .business-dialog-actions) .button.button-primary {
+  background: #bd4700;
+  border-color: #bd4700;
+  color: white;
+}
+:is(.confirmation-actions, .business-dialog-actions)
+  .button.button-primary:hover {
+  background: #973900;
+}
+:is(.confirmation-dialog, .business-dialog) button:focus-visible {
+  outline: 2px solid #bd4700;
+  outline-offset: 3px;
+}
+@media (max-width: 480px) {
+  .confirmation-actions,
+  .business-dialog-actions {
     flex-direction: column-reverse;
-  }
-  .confirmation-actions .button {
-    width: 100%;
   }
 }

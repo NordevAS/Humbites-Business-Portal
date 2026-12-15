@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { usePathname } from 'next/navigation';
+import { CircleAlert } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
 import { createConfirmationGate } from '@/lib/confirmation';
 
@@ -95,7 +96,11 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
               }
             }}
           >
-            <span className="eyebrow">BEKREFT HANDLINGEN</span>
+            <CircleAlert
+              className="confirmation-icon"
+              size={22}
+              aria-hidden="true"
+            />
             <AlertDialog.Title className="confirmation-title">
               {prompt?.title}
             </AlertDialog.Title>

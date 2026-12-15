@@ -349,16 +349,18 @@ export function ChoiceGroupForm({
           </div>
         </details>
         {(message || error) && <p role="alert">{message || error}</p>}
-        <button className={s.primary}>
-          {busy
-            ? 'Lagrer …'
-            : initial
-              ? 'Lagre valggruppe'
-              : 'Opprett valggruppe'}
-        </button>
-        <button type="button" onClick={cancel}>
-          Avbryt
-        </button>
+        <div className={s.actions}>
+          <button className={s.primary}>
+            {busy
+              ? 'Lagrer …'
+              : initial
+                ? 'Lagre valggruppe'
+                : 'Opprett valggruppe'}
+          </button>
+          <button type="button" onClick={cancel}>
+            Avbryt
+          </button>
+        </div>
       </fieldset>
     </form>
   );

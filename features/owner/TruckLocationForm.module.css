@@ -1,10 +1,51 @@
-.address {
-  display: grid;
-  gap: 6px;
-  padding: 14px 16px;
+form.location {
+  --compact-map-height: clamp(200px, 26vh, 225px);
+  --line: var(--owner-border);
+  --focus: var(--hb-focus);
+  container-type: inline-size;
+  background: var(--hb-surface);
+  padding: 18px;
   border-radius: 12px;
-  background: #f7f4ee;
+}
+.location h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hb-cream);
+  font-size: 14px;
 }
 .address address {
   font-style: normal;
+  color: var(--owner-muted);
+  overflow-wrap: anywhere;
+}
+.location .actions {
+  margin: 12px 0 0;
+  gap: 8px;
+}
+.actions span {
+  margin-right: auto;
+  color: var(--owner-muted);
+  font-size: 13px;
+}
+.location .actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+}
+@container (max-width: 480px) {
+  .actions span {
+    flex-basis: 100%;
+  }
+  .actions button {
+    flex: auto;
+  }
 }

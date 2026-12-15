@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { Plus, Star, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Plus, Star, Trash2, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import {
@@ -80,56 +80,73 @@ function Preview({
   const alt = photo.isMain ? 'Hovedbilde' : `Galleribilde ${number}`;
   return (
     <div className={styles.preview} {...drag}>
-      <img draggable={false} ref={ref} src={photo.url || undefined} alt={alt} />
-      <div>
-        {photo.isMain ? (
-          <button type="button" onClick={choose}>
-            <X size={16} />
-            Flytt til galleri
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={choose}
-            aria-label={`Bruk bilde ${number} som hovedbilde`}
-          >
-            <Star size={16} />
-            Bruk som hovedbilde
-          </button>
-        )}
-        {!photo.isMain && (
-          <span className={styles.moves}>
+      <div className={styles.photo}>
+        <img
+          draggable={false}
+          ref={ref}
+          src={photo.url || undefined}
+          alt={alt}
+        />
+        <div>
+          {photo.isMain ? (
+            <button type="button" onClick={choose}>
+              <X size={16} />
+              Flytt til galleri
+            </button>
+          ) : (
             <button
               type="button"
-              aria-label={`Flytt bilde ${number} tidligere`}
-              disabled={number === 1}
-              onClick={() => move(-1)}
+              onClick={choose}
+              title="Bruk som hovedbilde"
+              aria-label={`Bruk bilde ${number} som hovedbilde`}
             >
-              ←
+              <Star size={16} />
+              <span>Bruk som hovedbilde</span>
             </button>
+          )}
+          {photo.usedInMenu ? (
+            <small>Brukes i menyen</small>
+          ) : (
             <button
               type="button"
-              aria-label={`Flytt bilde ${number} senere`}
-              disabled={number === total}
-              onClick={() => move(1)}
+              onClick={remove}
+              aria-label={`Slett ${alt.toLowerCase()}`}
+              title="Slett bilde"
             >
-              →
+              <Trash2 size={16} />
             </button>
-          </span>
-        )}
-        {photo.usedInMenu ? (
-          <small>Brukes i menyen</small>
-        ) : (
-          <button
-            type="button"
-            onClick={remove}
-            aria-label={`Slett ${alt.toLowerCase()}`}
-            title="Slett bilde"
-          >
-            <Trash2 size={16} />
-          </button>
-        )}
+          )}
+        </div>
       </div>
+      {!photo.isMain && (
+        <span
+          className={styles.moves}
+          role="group"
+          aria-label={`Endre plassering av bilde ${number}`}
+        >
+          <button
+            type="button"
+            aria-label={`Flytt bilde ${number} tidligere`}
+            title="Flytt én plass tidligere"
+            disabled={number === 1}
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+          <span aria-hidden="true">
+            {number} / {total}
+          </span>
+          <button
+            type="button"
+            aria-label={`Flytt bilde ${number} senere`}
+            title="Flytt én plass senere"
+            disabled={number === total}
+            onClick={() => move(1)}
+          >
+            <ArrowRight size={20} strokeWidth={2.25} aria-hidden="true" />
+          </button>
+        </span>
+      )}
     </div>
   );
 }

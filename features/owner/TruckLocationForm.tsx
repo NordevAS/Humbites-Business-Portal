@@ -273,7 +273,7 @@ export function TruckLocationForm({
 
   return (
     <form
-      className="service-form service-card owner-settings-form"
+      className={`service-form service-card owner-settings-form ${styles.location}`}
       onSubmit={submit}
     >
       <h2>Adresse og kartposisjon</h2>
@@ -298,13 +298,16 @@ export function TruckLocationForm({
       >
         <strong>Valgt adresse</strong>
         <address>
-          {fields.address || 'Ingen adresse valgt'}
-          <br />
-          {[fields.postalCode, fields.city].filter(Boolean).join(' ')}
-          {fields.country && <div>{fields.country}</div>}
+          {[
+            fields.address,
+            [fields.postalCode, fields.city].filter(Boolean).join(' '),
+            fields.country,
+          ]
+            .filter(Boolean)
+            .join(', ') || 'Ingen adresse valgt'}
         </address>
       </div>
-      <div className="service-actions">
+      <div className={`service-actions ${styles.actions}`}>
         <span role="status">
           {resolvingLocation
             ? 'Henter adresse fra kartet …'

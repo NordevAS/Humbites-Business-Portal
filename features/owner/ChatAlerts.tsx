@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { Settings } from 'lucide-react';
+import { Popover } from 'radix-ui';
 import { post } from '@/lib/booking/client';
 
 type Session = { ticket?: string; url?: string; key?: string };
@@ -188,32 +190,51 @@ export function ChatAlerts({
     }
   }
   return (
-    <div className="chat-alerts">
-      <label>
-        <input
-          type="checkbox"
-          checked={sound}
-          onChange={() => {
-            if (!sound) {
-              unlock();
-              chime();
-            }
-            localStorage.setItem('chat-sound', sound ? 'off' : 'on');
-            setSound(!sound);
-          }}
-        />
-        {english ? 'Sound' : 'Lyd'}
-      </label>
-      <label>
-        <input
-          type="checkbox"
-          checked={push}
-          disabled={busy}
-          onChange={toggle}
-        />
-        {english ? 'Browser notifications' : 'Nettleservarsler'}
-      </label>
-      {error && <small role="alert">{error}</small>}
-    </div>
+    <Popover.Root>
+      <Popover.Trigger
+        className="chat-settings"
+        aria-label={
+          english ? 'Notification settings' : 'Varslingsinnstillinger'
+        }
+        title={english ? 'Settings' : 'Innstillinger'}
+      >
+        <Settings size={18} aria-hidden="true" />
+        <span>{english ? 'Settings' : 'Innstillinger'}</span>
+      </Popover.Trigger>
+      <Popover.Content
+        align="end"
+        sideOffset={8}
+        collisionPadding={12}
+        className="chat-alerts"
+        aria-label={english ? 'Notifications' : 'Varsler'}
+      >
+        <strong>{english ? 'Notifications' : 'Varsler'}</strong>
+        <label>
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={() => {
+              if (!sound) {
+                unlock();
+                chime();
+              }
+              localStorage.setItem('chat-sound', sound ? 'off' : 'on');
+              setSound(!sound);
+            }}
+          />
+          {english ? 'Sound' : 'Lyd'}
+        </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={push}
+            disabled={busy}
+            onChange={toggle}
+          />
+          {english ? 'Browser notifications' : 'Nettleservarsler'}
+        </label>
+        {error && <small role="alert">{error}</small>}
+      </Popover.Content>
+    </Popover.Root>
   );
 }

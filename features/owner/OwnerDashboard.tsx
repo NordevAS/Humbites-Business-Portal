@@ -1,5 +1,7 @@
 'use client';
 import { AccountAvatar, AccountSettings } from './AccountSettings';
+import { publishTruck } from './publish-truck';
+import { OwnerContext } from './OwnerContext';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
@@ -20,6 +22,7 @@ import { businessTrucks } from './business-trucks';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
+  Info,
   Building2,
   Trash2,
   Plus,
@@ -116,13 +119,14 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
     description: 'Samtaler med kunder som har kontaktet deg fra menyen.',
   },
   calendar: {
-    title: 'Gjør plass til mer.',
+    title: 'Kalender og åpningstider',
     description:
-      'Sett åpningstidene, planlegg unntak og se når trucken kan bookes.',
+      'Se reservasjoner og tilpass åpningstider, fridager og bestillingsfrister.',
   },
   menu: {
-    title: 'Sett smaken på menyen.',
-    description: 'Sett grunnpris, bygg valggrupper og prøv menyen.',
+    title: 'Meny',
+    description:
+      'Administrer priser og valggrupper, og se menyen slik kunden ser den.',
   },
   images: {
     title: 'Vis hva du byr på.',
@@ -473,6 +477,12 @@ function Dashboard({
       }
     });
   }
+  function switchContext(item?: BusinessOption, foodtruck?: Option) {
+    void guard(() => {
+      setMobileMenuOpen(false);
+      selectBusiness(item, foodtruck);
+    });
+  }
   function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
     const href = businessUrl(item, foodtruck);
     if (!href) {
@@ -689,7 +699,7 @@ function Dashboard({
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
-  const requestToggle = settings && (
+  const requestToggle = settings && !routedTruck?.isDraft && (
     <button
       type="button"
       className="request-toggle"
@@ -983,7 +993,7 @@ function Dashboard({
         <div className="business-home-inner">
           <header className="business-home-header">
             <Link href="/" className="owner-wordmark">
-              humbites<span>.</span>
+              Humbites
             </Link>
             {accountButton}
             <button disabled={busy} onClick={() => void logout()}>
@@ -1056,20 +1066,26 @@ function Dashboard({
             <h2 id="create-business-title">Opprett bedrift</h2>
             <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
             <BusinessFields key={businessFormKey} error={error} />
-            <button className="button button-primary" disabled={busy}>
-              {busy ? 'Oppretter …' : 'Opprett bedrift'}
-            </button>
-            <button
-              className="button"
-              type="button"
-              disabled={busy}
-              onClick={() => {
-                setError('');
-                businessDialog.current?.close();
-              }}
-            >
-              Avbryt
-            </button>
+            <div className="business-dialog-actions">
+              <button
+                className="button"
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  setError('');
+                  businessDialog.current?.close();
+                }}
+              >
+                Avbryt
+              </button>
+              <button
+                type="submit"
+                className="button button-primary"
+                disabled={busy}
+              >
+                {busy ? 'Oppretter …' : 'Opprett bedrift'}
+              </button>
+            </div>
           </form>
         </dialog>
       </main>
@@ -1221,38 +1237,37 @@ function Dashboard({
           className="owner-wordmark"
           aria-label="Humbites bedriftsdashboard"
         >
-          humbites<span>.</span>
+          Humbites
         </Link>
-        <div className="owner-context">
-          <div>
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => selectBusiness())}
-            >
-              <ArrowLeft size={15} aria-hidden="true" /> Alle bedrifter
-            </button>
-            <span>Bedrift</span>
-            <div className="owner-context-name">
-              <Building2 size={16} aria-hidden="true" />
-              {selectedBusiness.name ??
-                selectedBusiness.businessName ??
-                `Bedrift ${business}`}
-            </div>
-          </div>
-          <div>
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => selectBusiness(selectedBusiness))}
-            >
-              <ArrowLeft size={15} aria-hidden="true" /> Alle matvogner
-            </button>
-            <span>Matvogn</span>
-            <strong className="owner-context-name">
-              <Truck size={16} aria-hidden="true" />
-              {truckName}
-            </strong>
-          </div>
-        </div>
+        <OwnerContext
+          disabled={busy || anyEditorBusy}
+          business={{
+            back: () => switchContext(),
+            choices: businesses.map((item) => ({
+              label: item.name ?? item.businessName ?? `Bedrift ${item.id}`,
+              detail: item.organizationNumber
+                ? `Org.nr. ${item.organizationNumber}`
+                : undefined,
+              current: item === selectedBusiness,
+              select: () => switchContext(item),
+            })),
+          }}
+          truck={{
+            back: () => switchContext(selectedBusiness),
+            choices: trucks.map((item) => ({
+              label: item.name ?? `Matvogn ${item.id}`,
+              detail: item.isSuspended
+                ? 'Sperret av Humbites'
+                : item.isDeactivated
+                  ? 'Deaktivert'
+                  : item.isDraft
+                    ? 'Utkast'
+                    : (item.city ?? undefined),
+              current: item === routedTruck,
+              select: () => switchContext(selectedBusiness, item),
+            })),
+          }}
+        />
         <button
           type="button"
           className="owner-mobile-menu-toggle"
@@ -1307,66 +1322,81 @@ function Dashboard({
                 Den er skjult for kunder. Bare Humbites kan oppheve sperren.
               </div>
             )}
-            {routedTruck?.isDraft && !deactivated && !suspended && (
-              <div className="service-banner">
-                Utkast · Matvognen er ikke offentlig.
-                <button
-                  className="button button-primary"
-                  disabled={busy || anyEditorBusy || hasUnsavedEditorChanges}
-                  onClick={() =>
-                    void action(async () => {
-                      if (
-                        !(await confirm({
-                          title: 'Publiser matvognen?',
-                          message: pendingApproval
-                            ? 'Publisering av matvognen endrer ikke bedriftens godkjenningsstatus.'
-                            : 'Matvognen blir synlig i den offentlige katalogen.',
-                          confirmLabel: 'Publiser',
-                        }))
-                      )
-                        return;
-                      await api(base, {
-                        method: 'PATCH',
-                        body: JSON.stringify({ isDraft: false }),
-                      });
-                      setTrucks((current) =>
-                        current.map((item) =>
-                          String(item.id) === truck
-                            ? { ...item, isDraft: false }
-                            : item,
-                        ),
-                      );
-                      setNotice('Matvognen er publisert.');
-                      reloadCatalogue();
-                    })
-                  }
-                >
-                  Publiser matvogn
-                </button>
+            {routedTruck?.isDraft && (
+              <div className="owner-draft">
+                <div className="owner-draft-copy">
+                  <Info size={22} aria-hidden="true" />
+                  <div>
+                    <strong>Matvognen er et utkast</strong>
+                    <p>
+                      {suspended || deactivated
+                        ? 'Matvognen må være aktiv og uten sperrer før den kan publiseres.'
+                        : pendingApproval
+                          ? 'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.'
+                          : 'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.'}
+                    </p>
+                    {hasUnsavedEditorChanges && (
+                      <p>Lagre eller forkast endringene før du publiserer.</p>
+                    )}
+                  </div>
+                </div>
+                {!suspended && !deactivated && (
+                  <button
+                    type="button"
+                    disabled={truckActionDisabled}
+                    onClick={() =>
+                      void action(async () => {
+                        const published = await publishTruck(
+                          base,
+                          truckName,
+                          pendingApproval,
+                          confirm,
+                        );
+                        if (!published) return;
+                        setSettings(published);
+                        setTrucks((current) =>
+                          current.map((item) =>
+                            String(item.id) === truck
+                              ? { ...item, isDraft: false }
+                              : item,
+                          ),
+                        );
+                        setNotice(
+                          pendingApproval
+                            ? 'Matvognen blir synlig og åpen for forespørsler når bedriften er godkjent.'
+                            : 'Matvognen er publisert og åpen for forespørsler.',
+                        );
+                        reloadCatalogue();
+                      })
+                    }
+                  >
+                    Publiser matvogn <ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
-            <section
-              className="owner-switcher"
-              aria-label="Status for forespørsler"
-            >
-              <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
-                <i />
-                {loading
-                  ? 'Henter status'
-                  : suspended
-                    ? 'Sperret av Humbites'
-                    : pendingApproval
-                      ? 'Venter på godkjenning av bedriften'
-                      : deactivated
-                        ? 'Matvognen er deaktivert'
-                        : routedTruck?.isDraft
-                          ? 'Utkast'
+            {(!routedTruck?.isDraft || suspended || deactivated) && (
+              <section
+                className="owner-switcher"
+                aria-label="Status for forespørsler"
+              >
+                <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
+                  <i />
+                  {loading
+                    ? 'Henter status'
+                    : suspended
+                      ? 'Sperret av Humbites'
+                      : pendingApproval
+                        ? 'Venter på godkjenning av bedriften'
+                        : deactivated
+                          ? 'Matvognen er deaktivert'
                           : bookable
                             ? 'Åpen for forespørsler'
                             : 'Forespørsler er slått av'}
-              </span>
-              {requestToggle}
-            </section>
+                </span>
+                {requestToggle}
+              </section>
+            )}
             <div className="owner-page-heading">
               <div>
                 <span className="owner-kicker">
@@ -1437,11 +1467,6 @@ function Dashboard({
                         ) : (
                           <Truck size={86} />
                         )}
-                        <span>
-                          GOD MAT.
-                          <br />
-                          GOD FLYT.
-                        </span>
                       </div>
                     </div>
                     <div className="owner-metrics">
@@ -2097,12 +2122,6 @@ function Dashboard({
             )}
           </section>
         )}
-        <footer className="owner-footer">
-          <span>
-            humbites for bedrift<span aria-hidden="true"> ✳</span>
-          </span>
-          <span>Gode smaker. Godt samarbeid.</span>
-        </footer>
       </div>
     </main>
   );
