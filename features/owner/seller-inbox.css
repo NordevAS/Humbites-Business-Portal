@@ -97,3 +97,16 @@
 .seller-inbox [role='alert'] {
   color: #a12816;
 }
+.seller-feed > div:has(.customer-avatar) {
+  position: relative;
+  padding-left: 42px;
+}
+.seller-feed .customer-avatar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+}

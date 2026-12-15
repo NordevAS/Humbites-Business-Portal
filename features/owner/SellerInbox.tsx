@@ -8,6 +8,7 @@ import './seller-inbox.css';
 type Thread = {
   id: number;
   name: string;
+  customerAvatarUrl?: string | null;
   preview: string;
   updatedAt: string;
   lastSender: 'guest' | 'seller';
@@ -89,6 +90,7 @@ export function SellerInbox({
           key={selected.id}
           path={path + '/' + selected.id}
           customer={selected.name}
+          customerAvatarUrl={selected.customerAvatarUrl}
           text={drafts[selected.id] ?? ''}
           setText={(text) =>
             setDrafts((current) => ({ ...current, [selected.id]: text }))
@@ -157,6 +159,7 @@ export function SellerInbox({
 function Conversation({
   path,
   customer,
+  customerAvatarUrl,
   text,
   setText,
   onBusy,
@@ -166,6 +169,7 @@ function Conversation({
 }: {
   path: string;
   customer: string;
+  customerAvatarUrl?: string | null;
   text: string;
   setText: (text: string) => void;
   onBusy: Props['onBusy'];
@@ -211,6 +215,9 @@ function Conversation({
             )}
             {history.data.map((item) => (
               <div key={item.id} data-mine={item.sender === 'seller'}>
+                {item.sender === 'guest' && customerAvatarUrl && (
+                  <img className="customer-avatar" src={customerAvatarUrl} alt="" />
+                )}
                 <small>
                   {item.sender === 'seller' ? 'Du' : customer} ·{' '}
                   {date(item.createdAt)}
