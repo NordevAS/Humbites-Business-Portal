@@ -3,6 +3,7 @@ import { api, post } from '@/lib/booking/client';
 
 export type Message = {
   id: number;
+  readAt?: string | null;
   sender: 'guest' | 'seller';
   text: string;
   createdAt: string;
@@ -26,12 +27,18 @@ export function useConversation(path: string, refresh: number) {
   const last = history?.data.at(-1)?.id;
   useEffect(() => {
     let active = true;
-    let pending = false;
+    let pending = false,
+      queued = false;
     async function poll() {
-      if (pending || document.hidden) return;
+      if (document.hidden) return;
+      if (pending) {
+        queued = true;
+        return;
+      }
       pending = true;
       try {
         const next = await api<History>(path);
+
         if (!active) return;
         setHistory((prev) => {
           if (
@@ -50,14 +57,20 @@ export function useConversation(path: string, refresh: number) {
         if (active) setOffline(true);
       } finally {
         pending = false;
+        if (queued && active) {
+          queued = false;
+          void poll();
+        }
       }
     }
     void poll();
+    window.addEventListener('chat-refresh', poll);
     const timer = setInterval(poll, 4000);
     document.addEventListener('visibilitychange', poll);
     return () => {
       active = false;
       clearInterval(timer);
+      window.removeEventListener('chat-refresh', poll);
       document.removeEventListener('visibilitychange', poll);
     };
   }, [path, refresh]);
@@ -65,6 +78,25 @@ export function useConversation(path: string, refresh: number) {
     const el = feed.current;
     if (el && bottom.current) el.scrollTop = el.scrollHeight;
   }, [last]);
+  useEffect(() => {
+    const unseen = history?.data
+      .filter((row) => row.sender === 'guest' && !row.readAt)
+      .at(-1);
+    if (!unseen) return;
+    function read() {
+      if (document.hidden || !unseen) return;
+      void post<{ changed: number }>(path, { readThrough: unseen.id })
+        .then(({ changed }) => {
+          if (changed) window.dispatchEvent(new Event('chat-refresh'));
+        })
+        .catch(() => {
+          /* Retry on the next history refresh. */
+        });
+    }
+    read();
+    document.addEventListener('visibilitychange', read);
+    return () => document.removeEventListener('visibilitychange', read);
+  }, [history, path]);
   async function older() {
     if (!history?.more || loadingOlder) return;
     setLoadingOlder(true);

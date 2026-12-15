@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '@/lib/booking/client';
 import { Send, ArrowLeft } from 'lucide-react';
+import { ChatAlerts, useLive } from './ChatAlerts';
 import { useConversation } from './useConversation';
 import './seller-inbox.css';
 
@@ -10,6 +11,7 @@ type Thread = {
   name: string;
   customerAvatarUrl?: string | null;
   preview: string;
+  unread: number;
   updatedAt: string;
   lastSender: 'guest' | 'seller';
 };
@@ -18,6 +20,7 @@ type Props = {
   path: string;
   refresh: number;
   visible: boolean;
+  openMessages: (select: () => void) => void;
   onWaiting: (count: number) => void;
   onDirty: (value: boolean) => void;
   onBusy: (value: boolean) => void;
@@ -32,16 +35,72 @@ export function SellerInbox({
   path,
   refresh,
   visible,
+  openMessages,
   onWaiting,
   onDirty,
   onBusy,
 }: Props) {
+  const update = useLive(path, 'guest');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<Page>();
   const [failure, setFailure] = useState('');
   const [selected, setSelected] = useState<Thread>();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [revision, setRevision] = useState(0);
+  const [notice, setNotice] = useState<Thread>();
+  const opened = useRef<number | undefined>(undefined);
+  const [destination, setDestination] = useState('');
+  useEffect(() => {
+    setDestination(location.pathname.replace(/\/$/, ''));
+    const id = Number(new URLSearchParams(location.search).get('thread'));
+    if (!visible || !Number.isSafeInteger(id) || id <= 0) return;
+    let active = true;
+    void api<{ name: string }>(path + '/' + id)
+      .then((item) => {
+        if (active)
+          setSelected({
+            id,
+            name: item.name,
+            preview: '',
+            updatedAt: '',
+            lastSender: 'guest',
+            unread: 0,
+          });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  useEffect(() => {
+    setNotice(undefined);
+    if (!update || opened.current === update.messageId) return;
+    if (visible && selected?.id === update.thread) {
+      opened.current = update.messageId;
+      return;
+    }
+    let active = true;
+    void api<{
+      name: string;
+      data: { id: number; text: string; readAt?: string }[];
+    }>(path + '/' + update.thread)
+      .then((item) => {
+        const message = item.data.find((m) => m.id === update.messageId);
+        if (active && message && !message.readAt)
+          setNotice({
+            id: update.thread,
+            name: item.name,
+            preview: message.text.slice(0, 120),
+            updatedAt: '',
+            lastSender: 'guest',
+            unread: 1,
+          });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [update, path, visible, selected?.id]);
   const dirty = Object.values(drafts).some((value) => value.trim());
   useEffect(() => {
     if (!visible) return;
@@ -57,9 +116,14 @@ export function SellerInbox({
   }, [visible]);
   useEffect(() => {
     let active = true;
-    let pending = false;
+    let pending = false,
+      queued = false;
     async function load() {
-      if (document.hidden || pending) return;
+      if (document.hidden) return;
+      if (pending) {
+        queued = true;
+        return;
+      }
       pending = true;
       try {
         const data = await api<Page>(path + '?page=' + page);
@@ -72,18 +136,44 @@ export function SellerInbox({
         if (active) setFailure(errorMessage(error));
       } finally {
         pending = false;
+        if (queued && active) {
+          queued = false;
+          void load();
+        }
       }
     }
+    window.addEventListener('chat-refresh', load);
+    document.addEventListener('visibilitychange', load);
     void load();
     const timer = setInterval(load, visible ? 6000 : 30000);
     return () => {
       active = false;
+      window.removeEventListener('chat-refresh', load);
+      document.removeEventListener('visibilitychange', load);
       clearInterval(timer);
     };
   }, [path, page, refresh, revision, visible, onWaiting]);
-  if (!visible) return null;
+  const toast = notice && (
+    <button
+      className="chat-toast"
+      type="button"
+      onClick={() =>
+        openMessages(() => {
+          opened.current = update?.messageId;
+          setSelected(notice);
+          setNotice(undefined);
+        })
+      }
+    >
+      <strong>{notice.name}</strong>
+      <span>{notice.preview}</span>
+    </button>
+  );
+  if (!visible) return toast;
   return (
     <section className="seller-inbox service-card" aria-label="Kundemeldinger">
+      {toast}
+      <ChatAlerts path={path} destination={destination} />
       {failure && <p role="alert">{failure}</p>}
       {selected ? (
         <Conversation
@@ -119,7 +209,10 @@ export function SellerInbox({
               onClick={() => setSelected(thread)}
             >
               <strong>
-                {thread.name} · #{thread.id}
+                {thread.name} · #{thread.id}{' '}
+                {thread.unread > 0 && (
+                  <span className="chat-count">{thread.unread}</span>
+                )}
               </strong>
               <small>{date(thread.updatedAt)}</small>
               <span>
@@ -216,7 +309,11 @@ function Conversation({
             {history.data.map((item) => (
               <div key={item.id} data-mine={item.sender === 'seller'}>
                 {item.sender === 'guest' && customerAvatarUrl && (
-                  <img className="customer-avatar" src={customerAvatarUrl} alt="" />
+                  <img
+                    className="customer-avatar"
+                    src={customerAvatarUrl}
+                    alt=""
+                  />
                 )}
                 <small>
                   {item.sender === 'seller' ? 'Du' : customer} ·{' '}

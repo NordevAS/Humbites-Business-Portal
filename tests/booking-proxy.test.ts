@@ -722,3 +722,13 @@ test('owner reset always uses codes without a login session', () =>
       assert.equal(result.headers.has('set-cookie'), false);
     }
   }));
+
+test('notification configuration requires the owner session and a truck', () => {
+  const path = 'owner/businesses/8/trucks/12/messages/notifications';
+  assert.deepEqual(resolveTarget('POST', path), {
+    auth: 'owner',
+    path: 'me/businesses/8/foodtrucks/12/messages/notifications',
+  });
+  assert.equal(resolveTarget('GET', path), null);
+  assert.equal(resolveTarget('POST', path + '/1'), null);
+});

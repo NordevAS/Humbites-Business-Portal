@@ -42,3 +42,6 @@ pnpm test
 Keep credentials out of source and public assets. Money is represented in
 integer øre. Preserve server-side validation and the dashboard's unsaved-change
 and stale-response protections when changing API integrations.
+
+### Sanntidsvarsler i Meldinger
+Varsler og ulest-teller gjelder valgt matvogn. Lest er felles for bedriften. Lyd og nettleservarsler er valgfrie. Push aktiveres per matvogn og nettleser i 30 dager. Backend må ha CHAT_SOCKET_URL og VAPID-nøkler konfigurert. Server /chat-worker.js som JavaScript fra roten uten innloggingskrav.

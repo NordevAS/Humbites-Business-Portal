@@ -1882,6 +1882,16 @@ function Dashboard({
                   refresh={messageRefresh}
                   visible={tab === 'messages'}
                   onWaiting={setWaiting}
+                  openMessages={(select) => {
+                    if (tab === 'messages') return select();
+                    void guard(() => {
+                      setTab('messages');
+                      setMobileMenuOpen(false);
+                      setNotice('');
+                      setPayment(null);
+                      select();
+                    });
+                  }}
                   onDirty={setDirty}
                   onBusy={setEditorBusy}
                 />

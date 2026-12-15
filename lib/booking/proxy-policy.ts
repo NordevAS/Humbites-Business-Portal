@@ -64,6 +64,8 @@ export function resolveTarget(method: string, path: string): Target | null {
       path: `payments/bookings/${payment[1]}${payment[2] ? `/${payment[2]}` : ''}`,
       auth: 'owner',
     };
+  const alerts=path.match(/^owner\/businesses\/([1-9]\d*)\/trucks\/([1-9]\d*)\/messages\/notifications$/);
+  if (alerts && method==='POST') return {path:`me/businesses/${alerts[1]}/foodtrucks/${alerts[2]}/messages/notifications`,auth:'owner'};
   const messages = path.match(
     /^owner\/businesses\/([1-9]\d*)\/trucks\/([1-9]\d*)\/messages(?:\/([1-9]\d*))?$/,
   );
