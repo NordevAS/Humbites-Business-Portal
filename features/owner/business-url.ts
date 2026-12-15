@@ -30,6 +30,7 @@ export function portalDestination(
 ) {
   const auth = ['/login', '/register', '/forgot-password'].includes(pathname);
   if (signedIn && auth) {
+    if (next === '/account') return next;
     if (next) {
       const { business, truck } = ownerRoute(next);
       if (

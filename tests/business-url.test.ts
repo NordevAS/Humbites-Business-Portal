@@ -96,3 +96,12 @@ test('forgot password is public and redirects signed-in users to the portal', ()
   assert.equal(portalDestination('/forgot-password', false, null), null);
   assert.equal(portalDestination('/forgot-password', true, null), '/portal');
 });
+
+test('personal settings require a session and survive login', () => {
+  assert.equal(
+    portalDestination('/account', false, null),
+    '/login?next=%2Faccount',
+  );
+  assert.equal(portalDestination('/login', true, '/account'), '/account');
+  assert.equal(portalDestination('/account', true, null), null);
+});

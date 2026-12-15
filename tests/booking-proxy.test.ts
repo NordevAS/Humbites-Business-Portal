@@ -739,3 +739,79 @@ test('seller can request closed chats without changing truck or identity',()=>{
   assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1')),'?page=1&closed=1');
   assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1&hidden=1')),null);
 });
+
+test('account operations are restricted to the current owner', () => {
+  for (const [method, path] of [
+    ['GET', 'profile'],
+    ['PATCH', 'profile'],
+    ['POST', 'profile/email'],
+    ['POST', 'profile/email/confirm'],
+    ['POST', 'profile/disconnect'],
+  ]) {
+    assert.deepEqual(resolveTarget(method, 'owner/' + path), {
+      auth: 'owner',
+      path: 'me/' + path,
+    });
+  }
+  assert.equal(resolveTarget('PATCH', 'owner/profile/12'), null);
+  assert.equal(resolveTarget('DELETE', 'owner/profile'), null);
+});
+
+test('connecting Google uses an authenticated start and an isolated callback', () =>
+  environment(async () => {
+    const prefix = 'owner/social/google/';
+    const handle = 'b'.repeat(64);
+    const url = 'https://accounts.google.com/o/oauth2/v2/auth';
+    const session = 'connect.sid=owner';
+    const start = prefix + 'connect';
+    const callback = prefix + 'callback';
+    globalThis.fetch = async (input, init) => {
+      const path = new URL(String(input)).pathname;
+      const cookie = new Headers(init?.headers).get('cookie');
+      if (path.endsWith('/csrf'))
+        return Response.json(
+          { csrfToken: 'test' },
+          {
+            headers: {
+              'set-cookie': (cookie || 'connect.sid=temp') + '; HttpOnly',
+            },
+          },
+        );
+      if (path.endsWith('/connect')) {
+        assert.equal(cookie, session);
+        return Response.json({ url, handle });
+      }
+      assert.ok(path.endsWith('/connected'));
+      assert.equal(cookie, 'connect.sid=temp');
+      assert.deepEqual(JSON.parse(String(init?.body)), {
+        provider: 'google',
+        handle,
+        code: 'result',
+        state: 'expected',
+      });
+      return new Response(null, { status: 204 });
+    };
+    const result = await POST(
+      request(
+        start,
+        {},
+        { cookie: 'humbites_owner_session=' + encodeURIComponent(session) },
+      ),
+      context(start),
+    );
+    assert.equal(result.headers.get('location'), url);
+    const temp = result.cookies.get('humbites_social_google')!;
+    assert.equal(temp.value, 'profile.' + handle);
+    assert.ok(temp.httpOnly);
+    const response = await GET(
+      request(callback + '?code=result&state=expected', undefined, {
+        cookie: temp.name + '=' + temp.value,
+      }),
+      context(callback),
+    );
+    assert.equal(
+      response.headers.get('location'),
+      origin + '/account?social=connected',
+    );
+    assert.equal(response.cookies.get('humbites_owner_session'), undefined);
+  }));
