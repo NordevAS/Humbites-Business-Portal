@@ -470,3 +470,9 @@ test('portal relays owner photos without exposing the signed URL or forwarding c
     assert.equal((await upload('GALLERY', new Uint8Array())).status, 400);
     assert.equal(puts, 3);
   }));
+
+test('commission management is unavailable through the portal proxy', () => {
+  assert.equal(resolveTarget('GET', 'owner/businesses/commissions'), null);
+  assert.equal(resolveTarget('PATCH', 'owner/businesses/12/commission'), null);
+  assert.equal(resolveTarget('PATCH', 'admin/businesses/12/commission'), null);
+});

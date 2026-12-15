@@ -20,6 +20,7 @@ import s from './MenuBuilder.module.css';
 
 export function MenuBuilder({
   initial,
+  commissionBps,
   fixedFeeMinor: initialFeeMinor,
   path,
   busy,
@@ -27,6 +28,7 @@ export function MenuBuilder({
   onDirty,
   onSaved,
 }: {
+  commissionBps: number;
   initial: MenuPlan;
   fixedFeeMinor: number;
   path: string;
@@ -137,6 +139,12 @@ export function MenuBuilder({
     <div className={s.builder}>
       <fieldset disabled={busy} className={s.panel}>
         <h2>Pris per oppdrag</h2>
+        <small>
+          Serviceavgift til Humbites ·{' '}
+          {(commissionBps / 100).toLocaleString('nb-NO')} % av oppdragsprisen.
+          Av {formatNok(100000)} beholder bedriften{' '}
+          {formatNok(100000 - commissionBps * 10)} etter avgiften.
+        </small>
         <div className={s.grid}>
           <label>
             Pris per person (NOK)
@@ -324,6 +332,7 @@ export function MenuBuilder({
           </div>
           {show && (
             <MenuPreview
+              commissionBps={commissionBps}
               plan={{
                 ...plan,
                 minimumTotalMinor: Math.max(
@@ -345,7 +354,13 @@ function cost(group: Group, price: number) {
         (group.type === 'quantity' ? ' per enhet' : ' per person')
     : 'Inkludert';
 }
-function MenuPreview({ plan }: { plan: MenuPlan }) {
+function MenuPreview({
+  plan,
+  commissionBps,
+}: {
+  plan: MenuPlan;
+  commissionBps: number;
+}) {
   const [lang, setLang] = useState<Language>('nb');
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
@@ -447,6 +462,14 @@ function MenuPreview({ plan }: { plan: MenuPlan }) {
         Totalpris for {guests} personer ·{' '}
         {Number.isSafeInteger(total) ? formatNok(total) : 'Beløpet er for høyt'}
       </strong>
+      {Number.isSafeInteger(total) && (
+        <small>
+          Serviceavgift ·{' '}
+          {formatNok(Math.round((total * commissionBps) / 10000))}. Til
+          bedriften ·{' '}
+          {formatNok(total - Math.round((total * commissionBps) / 10000))}.
+        </small>
+      )}
       {regular < total && (
         <small>
           Beregnet pris er {formatNok(regular)}. Minsteprisen gjelder for dette

@@ -65,6 +65,7 @@ import './owner-dashboard.css';
 import { DateTile, Status, ownerStatus } from './BookingPresentation';
 
 type BusinessOption = Option & {
+  commissionBps?: number;
   organizationNumber: string;
   foodtruckCount?: number;
   canManage?: boolean;
@@ -1562,6 +1563,7 @@ export function OwnerDashboard() {
                 )}
                 {tab === 'menu' && (
                   <MenuBuilder
+                    commissionBps={selectedBusiness.commissionBps ?? 1500}
                     key={base}
                     fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
                     initial={settings?.menuBuilder ?? emptyMenu}
