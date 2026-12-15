@@ -8,7 +8,8 @@ import {
   loadCalendarBookings,
   type CalendarEntry,
 } from './calendar-bookings';
-import { statusLabel } from '@/lib/booking/types';
+import { Status } from './BookingPresentation';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 function useCalendarBookings(path: string) {
   const [entries, setEntries] = useState<CalendarEntry[]>();
@@ -184,25 +185,62 @@ export function BookingAgenda({ path }: { path: string }) {
                 </span>
               ))}
             </div>
-            {items.map((row) => (
-              <div
-                className="agenda-entry"
-                title={row.time}
-                key={row.id}
-                data-status={row.status}
-              >
+            {items.map((row) => {
+              const compact = ((width - 48) * row.width) / 100 < 320;
+              const details = (
                 <div className="agenda-details">
-                  <strong>{row.name}</strong>
-                  <b>{row.interval}</b>
-                  <span>{statusLabel[row.status]}</span>
+                  <Avatar className="agenda-avatar" aria-hidden="true">
+                    {row.customerAvatarUrl && (
+                      <AvatarImage
+                        src={row.customerAvatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                      />
+                    )}
+                    <AvatarFallback>
+                      {row.name
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((part) => part[0])
+                        .join('')}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="agenda-customer">
+                    <strong>{row.name}</strong>
+                    <small>
+                      {row.interval}
+                      {row.guestCount != null &&
+                        ' · ' +
+                          row.guestCount +
+                          (row.guestCount === 1 ? ' gjest' : ' gjester')}
+                    </small>
+                  </div>
+                  <Status value={row.status} />
                 </div>
-                <div className="agenda-track" aria-hidden="true">
-                  <div
-                    style={{ left: row.left + '%', width: row.width + '%' }}
-                  />
+              );
+              return (
+                <div
+                  className="agenda-entry"
+                  key={row.id}
+                  data-status={row.status}
+                  data-compact={compact}
+                >
+                  {compact && details}
+                  <div className="agenda-track">
+                    <div
+                      className="agenda-bar"
+                      style={{
+                        marginLeft: row.left + '%',
+                        width: row.width + '%',
+                      }}
+                    >
+                      {!compact && details}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <footer>
             {items.length} {items.length === 1 ? 'booking' : 'bookinger'} ·

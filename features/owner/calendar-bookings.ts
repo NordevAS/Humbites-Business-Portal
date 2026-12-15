@@ -9,9 +9,19 @@ import { clockLabel, displayDate } from './schedule-helpers';
 
 type Entry = Pick<BookingRecord, 'id' | 'status' | 'startsAt' | 'endsAt'> & {
   name: string;
+  customerAvatarUrl?: string | null;
+  guestCount?: number;
 };
 
-export function calendarEntry({ id, status, name, startsAt, endsAt }: Entry) {
+export function calendarEntry({
+  id,
+  status,
+  name,
+  customerAvatarUrl,
+  guestCount,
+  startsAt,
+  endsAt,
+}: Entry) {
   const start = osloTime(new Date(startsAt));
   const end = osloTime(new Date(endsAt));
   const lastDate = osloTime(new Date(Date.parse(endsAt) - 1)).date;
@@ -29,6 +39,8 @@ export function calendarEntry({ id, status, name, startsAt, endsAt }: Entry) {
     id,
     status,
     name,
+    customerAvatarUrl,
+    guestCount,
     time,
     firstDate: start.date,
     lastDate,
@@ -47,7 +59,14 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
       pagination: { totalPages: number };
     }>(path + '?limit=100&page=' + page, { signal });
     for (const row of result.data)
-      entries.set(row.id, calendarEntry({ ...row, name: row.contact.name }));
+      entries.set(
+        row.id,
+        calendarEntry({
+          ...row,
+          name: row.contact.name,
+          guestCount: row.event?.guestCount,
+        }),
+      );
     if (page >= result.pagination.totalPages) break;
   }
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);

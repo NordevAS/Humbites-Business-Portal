@@ -8,6 +8,7 @@ export interface BookingRecord {
   status: BookingStatus;
   event: EventDetails;
   contact: ContactDetails;
+  customerAvatarUrl?: string | null;
   quote: Quote;
   startsAt: string;
   endsAt: string;

@@ -33,6 +33,8 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
       id: 'b',
       status: 'CANCELLED',
       contact: { name: 'Bo' },
+      customerAvatarUrl: '/bo.png',
+      event: { guestCount: 12 },
       startsAt: '2026-01-01T10:00:00Z',
       endsAt: '2026-01-01T11:00:00Z',
     },
@@ -56,6 +58,10 @@ test('calendar combines pages and sorts all statuses by service time', async (t)
     result.map((row) => row.name),
     ['Bo', 'Ada'],
   );
+  const [item] = dayTimeline(result, '2026-01-01').items;
+  assert.equal(item.customerAvatarUrl, '/bo.png');
+  assert.equal(item.guestCount, 12);
+  assert.equal(item.name, 'Bo');
   assert.match(result[0].time, /11:00–12:00/);
 });
 
