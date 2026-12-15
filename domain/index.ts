@@ -34,6 +34,7 @@ export interface FoodTruck {
   tags: string[];
   serviceAreaLabel: string;
   practicalInfo: string[];
+  faq?: { category: string; text: string }[];
   booking?: {
     configured: boolean;
     enabled: boolean;

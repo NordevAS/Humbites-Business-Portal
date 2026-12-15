@@ -161,3 +161,18 @@ test('arrows skip other price tiers and incomplete prices', () => {
     { up: 1, down: -1 },
   ]);
 });
+
+test('optional quantity groups support a separate maximum for each dish', () => {
+  const limited: Group = {
+    ...group,
+    type: 'quantity',
+    min: 0,
+    max: 6,
+    options: group.options.map((o) => ({ ...o, max: 2 })),
+  };
+  validate(limited);
+  const plan = { basePriceMinor: 0, groups: [limited] };
+  assert.equal(preview(plan, 5, []).rows[0].valid, true);
+  assert.equal(preview(plan, 5, [[3, 1]]).rows[0].valid, false);
+  assert.throws(() => validate({ ...limited, min: 5 }));
+});

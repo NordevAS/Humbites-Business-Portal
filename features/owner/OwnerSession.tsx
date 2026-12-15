@@ -19,8 +19,11 @@ import { businessTrucks } from './business-trucks';
 import { managedBusinesses } from './managed-businesses';
 
 export type BusinessOption = Option & {
+  approvedAt?: string | null;
   commissionBps?: number;
   organizationNumber: string;
+  email?: string;
+  phoneNumber?: string;
   foodtruckCount?: number;
   canManage?: boolean;
 };
@@ -29,6 +32,7 @@ export type Option = {
   uuid: string;
   isDraft?: boolean;
   isDeactivated?: boolean;
+  isSuspended?: boolean;
   id: string | number;
   name?: string;
   businessName?: string;

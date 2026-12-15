@@ -92,6 +92,7 @@ export interface Settings {
   cuisine: string;
   tags: string[];
   practicalInfo: string[];
+  faq?: { category: string; text: string }[];
   dateOverrides?: DateOverride[];
   vacationRanges?: VacationRange[];
   minimumNoticeHours?: number;

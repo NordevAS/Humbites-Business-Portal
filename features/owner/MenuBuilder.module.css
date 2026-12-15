@@ -176,7 +176,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 16px;
-  padding: 13px 4px;
+  padding: 7px 4px;
 }
 .menuItems li + li {
   border-top: 1px solid #e5dbcd;
@@ -280,4 +280,75 @@
   margin-top: 12px;
   display: grid;
   gap: 12px;
+}
+.builder form.panel fieldset {
+  gap: 10px;
+}
+.builder form.panel textarea {
+  min-height: 54px;
+}
+.builder .kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.kinds .kind {
+  padding: 10px;
+  gap: 7px;
+  font-size: 14px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.kinds .kind svg {
+  flex-shrink: 0;
+}
+.builder .kinds input {
+  width: 16px;
+  height: 16px;
+}
+.optionList summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding-block: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.optionList {
+  min-width: 0;
+}
+.builder .move {
+  gap: 4px;
+}
+.builder .move button {
+  height: 34px;
+  width: 34px;
+}
+@container (min-width: 580px) {
+  .option[data-units='true'] {
+    grid-template-columns: 2fr 1fr 1fr auto;
+  }
+}
+@container (max-width: 579px) {
+  .option,
+  .option[data-units='true'] {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .option label:first-child {
+    grid-column: 1 / -1;
+  }
+  .option[data-units='true'] button {
+    grid-column: 1 / -1;
+  }
+}
+@container (max-width: 400px) {
+  .kinds .kind svg {
+    display: none;
+  }
+  .kinds .kind {
+    font-size: 13px;
+    padding: 8px;
+  }
 }

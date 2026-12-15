@@ -31,17 +31,18 @@ export function resolveTarget(method: string, path: string): Target | null {
     };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
-  const deletion = path.match(/^owner\/businesses\/([1-9]\d*)$/);
-  if (method === 'DELETE' && deletion)
-    return { path: `me/businesses/${deletion[1]}`, auth: 'owner' };
+  const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
+  if (['PATCH', 'DELETE'].includes(method) && businessTarget)
+    return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
   const media = path.match(
-    /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
+    /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/order|\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
   );
   if (
     media &&
     ((media[3] === 'images' && ['GET', 'POST'].includes(method)) ||
       (/^images\/\d+$/.test(media[3]) && method === 'DELETE') ||
       (/^images\/\d+\/main$/.test(media[3]) && method === 'PATCH') ||
+      (media[3] === 'images/order' && method === 'PATCH') ||
       (media[3] === 'images/main' && method === 'DELETE') ||
       (/^images\/\d+\/complete$/.test(media[3]) && method === 'POST') ||
       (media[3] === 'logo' && method === 'DELETE') ||
