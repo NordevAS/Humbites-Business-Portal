@@ -471,10 +471,8 @@ test('portal relays owner photos without exposing the signed URL or forwarding c
     assert.equal(puts, 3);
   }));
 
-test('commission management is scoped to the authenticated owner proxy', () => {
-  assert.deepEqual(resolveTarget('PATCH', 'owner/businesses/12/commission'), {
-    path: 'me/businesses/12/commission', auth: 'owner',
-  });
-  assert.equal(resolveTarget('GET', 'owner/businesses/commissions')?.auth, 'owner');
-  assert.equal(resolveTarget('PATCH', 'businesses/12/commission'), null);
+test('commission management is unavailable through the portal proxy', () => {
+  assert.equal(resolveTarget('GET', 'owner/businesses/commissions'), null);
+  assert.equal(resolveTarget('PATCH', 'owner/businesses/12/commission'), null);
+  assert.equal(resolveTarget('PATCH', 'admin/businesses/12/commission'), null);
 });

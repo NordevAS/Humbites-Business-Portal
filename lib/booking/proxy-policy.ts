@@ -31,14 +31,6 @@ export function resolveTarget(method: string, path: string): Target | null {
     };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
-  if (method === 'GET' && path === 'owner/businesses/commissions')
-    return { path: 'me/businesses/commissions', auth: 'owner' };
-  const commission = /^owner\/businesses\/(\d+)\/commission$/.exec(path);
-  if (method === 'PATCH' && commission)
-    return {
-      path: 'me/businesses/' + commission[1] + '/commission',
-      auth: 'owner',
-    };
   const media = path.match(
     /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
   );
