@@ -1489,6 +1489,25 @@ strong.owner-context-name {
   font-size: 14px;
   font-weight: 400;
 }
+.business-approval,
+.business-details > .business-approval {
+  background: #fff3d6;
+  color: #744509;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-size: 14px;
+}
+.business-approval strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.business-details > .business-approval {
+  justify-self: start;
+  margin: 6px 0 0;
+  padding: 4px 10px;
+  font-weight: 600;
+}
 .business-details strong {
   margin-bottom: 4px;
   overflow-wrap: anywhere;

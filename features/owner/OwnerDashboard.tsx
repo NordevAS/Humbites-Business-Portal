@@ -166,6 +166,13 @@ function Dashboard({
   const businessDialog = useRef<HTMLDialogElement>(null);
 
   const selectedBusiness = permittedByUuid(businesses, route.business);
+  const pendingApproval = selectedBusiness?.approvedAt === null;
+  const approvalNotice = pendingApproval && (
+    <div className="business-approval" role="status">
+      <strong>Bedriften venter på godkjenning</strong>
+      Du kan legge til matvogner og gjøre klar menyen mens du venter.
+    </div>
+  );
   const business = selectedBusiness ? String(selectedBusiness.id) : '';
   const [creatingTruck, setCreatingTruck] = useState(false);
   const hasFleet = !!business && fleet?.business === business;
@@ -419,7 +426,13 @@ function Dashboard({
   const truckActionDisabled =
     busy || loading || anyEditorBusy || hasUnsavedEditorChanges;
   const deactivated = routedTruck?.isDeactivated;
-  const bookable = !deactivated && !routedTruck?.isDraft && settings?.enabled;
+  const suspended = routedTruck?.isSuspended;
+  const bookable =
+    !suspended &&
+    !pendingApproval &&
+    !deactivated &&
+    !routedTruck?.isDraft &&
+    settings?.enabled;
 
   async function changeTruckState(
     change: 'activate' | 'deactivate' | 'delete',
@@ -432,7 +445,9 @@ function Dashboard({
       ? 'Matvognen fjernes fra portalen og skjules for kundene med én gang. Den slettes permanent etter 30 dager. Bedriften og de andre matvognene beholdes.'
       : disabling
         ? 'Kundene kan ikke lenger finne matvognen eller sende nye forespørsler. Du kan aktivere den igjen med de samme innstillingene.'
-        : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
+        : pendingApproval
+          ? 'Bedriften venter fortsatt på godkjenning.'
+          : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
     if (
       !(await confirm({
         title: `${verb} «${truckName}»?`,
@@ -514,7 +529,10 @@ function Dashboard({
         },
       );
       businessDialog.current?.close();
-      setBusinesses((current) => [...current, { ...data, foodtruckCount: 0 }]);
+      setBusinesses((current) => [
+        ...current,
+        { ...data, approvedAt: data.approvedAt ?? null, foodtruckCount: 0 },
+      ]);
       selectBusiness(data);
       setNotice(`${data.name} er opprettet.`);
     });
@@ -778,6 +796,11 @@ function Dashboard({
                         ? '1 matvogn'
                         : `${item.foodtruckCount ?? '–'} matvogner`}
                     </span>
+                    {item.approvedAt === null && (
+                      <span className="business-approval">
+                        Venter på godkjenning
+                      </span>
+                    )}
                   </span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
@@ -802,6 +825,7 @@ function Dashboard({
         >
           <form onSubmit={createBusiness}>
             <h2 id="create-business-title">Opprett bedrift</h2>
+            <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
             <label className="field">
               <span>Bedriftsnavn</span>
               <input
@@ -919,6 +943,7 @@ function Dashboard({
               selectedBusiness.businessName ??
               `Bedrift ${business}`}
           </h1>
+          {approvalNotice}
           {notices}
           {loading ? (
             <p role="status">Henter matvogner …</p>
@@ -945,7 +970,9 @@ function Dashboard({
                       <span className="business-details">
                         <strong>{item.name ?? `Matvogn ${item.id}`}</strong>
                         {item.city && <span>{item.city}</span>}
-                        {item.isDeactivated ? (
+                        {item.isSuspended ? (
+                          <span>Sperret av Humbites</span>
+                        ) : item.isDeactivated ? (
                           <span>Deaktivert</span>
                         ) : (
                           item.isDraft && <span>Utkast</span>
@@ -1068,9 +1095,16 @@ function Dashboard({
             <span className="owner-session">{user.email}</span>
           </div>
         </header>
+        {approvalNotice}
         {base && (
           <>
-            {routedTruck?.isDraft && !deactivated && (
+            {suspended && (
+              <div className="business-approval" role="status">
+                <strong>Matvognen er sperret av Humbites</strong>
+                Den er skjult for kunder. Bare Humbites kan oppheve sperren.
+              </div>
+            )}
+            {routedTruck?.isDraft && !deactivated && !suspended && (
               <div className="service-banner">
                 Utkast · Matvognen er ikke offentlig.
                 <button
@@ -1081,8 +1115,9 @@ function Dashboard({
                       if (
                         !(await confirm({
                           title: 'Publiser matvognen?',
-                          message:
-                            'Matvognen blir synlig i den offentlige katalogen.',
+                          message: pendingApproval
+                            ? 'Publisering av matvognen endrer ikke bedriftens godkjenningsstatus.'
+                            : 'Matvognen blir synlig i den offentlige katalogen.',
                           confirmLabel: 'Publiser',
                         }))
                       )
@@ -1112,13 +1147,17 @@ function Dashboard({
                 <i />
                 {loading
                   ? 'Henter status'
-                  : deactivated
-                    ? 'Matvognen er deaktivert'
-                    : routedTruck?.isDraft
-                      ? 'Utkast'
-                      : bookable
-                        ? 'Åpen for forespørsler'
-                        : 'Forespørsler er slått av'}
+                  : suspended
+                    ? 'Sperret av Humbites'
+                    : pendingApproval
+                      ? 'Venter på godkjenning av bedriften'
+                      : deactivated
+                        ? 'Matvognen er deaktivert'
+                        : routedTruck?.isDraft
+                          ? 'Utkast'
+                          : bookable
+                            ? 'Åpen for forespørsler'
+                            : 'Forespørsler er slått av'}
               </span>
             </section>
             <div className="owner-page-heading">
@@ -1688,7 +1727,7 @@ function Dashboard({
                       {hasUnsavedEditorChanges && (
                         <p>Lagre eller forkast endringene først.</p>
                       )}
-                      {!routedTruck?.isDraft && (
+                      {!suspended && !routedTruck?.isDraft && (
                         <div>
                           <p>
                             {deactivated
