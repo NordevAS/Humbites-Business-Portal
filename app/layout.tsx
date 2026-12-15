@@ -1,3 +1,4 @@
+import { OwnerSessionProvider } from '@/features/owner/OwnerSession';
 import type { Metadata } from 'next';
 import { DemoProvider } from '@/components/DemoProvider';
 import { ShowcaseBar } from '@/components/ShowcaseBar';
@@ -37,7 +38,7 @@ export default function RootLayout({
               Hopp til innhold
             </a>
             <ShowcaseBar />
-            {children}
+            <OwnerSessionProvider>{children}</OwnerSessionProvider>
           </DemoProvider>
         </ConfirmationProvider>
       </body>

@@ -8,7 +8,7 @@ import {
 } from 'react';
 import { businessUrl, ownerRoute, permittedByUuid } from './business-url';
 import { businessTrucks } from './business-trucks';
-import { managedBusinesses } from './managed-businesses';
+
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Building2,
@@ -66,30 +66,12 @@ import {
 import './owner-dashboard.css';
 import { DateTile, Status, ownerStatus } from './BookingPresentation';
 
-type BusinessOption = Option & {
-  commissionBps?: number;
-  organizationNumber: string;
-  foodtruckCount?: number;
-  canManage?: boolean;
-};
-
-type Option = {
-  uuid: string;
-  isDraft?: boolean;
-  isDeactivated?: boolean;
-  id: string | number;
-  name?: string;
-  businessName?: string;
-  address?: string | null;
-  city?: string | null;
-  state?: string | null;
-  postalCode?: string | null;
-  country?: string | null;
-  latitude?: number | string | null;
-  longitude?: number | string | null;
-  logoUrl?: string | null;
-};
-type User = { id: string | number; email: string; firstName?: string };
+import {
+  useOwnerSession,
+  type BusinessOption,
+  type Option,
+  type User,
+} from './OwnerSession';
 type Tab = 'overview' | 'inbox' | 'calendar' | 'menu' | 'images' | 'settings';
 const navigation = [
   { id: 'overview', label: 'Oversikt', icon: LayoutDashboard },
@@ -130,23 +112,51 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
 };
 export function OwnerDashboard() {
   const pathname = usePathname();
-  return <Dashboard key={pathname} route={ownerRoute(pathname)} />;
+  const { user } = useOwnerSession();
+  return (
+    <Dashboard
+      key={pathname + ':' + (user?.id ?? 'guest')}
+      route={ownerRoute(pathname)}
+    />
+  );
 }
 
 function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   const confirm = useConfirmation();
   const router = useRouter();
   const { reloadCatalogue, catalogue } = useDemo();
-  const [user, setUser] = useState<User | null>(null);
-  const [checking, setChecking] = useState(true);
+  const {
+    user,
+    checking,
+    error: sessionError,
+    businesses,
+    setBusinesses,
+    startSession,
+    clearSession,
+    fleet,
+    setFleet,
+  } = useOwnerSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const businessDialog = useRef<HTMLDialogElement>(null);
-  const [businesses, setBusinesses] = useState<BusinessOption[]>([]);
+
   const selectedBusiness = permittedByUuid(businesses, route.business);
   const business = selectedBusiness ? String(selectedBusiness.id) : '';
   const [creatingTruck, setCreatingTruck] = useState(false);
-  const [trucks, setTrucks] = useState<Option[]>([]);
+  const hasFleet = !!business && fleet?.business === business;
+  const trucks = hasFleet ? fleet.trucks : [];
+  const setTrucks = useCallback(
+    (update: React.SetStateAction<Option[]>) => {
+      setFleet((current) => {
+        const previous = current?.business === business ? current.trucks : [];
+        return {
+          business,
+          trucks: typeof update === 'function' ? update(previous) : update,
+        };
+      });
+    },
+    [business, setFleet],
+  );
   const routedTruck = selectedBusiness && permittedByUuid(trucks, route.truck);
   const truck = routedTruck ? String(routedTruck.id) : '';
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -156,7 +166,8 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [coreLoading, setLoading] = useState(false);
+  const loading = coreLoading || (!!business && !hasFleet && !error);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState('');
   const [notice, setNotice] = useState('');
@@ -187,49 +198,9 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   const selectedTruck = catalogue.find((item) => item.id === truck);
   const truckName =
     trucks.find((item) => String(item.id) === truck)?.name ?? 'Din foodtruck';
-  async function loadBusinesses() {
-    try {
-      const result = await api<{ data: BusinessOption[] }>('owner/businesses');
-      const managed = await managedBusinesses(result.data);
-      setBusinesses(managed);
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 404) {
-        setBusinesses([]);
-        return;
-      }
-      throw e;
-    }
-  }
   useEffect(() => {
+    if (!business || hasFleet) return;
     let alive = true;
-    void api<{ data: User }>('owner/session')
-      .then(async (result) => {
-        if (alive) {
-          setUser(result.data);
-          await loadBusinesses();
-        }
-      })
-      .catch((e) => {
-        if (alive && !(e instanceof ApiError && e.status === 401))
-          setError(errorMessage(e));
-      })
-      .finally(() => {
-        if (alive) setChecking(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-  useEffect(() => {
-    setTrucks([]);
-    setBookings([]);
-    setOverview(null);
-    if (!business) {
-      setLoading(false);
-      return;
-    }
-    let alive = true;
-    setLoading(true);
     void businessTrucks<Option>(business)
       .then((items) => {
         if (!alive) return;
@@ -243,15 +214,13 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
         );
       })
       .catch((e) => {
-        if (alive) setError(errorMessage(e));
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
+        if (!alive) return;
+        setError(errorMessage(e));
       });
     return () => {
       alive = false;
     };
-  }, [business]);
+  }, [business, hasFleet, setTrucks, setBusinesses]);
   const loadCore = useCallback(async () => {
     if (!base) return;
     const sequence = ++coreSequence.current;
@@ -288,7 +257,8 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     setLoading(true);
     void loadCore()
       .catch((e) => {
-        if (alive) setError(errorMessage(e));
+        if (!alive) return;
+        setError(errorMessage(e));
       })
       .finally(() => {
         if (alive) setLoading(false);
@@ -305,7 +275,8 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     setInboxError('');
     void loadInbox()
       .catch((e) => {
-        if (alive) setInboxError(errorMessage(e));
+        if (!alive) return;
+        setInboxError(errorMessage(e));
       })
       .finally(() => {
         if (alive) setInboxLoading(false);
@@ -333,10 +304,6 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
       await task();
     } catch (e) {
       setError(errorMessage(e));
-      if (e instanceof ApiError && e.status === 401) {
-        setBusinesses([]);
-        setUser(null);
-      }
     } finally {
       actionRunning.current = false;
       setBusy(false);
@@ -397,8 +364,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
         password,
       });
       setPassword('');
-      setUser(result.data);
-      await loadBusinesses();
+      await startSession(result.data);
     });
   }
   function selectBusiness(item?: BusinessOption, foodtruck?: Option) {
@@ -439,6 +405,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     await action(async () => {
       if (deleting) {
         await api(base, { method: 'DELETE', body: '{}' });
+        setFleet(null);
         router.replace(businessUrl(selectedBusiness) ?? '/eier');
       } else {
         await api(base, {
@@ -478,6 +445,7 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
         method: 'DELETE',
         body: '{}',
       });
+      setFleet(null);
       setBusinesses((items) =>
         items.filter((item) => item.id !== selectedBusiness.id),
       );
@@ -516,10 +484,9 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
     await action(async () => {
       await post('owner/logout', {});
       setCreatingTruck(false);
-      setUser(null);
-      setBusinesses([]);
+      clearSession();
       router.replace('/eier');
-      setTrucks([]);
+
       setBookings([]);
       setOverview(null);
       setTab('overview');
@@ -607,9 +574,9 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
   }
   const notices = (
     <>
-      {error && (
+      {(error || sessionError) && (
         <div role="alert" className="service-banner error">
-          {error}
+          {error || sessionError}
         </div>
       )}
       {notice && (
@@ -619,6 +586,14 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
       )}
     </>
   );
+  if (checking)
+    return (
+      <main id="main" className="owner-portal business-home">
+        <div className="owner-loading" role="status">
+          Gjør klart eierverktøyet …
+        </div>
+      </main>
+    );
   if (!user)
     return (
       <main id="main" className="owner-entry owner-portal">
@@ -653,40 +628,36 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
         </div>
         <div className="owner-entry-form">
           {notices}
-          {checking ? (
-            <p role="status">Gjør klart eierverktøyet …</p>
-          ) : (
-            <form onSubmit={login}>
-              <span className="owner-kicker">VELKOMMEN TILBAKE</span>
-              <h2>Logg inn.</h2>
-              <label className="field">
-                <span>E-post</span>
-                <input
-                  required
-                  autoComplete="username"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <label className="field">
-                <span>Passord</span>
-                <input
-                  required
-                  autoComplete="current-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-              <button disabled={busy} className="button button-primary">
-                {busy ? 'Logger inn …' : 'Logg inn'}
-              </button>
-              <p className="owner-subtle">
-                Logg inn for å opprette eller administrere en bedrift.
-              </p>
-            </form>
-          )}
+          <form onSubmit={login}>
+            <span className="owner-kicker">VELKOMMEN TILBAKE</span>
+            <h2>Logg inn.</h2>
+            <label className="field">
+              <span>E-post</span>
+              <input
+                required
+                autoComplete="username"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label className="field">
+              <span>Passord</span>
+              <input
+                required
+                autoComplete="current-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            <button disabled={busy} className="button button-primary">
+              {busy ? 'Logger inn …' : 'Logg inn'}
+            </button>
+            <p className="owner-subtle">
+              Logg inn for å opprette eller administrere en bedrift.
+            </p>
+          </form>
         </div>
       </main>
     );
@@ -698,16 +669,16 @@ function Dashboard({ route }: { route: ReturnType<typeof ownerRoute> }) {
             <Link href="/" className="owner-wordmark">
               humbites<span>.</span>
             </Link>
-            <button disabled={busy || checking} onClick={() => void logout()}>
+            <button disabled={busy} onClick={() => void logout()}>
               <LogOut size={17} /> Logg ut
             </button>
           </header>
           <h1>Velg bedrift</h1>
-          {!checking && !busy && !error && route.business && (
+          {!busy && !error && route.business && (
             <p role="alert">Bedriften finnes ikke, eller du mangler tilgang.</p>
           )}
           {notices}
-          {checking || busy ? (
+          {busy ? (
             <p role="status">Henter bedrifter …</p>
           ) : (
             <div className="business-grid">
