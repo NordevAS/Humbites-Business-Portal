@@ -131,10 +131,22 @@ export function serverError(status: number, body: unknown): ApiError {
   );
 }
 
+type OwnerAccessHandler = (status: 401 | 403) => void;
+let ownerAccessHandler: OwnerAccessHandler | undefined;
+
+export function watchOwnerAccess(handler: OwnerAccessHandler) {
+  ownerAccessHandler = handler;
+  return () => {
+    if (ownerAccessHandler === handler) ownerAccessHandler = undefined;
+  };
+}
+
 export async function api<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // A late response from a previous login must not end the new session.
+  const handler = ownerAccessHandler;
   let response: Response;
   try {
     response = await fetch(`/api/booking/${path}`, {
@@ -152,6 +164,15 @@ export async function api<T>(
       0,
       'network',
     );
+  }
+  if (
+    handler &&
+    handler === ownerAccessHandler &&
+    path.startsWith('owner/') &&
+    path !== 'owner/login' &&
+    (response.status === 401 || response.status === 403)
+  ) {
+    handler(response.status);
   }
   if (response.status === 204) return null as T;
   let body: unknown;
