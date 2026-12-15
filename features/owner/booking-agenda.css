@@ -1,4 +1,5 @@
 .booking-agenda {
+  container-type: inline-size;
   background: var(--hb-surface);
   color: var(--hb-ink);
   border: 1px solid var(--owner-border);
@@ -209,5 +210,25 @@
 @container (width < 88px) {
   .agenda-customer small {
     display: none;
+  }
+}
+.agenda-switch {
+  display: flex;
+  padding: 3px;
+  background: var(--hb-cream);
+  border: 1px solid var(--owner-border);
+  border-radius: 12px;
+}
+.booking-agenda .agenda-switch button {
+  padding: 0 12px;
+  height: 32px;
+}
+.booking-agenda .agenda-switch button[aria-pressed='true'] {
+  background: var(--hb-red);
+  color: white;
+}
+@container (width < 480px) {
+  .booking-agenda header label {
+    flex-basis: 100%;
   }
 }

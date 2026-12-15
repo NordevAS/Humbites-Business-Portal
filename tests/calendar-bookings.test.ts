@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  agendaPeriod,
   bookingTimeline,
   calendarEntry,
   loadCalendarBookings,
@@ -81,7 +82,7 @@ test('12–14 bookings on consecutive dates belong to separate day views', () =>
       items.map((row) => row.id),
       [day],
     );
-    assert.deepEqual(ticks, ['11:00', '12:00', '13:00', '14:00', '15:00']);
+    assert.equal(ticks[12], '12:00');
     assert.equal(items[0].start, 720);
     assert.equal(items[0].right, 840);
     assert.equal(items[0].interval, '12:00–14:00');
@@ -124,6 +125,25 @@ test('weekly rows reuse a lane at the end of a booking and stack overlaps', () =
   );
   assert.equal(days[0].lanes, 2);
   assert.equal(days[1].lanes, 1);
-  assert.equal(ticks[0], '09:00');
-  assert.equal(ticks.at(-1), '15:00');
+  assert.equal(ticks[0], '00:00');
+  assert.equal(ticks.at(-1), '23:00');
+});
+
+test('week navigation includes Monday through Sunday across New Year', () => {
+  const period = agendaPeriod('2027-01-03', 'week');
+  assert.equal(period.first, '2026-12-28');
+  assert.equal(agendaPeriod(period.next, 'week').first, '2027-01-04');
+  assert.equal(agendaPeriod(period.previous, 'week').first, '2026-12-21');
+});
+test('calendar month navigation handles leap days, short months and year boundaries', () => {
+  const jan = agendaPeriod('2028-01-31', 'month');
+  assert.equal(jan.previous, '2027-12-01');
+  const feb = agendaPeriod(jan.next, 'month');
+  assert.equal(feb.count, 29);
+  assert.equal(feb.next, '2028-03-01');
+  const { days, ticks } = bookingTimeline([], feb.first, feb.count);
+  assert.equal(days.at(-1)?.date, '2028-02-29');
+  assert.equal(ticks.length, 24);
+  assert.equal(agendaPeriod('2027-02-01', 'month').count, 28);
+  assert.equal(agendaPeriod('2026-12-31', 'month').next, '2027-01-01');
 });

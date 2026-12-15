@@ -76,14 +76,36 @@ export async function loadCalendarBookings(path: string, signal: AbortSignal) {
   return [...entries.values()].sort((a, b) => a.timestamp - b.timestamp);
 }
 
+export type AgendaView = 'week' | 'month';
+
+export function agendaPeriod(selected: string, view: AgendaView) {
+  const date = new Date(selected + 'T12:00:00Z');
+  if (view === 'week') {
+    const first = addCalendarDays(selected, -((date.getUTCDay() + 6) % 7));
+    return {
+      first,
+      count: 7,
+      previous: addCalendarDays(selected, -7),
+      next: addCalendarDays(selected, 7),
+    };
+  }
+  const first = selected.slice(0, 7) + '-01';
+  date.setUTCMonth(date.getUTCMonth() + 1, 0);
+  const count = date.getUTCDate();
+  return {
+    first,
+    count,
+    previous: addCalendarDays(first, -1).slice(0, 7) + '-01',
+    next: addCalendarDays(first, count),
+  };
+}
+
 // Align local clock times across dates, even in weeks with a DST change.
 export function bookingTimeline(
   rows: CalendarEntry[],
   first: string,
   count = 7,
 ) {
-  let earliest = 1440,
-    latest = 0;
   const days = Array.from({ length: count }, (_, i) => {
     const date = addCalendarDays(first, i);
     const ends: number[] = [];
@@ -100,8 +122,7 @@ export function bookingTimeline(
           stop > start
             ? stop
             : Math.min(1440, start + (row.until - row.timestamp) / 60000);
-        earliest = Math.min(earliest, start);
-        latest = Math.max(latest, right);
+
         let lane = ends.findIndex((time) => time <= start);
         if (lane < 0) lane = ends.length;
         ends[lane] = right;
@@ -115,10 +136,6 @@ export function bookingTimeline(
       });
     return { date, items, lanes: Math.max(1, ends.length) };
   });
-  const from = latest ? Math.max(0, Math.floor(earliest / 60) - 1) : 8;
-  const to = latest ? Math.min(24, Math.ceil(latest / 60) + 1) : 20;
-  const ticks = Array.from({ length: to - from + 1 }, (_, i) =>
-    clockLabel((from + i) * 60),
-  );
-  return { days, ticks, from, hours: to - from };
+  const ticks = Array.from({ length: 24 }, (_, i) => clockLabel(i * 60));
+  return { days, ticks };
 }

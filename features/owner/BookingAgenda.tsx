@@ -2,8 +2,10 @@ import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
 import { displayDate } from './schedule-helpers';
 import './booking-agenda.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
+  agendaPeriod,
+  type AgendaView,
   bookingTimeline,
   loadCalendarBookings,
   type CalendarEntry,
@@ -37,25 +39,59 @@ function useCalendarBookings(path: string) {
   };
 }
 
+function revealToday(pane: HTMLDivElement | null) {
+  const day = pane?.querySelector<HTMLElement>('[aria-current="date"]');
+  if (pane && day) {
+    pane.scrollTop +=
+      day.getBoundingClientRect().top -
+      pane.getBoundingClientRect().top -
+      (pane.clientHeight - day.offsetHeight) / 2;
+  }
+}
+
 export function BookingAgenda({ path }: { path: string }) {
   const today = osloTime(new Date()).date;
   const [selected, select] = useState(today);
   const { rows, failed, reload } = useCalendarBookings(path);
 
   const [active, setActive] = useState<string>();
-  const { days, ticks, from, hours } = bookingTimeline(rows ?? [], selected);
+  const [view, setView] = useState<AgendaView>('week');
+  const { first, count, previous, next } = agendaPeriod(selected, view);
+  const { days, ticks } = bookingTimeline(rows ?? [], first, count);
+  const hours = ticks.length;
+  const scroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pane = scroll.current;
+    if (!pane) return;
+    // Open near daytime while keeping midnight reachable.
+    const ruler = pane.querySelector('.agenda-ruler');
+    if (ruler) pane.scrollLeft = (ruler.clientWidth * 7) / 24;
+  }, [rows]);
+  useEffect(() => {
+    if (selected === today) revealToday(scroll.current);
+    else if (scroll.current) scroll.current.scrollTop = 0;
+  }, [selected, today, view, rows]);
+
   const entries = days.flatMap((day) => day.items);
   const current = entries.find((item) => item.id === active);
   const total = new Set(entries.map((item) => item.id)).size;
   const month = selected.slice(0, 7);
-  function move(amount: number) {
-    select(addCalendarDays(selected, amount));
-  }
+  const periodName = view === 'week' ? 'uke' : 'måned';
+  const title =
+    view === 'month'
+      ? displayDate(selected, { month: 'long', year: 'numeric' })
+      : displayDate(first, { day: 'numeric', month: 'short' }) +
+        ' – ' +
+        displayDate(addCalendarDays(first, 6), {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
   return (
     <section className="booking-agenda" aria-label="Bookingoversikt">
       <header>
         <label>
-          {displayDate(selected, { month: 'long', year: 'numeric' })}
+          <span aria-live="polite">{title}</span>
           <ChevronDown size={19} />
           <input
             type="month"
@@ -69,25 +105,38 @@ export function BookingAgenda({ path }: { path: string }) {
             }}
           />
         </label>
+        <div className="agenda-switch" role="group" aria-label="Vis periode">
+          {(['week', 'month'] as const).map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              aria-pressed={view === mode}
+              onClick={() => setView(mode)}
+            >
+              {mode === 'week' ? 'Uke' : 'Måned'}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
-          aria-label="Forrige periode"
-          onClick={() => move(-7)}
+          aria-label={'Forrige ' + periodName}
+          onClick={() => select(previous)}
         >
           <ChevronLeft size={18} />
         </button>
         <button
           type="button"
           onClick={() => {
-            select(today);
+            if (selected === today) revealToday(scroll.current);
+            else select(today);
           }}
         >
           I dag
         </button>
         <button
           type="button"
-          aria-label="Neste periode"
-          onClick={() => move(7)}
+          aria-label={'Neste ' + periodName}
+          onClick={() => select(next)}
         >
           <ChevronRight size={18} />
         </button>
@@ -104,6 +153,7 @@ export function BookingAgenda({ path }: { path: string }) {
       ) : (
         <>
           <div
+            ref={scroll}
             className="agenda-scroll"
             role="region"
             aria-label="Bookinger etter dato og klokkeslett"
@@ -161,7 +211,7 @@ export function BookingAgenda({ path }: { path: string }) {
                         }
                         style={
                           {
-                            left: ((row.start / 60 - from) * 100) / hours + '%',
+                            left: ((row.start / 60) * 100) / hours + '%',
                             width:
                               ((row.right - row.start) * 100) / (60 * hours) +
                               '%',
