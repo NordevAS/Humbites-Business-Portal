@@ -162,17 +162,31 @@ function CountryPicker({
   );
 }
 
-export function BusinessPhoneField({ serverError }: { serverError: string }) {
-  const [preferred, setPreferred] = useState<(typeof countries)[number]>('NO');
-  const [code, setCode] = useState('+47');
-  const [value, setValue] = useState('');
+export function BusinessPhoneField({
+  serverError,
+  initial,
+}: {
+  serverError: string;
+  initial?: string;
+}) {
+  const [original] = useState(() => splitInternational(initial ?? ''));
+  const [preferred, setPreferred] = useState<Region>(original?.country ?? 'NO');
+  const [code, setCode] = useState(() => codeFor(preferred));
+  const [value, setValue] = useState(original?.national ?? initial ?? '');
   const [touched, setTouched] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const country = countryFor(code, preferred);
-  const normalized = businessPhone(code, value, preferred);
+  // Existing legacy numbers may predate validation. Only validate a changed number.
+  const unchanged =
+    initial !== undefined &&
+    !touched &&
+    code === codeFor(original?.country ?? 'NO');
+  const normalized = unchanged
+    ? initial
+    : businessPhone(code, value, preferred);
   const message = !country
     ? 'Velg et land eller skriv en gyldig landskode.'
-    : !normalized
+    : !normalized && !unchanged
       ? 'Skriv et gyldig telefonnummer for ' + code + '.'
       : '';
   function changeNumber(next: string) {
@@ -242,7 +256,7 @@ export function BusinessPhoneField({ serverError }: { serverError: string }) {
           type="tel"
           aria-label="Telefonnummer"
           autoComplete="tel-national"
-          required
+          required={!unchanged}
           maxLength={40}
           placeholder={
             country === 'NO'

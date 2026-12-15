@@ -31,9 +31,9 @@ export function resolveTarget(method: string, path: string): Target | null {
     };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
-  const deletion = path.match(/^owner\/businesses\/([1-9]\d*)$/);
-  if (method === 'DELETE' && deletion)
-    return { path: `me/businesses/${deletion[1]}`, auth: 'owner' };
+  const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
+  if (['PATCH', 'DELETE'].includes(method) && businessTarget)
+    return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
   const media = path.match(
     /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/order|\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
   );

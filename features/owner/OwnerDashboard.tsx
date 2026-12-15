@@ -1,4 +1,5 @@
 'use client';
+import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
@@ -936,11 +937,29 @@ function Dashboard({
               <LogOut size={17} /> Logg ut
             </button>
           </header>
-          <h1>
-            {selectedBusiness.name ??
-              selectedBusiness.businessName ??
-              `Bedrift ${business}`}
-          </h1>
+          <div className="business-title-row">
+            <h1>
+              {selectedBusiness.name ??
+                selectedBusiness.businessName ??
+                `Bedrift ${business}`}
+            </h1>
+            <EditBusiness
+              key={business}
+              business={selectedBusiness}
+              disabled={busy || loading}
+              onSaved={(updated) => {
+                setBusinesses((current) =>
+                  current.map((item) =>
+                    String(item.id) === business
+                      ? { ...item, ...updated }
+                      : item,
+                  ),
+                );
+                setNotice('Bedriftsopplysningene er oppdatert.');
+                reloadCatalogue();
+              }}
+            />
+          </div>
           {approvalNotice}
           {notices}
           {loading ? (
