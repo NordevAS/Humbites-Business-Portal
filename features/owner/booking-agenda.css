@@ -15,7 +15,7 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  padding: 20px clamp(12px, 3%, 32px);
+  padding: 12px clamp(12px, 3%, 32px);
 }
 .booking-agenda header label {
   position: relative;
@@ -92,15 +92,15 @@
 }
 .agenda-scroll {
   overflow: auto;
-  max-height: 75vh;
+  max-height: min(60vh, 560px);
   isolation: isolate;
 }
 
 .agenda-hours {
-  --hour-height: 72px;
+  --hour-height: 48px;
   display: grid;
   grid-template-columns: 60px repeat(var(--days), minmax(124px, 1fr));
-  grid-template-rows: 64px calc(var(--hours) * var(--hour-height));
+  grid-template-rows: 52px calc(var(--hours) * var(--hour-height));
   min-width: calc(60px + var(--days) * 124px);
 }
 .agenda-day,
@@ -166,7 +166,7 @@
   align-items: flex-start;
   box-sizing: border-box;
   border: 1px solid var(--hb-surface);
-  scroll-margin: 68px 0 0 64px;
+  scroll-margin: 56px 0 0 64px;
   min-height: 3px;
   --accent: hsl(var(--hue) 43% 34%);
   background: hsl(var(--hue) 55% 93%);
@@ -184,7 +184,8 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 6px 8px 0 10px;
+  padding: 4px 8px 0 10px;
+  line-height: 1.2;
   font-size: 14px;
 }
 .agenda-customer {

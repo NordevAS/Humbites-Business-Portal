@@ -150,5 +150,14 @@ export function bookingTimeline(
     return { date, items };
   });
   const ticks = Array.from({ length: 24 }, (_, i) => clockLabel(i * 60));
-  return { days, ticks };
+  // Compare Oslo wall times, including midnight for overnight bookings.
+  const earliest = days.reduce(
+    (min, day) =>
+      day.items.reduce((time, item) => Math.min(time, item.start), min),
+    Infinity,
+  );
+  const focusMinute = Number.isFinite(earliest)
+    ? Math.max(0, earliest - 15)
+    : 7 * 60;
+  return { days, ticks, focusMinute };
 }

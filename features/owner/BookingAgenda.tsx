@@ -57,16 +57,20 @@ export function BookingAgenda({ path }: { path: string }) {
   const [active, setActive] = useState<string>();
   const [view, setView] = useState<AgendaView>('week');
   const { first, count, previous, next } = agendaPeriod(selected, view);
-  const { days, ticks } = bookingTimeline(rows ?? [], first, count);
+  const { days, ticks, focusMinute } = bookingTimeline(
+    rows ?? [],
+    first,
+    count,
+  );
   const hours = ticks.length;
   const scroll = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const pane = scroll.current;
     if (!pane) return;
-    // Open near daytime while keeping midnight reachable.
     const ruler = pane.querySelector('.agenda-ruler');
-    if (ruler) pane.scrollTop = (ruler.clientHeight * 7) / 24;
-  }, [rows]);
+    if (ruler)
+      pane.scrollTop = (ruler.clientHeight * focusMinute) / (hours * 60);
+  }, [rows, first, view, focusMinute, hours]);
   useEffect(() => {
     if (selected === today) revealToday(scroll.current);
     else if (scroll.current) scroll.current.scrollLeft = 0;

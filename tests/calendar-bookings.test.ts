@@ -150,3 +150,26 @@ test('calendar month navigation handles leap days, short months and year boundar
   assert.equal(agendaPeriod('2027-02-01', 'month').count, 28);
   assert.equal(agendaPeriod('2026-12-31', 'month').next, '2027-01-01');
 });
+
+test('vertical focus uses the earliest local time across the selected period', () => {
+  const rows = ['21T12:00', '26T06:30', '30T03:00'].map((value, i) => {
+    const startsAt = '2026-12-' + value + ':00Z';
+    return calendarEntry({
+      ...booking,
+      id: String(i),
+      startsAt,
+      endsAt: new Date(Date.parse(startsAt) + 3600000).toISOString(),
+    });
+  });
+  assert.equal(bookingTimeline(rows, '2026-12-21').focusMinute, 7 * 60 + 15);
+  assert.equal(
+    bookingTimeline(rows, '2026-12-01', 31).focusMinute,
+    3 * 60 + 45,
+  );
+  assert.equal(bookingTimeline(rows, '2027-01-01').focusMinute, 7 * 60);
+  const overnight = calendarEntry({
+    ...booking,
+    endsAt: '2026-06-30T22:30:00Z',
+  });
+  assert.equal(bookingTimeline([overnight], '2026-06-29').focusMinute, 0);
+});
