@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bookingCancellation,
+  canConfirm,
   createConfirmationGate,
 } from '../lib/confirmation';
 
@@ -55,7 +56,7 @@ test('an unmounted caller cancels only its own pending decision, never another c
   assert.equal(await active, true);
 });
 
-test('booking cancellation requires the page language keyword instead of an action button', () => {
+test('booking cancellation requires the page language keyword to enable the action button', () => {
   for (const language of ['nb', 'nn-NO', 'no', 'en', 'en-GB']) {
     const request = bookingCancellation(
       language,
@@ -68,6 +69,20 @@ test('booking cancellation requires the page language keyword instead of an acti
       language.startsWith('en') ? 'CANCEL' : 'AVLYS',
     );
     assert.equal(request.message, 'Test AS · 2026-12-21 · 12:00');
-    assert.equal('confirmLabel' in request, false);
+    assert.equal(
+      request.confirmLabel,
+      language.startsWith('en') ? 'Cancel booking' : 'Avlys booking',
+    );
+    for (const wrong of [
+      '',
+      request.keyword.slice(0, -1),
+      request.keyword.toLowerCase(),
+      request.keyword + ' ',
+      request.keyword === 'CANCEL' ? 'AVLYS' : 'CANCEL',
+    ]) {
+      assert.equal(canConfirm(request.keyword, wrong), false);
+    }
+    assert.equal(canConfirm(request.keyword, request.keyword), true);
+    assert.equal(canConfirm(undefined, ''), true);
   }
 });

@@ -227,7 +227,10 @@
   outline: 2px solid #bd4700;
   outline-offset: 2px;
 }
-.confirmation-keyword [role='alert'] {
-  font-size: 13px;
-  color: #a33222;
+.confirmation-actions .button.button-primary:disabled {
+  background: #e3e6ea;
+  border-color: #e3e6ea;
+  color: #606975;
+  cursor: not-allowed;
+  opacity: 1;
 }

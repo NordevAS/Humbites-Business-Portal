@@ -38,6 +38,11 @@ export function bookingCancellation(
   return {
     title: english ? 'Cancel booking?' : 'Avlyse booking?',
     message: [customer, date, time].join(' · '),
+    confirmLabel: english ? 'Cancel booking' : 'Avlys booking',
     keyword: english ? ('CANCEL' as const) : ('AVLYS' as const),
   };
+}
+
+export function canConfirm(keyword: string | undefined, typed: string) {
+  return keyword === undefined || typed === keyword;
 }

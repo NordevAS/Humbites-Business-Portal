@@ -11,12 +11,14 @@ import {
 import { usePathname } from 'next/navigation';
 import { CircleAlert } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
-import { createConfirmationGate } from '@/lib/confirmation';
+import { canConfirm, createConfirmationGate } from '@/lib/confirmation';
 
-type Confirmation = { title: string; message: string } & (
-  | { confirmLabel: string; keyword?: never }
-  | { keyword: 'AVLYS' | 'CANCEL'; confirmLabel?: never }
-);
+type Confirmation = {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  keyword?: 'AVLYS' | 'CANCEL';
+};
 type Confirm = (request: Confirmation) => Promise<boolean>;
 type ConfirmationControls = {
   request: (request: Confirmation, owner: symbol) => Promise<boolean>;
@@ -28,7 +30,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [gate] = useState(createConfirmationGate);
   const [prompt, setPrompt] = useState<Confirmation | null>(null);
   const field = useRef<HTMLInputElement>(null);
-  const [invalid, setInvalid] = useState(false);
+  const [typed, setTyped] = useState('');
   const english = prompt?.keyword === 'CANCEL';
   const origin = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
@@ -49,7 +51,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         document.activeElement instanceof HTMLElement
           ? document.activeElement
           : null;
-      setInvalid(false);
+      setTyped('');
       setPrompt(request);
       return gate.request(owner);
     },
@@ -126,8 +128,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                   {english ? 'Type ' : 'Skriv '}
                   <strong translate="no">{prompt.keyword}</strong>
                   {english
-                    ? ' and press Enter to cancel the booking.'
-                    : ' og trykk Enter for å avlyse bookingen.'}
+                    ? ' to enable the cancellation button.'
+                    : ' for å aktivere avlysningsknappen.'}
                 </span>
                 <input
                   ref={field}
@@ -137,27 +139,9 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                   autoCorrect="off"
                   spellCheck={false}
                   enterKeyHint="done"
-                  aria-invalid={invalid}
-                  onChange={() => setInvalid(false)}
-                  onKeyDown={(event) => {
-                    if (event.key !== 'Enter' || event.nativeEvent.isComposing)
-                      return;
-                    event.preventDefault();
-                    if (event.repeat) return;
-                    if (event.currentTarget.value === prompt.keyword)
-                      settle(true);
-                    else setInvalid(true);
-                  }}
+                  value={typed}
+                  onChange={(event) => setTyped(event.currentTarget.value)}
                 />
-                {invalid && (
-                  <span role="alert">
-                    {english
-                      ? 'Booking kept. Type '
-                      : 'Bookingen er beholdt. Skriv '}
-                    <strong translate="no">{prompt.keyword}</strong>
-                    {english ? ' exactly as shown.' : ' akkurat som vist.'}
-                  </span>
-                )}
               </label>
             )}
             <div className="confirmation-actions">
@@ -174,12 +158,21 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                     : 'Avbryt'}
                 </button>
               </AlertDialog.Cancel>
-              {prompt && !prompt.keyword && (
+              {prompt && (
                 <AlertDialog.Action asChild>
                   <button
                     type="button"
                     className="button button-primary"
-                    onClick={() => settle(true)}
+                    disabled={!canConfirm(prompt.keyword, typed)}
+                    onClick={(event) => {
+                      if (
+                        !canConfirm(prompt.keyword, field.current?.value ?? '')
+                      ) {
+                        event.preventDefault();
+                        return;
+                      }
+                      settle(true);
+                    }}
                   >
                     {prompt.confirmLabel}
                   </button>
