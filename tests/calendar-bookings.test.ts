@@ -108,23 +108,26 @@ function singleDay(rows: ReturnType<typeof calendarEntry>[], date: string) {
   return { items: days[0].items, ticks };
 }
 
-test('weekly rows reuse a lane at the end of a booking and stack overlaps', () => {
-  const rows = ['09', '10', '11'].map((hour, i) =>
+test('overlaps share day width and later bookings regain full width', () => {
+  const rows = ['09', '10', '11', '14'].map((hour, i) =>
     calendarEntry({
       ...booking,
       id: String(i),
       startsAt: '2026-12-21T' + hour + ':00:00Z',
-      endsAt: '2026-12-21T' + (11 + i) + ':00:00Z',
+      endsAt: '2026-12-21T' + (i === 3 ? 15 : 11 + i) + ':00:00Z',
     }),
   );
   const { days, ticks } = bookingTimeline(rows, '2026-12-21');
   assert.equal(days.length, 7);
   assert.deepEqual(
     days[0].items.map((r) => r.lane),
-    [0, 1, 0],
+    [0, 1, 0, 0],
   );
-  assert.equal(days[0].lanes, 2);
-  assert.equal(days[1].lanes, 1);
+  assert.deepEqual(
+    days[0].items.map((r) => r.columns),
+    [2, 2, 2, 1],
+  );
+  assert.equal(days[1].items.length, 0);
   assert.equal(ticks[0], '00:00');
   assert.equal(ticks.at(-1), '23:00');
 });

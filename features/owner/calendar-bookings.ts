@@ -131,10 +131,23 @@ export function bookingTimeline(
           start,
           right,
           lane,
+          columns: 1,
           interval: clockLabel(start) + '–' + clockLabel(stop),
         };
       });
-    return { date, items, lanes: Math.max(1, ends.length) };
+    // Only bookings in the same overlapping group share the column width.
+    for (let i = 0; i < items.length; ) {
+      let j = i + 1,
+        until = items[i].right,
+        columns = 1;
+      while (j < items.length && items[j].start < until) {
+        until = Math.max(until, items[j].right);
+        columns = Math.max(columns, items[j].lane + 1);
+        j++;
+      }
+      while (i < j) items[i++].columns = columns;
+    }
+    return { date, items };
   });
   const ticks = Array.from({ length: 24 }, (_, i) => clockLabel(i * 60));
   return { days, ticks };
