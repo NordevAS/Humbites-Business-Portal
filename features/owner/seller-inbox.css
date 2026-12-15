@@ -163,3 +163,50 @@
   margin: 0;
   padding: 0;
 }
+.chat-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chat-filters button {
+  border: 0;
+  border-radius: 24px;
+  background: #f4f3ef;
+  color: inherit;
+  padding: 9px 18px;
+  cursor: pointer;
+}
+.chat-filters button[aria-pressed='true'] {
+  background: #214e39;
+  color: white;
+}
+.chat-closed {
+  border-top: 1px solid #e6dfd6;
+  padding-top: 14px;
+}
+.chat-closed button {
+  margin: 6px 6px 0 0;
+}
+.chat-booking {
+  display: grid;
+  gap: 6px;
+  margin-top: 5px;
+  border: 1px solid #d4e2d6;
+  background: #f4f8f2;
+  color: #173926;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 16px;
+  max-width: 350px;
+  font-size: 14px;
+}
+.chat-booking strong {
+  font-size: 17px;
+}
+.chat-booking b {
+  justify-self: start;
+  background: #dfebdf;
+  font-size: 12px;
+  border-radius: 20px;
+  padding: 4px 10px;
+}

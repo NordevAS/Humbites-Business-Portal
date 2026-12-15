@@ -160,7 +160,7 @@ export function permittedQuery(
     method === 'GET' &&
     /^owner\/businesses\/\d+\/trucks\/\d+\/messages$/.test(path)
   )
-    return /^page=[1-9]\d{0,3}$/.test(query.toString())
+    return /^page=[1-9]\d{0,3}(?:&closed=1)?$/.test(query.toString())
       ? '?' + query.toString()
       : null;
   if (

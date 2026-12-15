@@ -123,7 +123,7 @@ export function ChatAlerts({
   const [push, setPush] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const storage = 'chat-push:' + path;
+  const storage = 'chat-push:business:' + path.split('/')[2];
   useEffect(() => {
     setSound(localStorage.getItem('chat-sound') === 'on');
     setPush(

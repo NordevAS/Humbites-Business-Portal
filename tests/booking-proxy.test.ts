@@ -4,6 +4,7 @@ import { NextRequest } from 'next/server';
 import { GET, POST, DELETE, PUT } from '../lib/booking/native-route';
 import {
   resolveTarget,
+  permittedQuery,
   sameOrigin,
   validToken,
   guestCookie,
@@ -731,4 +732,10 @@ test('notification configuration requires the owner session and a truck', () => 
   });
   assert.equal(resolveTarget('GET', path), null);
   assert.equal(resolveTarget('POST', path + '/1'), null);
+});
+
+test('seller can request closed chats without changing truck or identity',()=>{
+  const path='owner/businesses/8/trucks/12/messages';
+  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1')),'?page=1&closed=1');
+  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1&hidden=1')),null);
 });

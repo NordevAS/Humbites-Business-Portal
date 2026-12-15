@@ -1,13 +1,15 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { api, errorMessage } from '@/lib/booking/client';
+import { api, post, errorMessage } from '@/lib/booking/client';
 import { Send, ArrowLeft } from 'lucide-react';
 import { ChatAlerts, useLive } from './ChatAlerts';
+import { statusLabel } from '@/lib/booking/types';
 import { useConversation } from './useConversation';
 import './seller-inbox.css';
 
 type Thread = {
   id: number;
+  closedAt?: string | null;
   name: string;
   customerAvatarUrl?: string | null;
   preview: string;
@@ -41,6 +43,7 @@ export function SellerInbox({
   onBusy,
 }: Props) {
   const update = useLive(path, 'guest');
+  const [closed, setClosed] = useState(false);
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<Page>();
   const [failure, setFailure] = useState('');
@@ -126,8 +129,11 @@ export function SellerInbox({
       }
       pending = true;
       try {
-        const data = await api<Page>(path + '?page=' + page);
+        const data = await api<Page>(
+          path + '?page=' + page + (closed ? '&closed=1' : ''),
+        );
         if (active) {
+          if (page > Math.max(1, data.pages)) setPage(Math.max(1, data.pages));
           setResult(data);
           onWaiting(data.waiting);
           setFailure('');
@@ -152,7 +158,7 @@ export function SellerInbox({
       document.removeEventListener('visibilitychange', load);
       clearInterval(timer);
     };
-  }, [path, page, refresh, revision, visible, onWaiting]);
+  }, [path, page, closed, refresh, revision, visible, onWaiting]);
   const toast = notice && (
     <button
       className="chat-toast"
@@ -186,14 +192,49 @@ export function SellerInbox({
             setDrafts((current) => ({ ...current, [selected.id]: text }))
           }
           onBusy={onBusy}
-          back={() => setSelected(undefined)}
+          back={(archived) => {
+            if (archived !== closed) {
+              setClosed(archived);
+              setPage(1);
+              setResult(undefined);
+            }
+            if (archived) setDrafts((prev) => ({ ...prev, [selected.id]: '' }));
+            setRevision((n) => n + 1);
+            setSelected(undefined);
+          }}
           sent={() => setRevision((n) => n + 1)}
           refresh={refresh}
         />
       ) : (
         <>
+          <div className="chat-filters" aria-label="Samtaler">
+            {[false, true].map((value) => (
+              <button
+                type="button"
+                key={String(value)}
+                aria-pressed={closed === value}
+                onClick={() => {
+                  if (closed !== value) {
+                    setClosed(value);
+                    setPage(1);
+                    setResult(undefined);
+                  }
+                }}
+              >
+                {value ? 'Lukkede' : 'Aktive'}
+              </button>
+            ))}
+          </div>
+          {closed && (
+            <small>
+              Lukkede samtaler slettes for begge parter etter 30 dager.
+            </small>
+          )}
           {!result && !failure && <p role="status">Henter samtaler …</p>}
-          {result && !result.data.length && (
+          {closed && result && !result.data.length && (
+            <p>Ingen lukkede samtaler.</p>
+          )}
+          {!closed && result && !result.data.length && (
             <>
               <h2>Ingen samtaler ennå</h2>
               <p>
@@ -214,14 +255,18 @@ export function SellerInbox({
                   <span className="chat-count">{thread.unread}</span>
                 )}
               </strong>
-              <small>{date(thread.updatedAt)}</small>
+              <small>{date(thread.closedAt ?? thread.updatedAt)}</small>
               <span>
-                {drafts[thread.id]
+                {!closed && drafts[thread.id]
                   ? 'Utkast: ' + drafts[thread.id]
                   : (thread.lastSender === 'seller' ? 'Du: ' : '') +
                     thread.preview}
               </span>
-              {thread.lastSender === 'guest' && <b>Venter på svar</b>}
+              {thread.closedAt ? (
+                <b>Lukket</b>
+              ) : (
+                thread.lastSender === 'guest' && <b>Venter på svar</b>
+              )}
             </button>
           ))}
           {result && result.pages > 1 && (
@@ -266,19 +311,41 @@ function Conversation({
   text: string;
   setText: (text: string) => void;
   onBusy: Props['onBusy'];
-  back: () => void;
+  back: (archived: boolean) => void;
   sent: () => void;
   refresh: number;
 }) {
-  const { history, offline, send, feed, scroll, older, loadingOlder } =
+  const { removed, history, offline, send, feed, scroll, older, loadingOlder } =
     useConversation(path, refresh);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sending = useRef(false);
+  const [confirmHide, setConfirmHide] = useState(false);
+  async function hide() {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    onBusy(true);
+    setError('');
+    try {
+      await post(path, { action: 'hide' });
+      back(true);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      sending.current = false;
+      setBusy(false);
+      onBusy(false);
+    }
+  }
   return (
     <>
       <header>
-        <button className="button" disabled={busy} onClick={back}>
+        <button
+          className="button"
+          disabled={busy}
+          onClick={() => back(!!history?.closedAt || removed)}
+        >
           <ArrowLeft size={16} /> Alle samtaler
         </button>
         <h2>{customer}</h2>
@@ -286,7 +353,9 @@ function Conversation({
       {offline && (
         <p role="alert">Kunne ikke hente meldinger. Prøver igjen …</p>
       )}
-      {!history ? (
+      {removed ? (
+        <p>Samtalen er fjernet.</p>
+      ) : !history ? (
         <p role="status">Henter samtalen …</p>
       ) : (
         <>
@@ -319,50 +388,107 @@ function Conversation({
                   {item.sender === 'seller' ? 'Du' : customer} ·{' '}
                   {date(item.createdAt)}
                 </small>
-                <p>{item.text}</p>
+                {item.booking ? (
+                  <article className="chat-booking">
+                    <span>
+                      Bestillingsforespørsel · {item.booking.foodtruckName}
+                    </span>
+                    <strong>
+                      {new Date(
+                        item.booking.date + 'T12:00:00',
+                      ).toLocaleDateString('nb-NO', {
+                        dateStyle: 'medium',
+                      })}{' '}
+                      · {item.booking.startTime}
+                    </strong>
+                    <span>
+                      {item.booking.guestCount} gjester ·{' '}
+                      {new Intl.NumberFormat('nb-NO', {
+                        style: 'currency',
+                        currency: item.booking.currency,
+                      }).format(item.booking.totalMinor / 100)}
+                    </span>
+                    <b>{statusLabel[item.booking.status]}</b>
+                  </article>
+                ) : (
+                  <p>{item.text}</p>
+                )}
               </div>
             ))}
           </div>
-          <form
-            onSubmit={async (event) => {
-              event.preventDefault();
-              if (sending.current || !text.trim()) return;
-              sending.current = true;
-              setBusy(true);
-              onBusy(true);
-              setError('');
-              try {
-                await send(text.trim());
-                setText('');
-                sent();
-              } catch (cause) {
-                setError(errorMessage(cause));
-              } finally {
-                sending.current = false;
-                setBusy(false);
-                onBusy(false);
-              }
-            }}
-          >
-            <textarea
-              required
-              rows={3}
-              maxLength={2000}
-              disabled={busy}
-              aria-label={'Melding til ' + customer}
-              placeholder="Skriv en melding …"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-            />
-            {error && <p role="alert">{error}</p>}
-            <button
-              className="button button-primary"
-              disabled={busy || !text.trim()}
+          {history.closedAt ? (
+            <div className="chat-closed">
+              <p>
+                Chatten er lukket. Bare kunden kan åpne den igjen. Lukket{' '}
+                {date(history.closedAt)}. Samtalen slettes for begge parter 30
+                dager etter lukking.
+              </p>
+              {confirmHide ? (
+                <>
+                  <p>
+                    Fjerne samtalen fra bedriftens innboks? Kunden beholder sin
+                    historikk.
+                  </p>
+                  <button
+                    className="button"
+                    disabled={busy}
+                    onClick={() => setConfirmHide(false)}
+                  >
+                    Avbryt
+                  </button>
+                  <button className="button" disabled={busy} onClick={hide}>
+                    Slett for bedriften
+                  </button>
+                </>
+              ) : (
+                <button className="button" onClick={() => setConfirmHide(true)}>
+                  Slett fra innboksen
+                </button>
+              )}
+              {error && <p role="alert">{error}</p>}
+            </div>
+          ) : (
+            <form
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (sending.current || !text.trim()) return;
+                sending.current = true;
+                setBusy(true);
+                onBusy(true);
+                setError('');
+                try {
+                  await send(text.trim());
+                  setText('');
+                  sent();
+                } catch (cause) {
+                  setError(errorMessage(cause));
+                } finally {
+                  sending.current = false;
+                  setBusy(false);
+                  onBusy(false);
+                }
+              }}
             >
-              <Send size={16} />
-              {busy ? 'Sender …' : 'Send melding'}
-            </button>
-          </form>
+              <textarea
+                required
+                rows={3}
+                maxLength={2000}
+                disabled={busy}
+                aria-label={'Melding til ' + customer}
+                placeholder="Skriv en melding …"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+              />
+              {error && <p role="alert">{error}</p>}
+              <button
+                className="button button-primary"
+                disabled={busy || !text.trim()}
+              >
+                <Send size={16} />
+                {busy ? 'Sender …' : 'Send melding'}
+              </button>
+            </form>
+          )}
         </>
       )}
     </>

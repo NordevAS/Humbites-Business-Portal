@@ -1,14 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { api, post } from '@/lib/booking/client';
+import { api, post, ApiError } from '@/lib/booking/client';
 
 export type Message = {
   id: number;
+  booking?: {
+    id: string;
+    foodtruckName: string;
+    date: string;
+    startTime: string;
+    guestCount: number;
+    totalMinor: number;
+    currency: string;
+    status: import('@/lib/booking/types').BookingStatus;
+  } | null;
   readAt?: string | null;
   sender: 'guest' | 'seller';
   text: string;
   createdAt: string;
 };
-type History = { data: Message[]; name: string | null; more: boolean };
+type History = {
+  closedAt: string | null;
+  data: Message[];
+  name: string | null;
+  more: boolean;
+};
 
 export function mergeMessages(current: Message[], incoming: Message[]) {
   const rows = new Map(
@@ -20,6 +35,7 @@ export function mergeMessages(current: Message[], incoming: Message[]) {
 // The parent keys this component by conversation so requests cannot cross threads.
 export function useConversation(path: string, refresh: number) {
   const [history, setHistory] = useState<History>();
+  const [removed, setRemoved] = useState(false);
   const [offline, setOffline] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const feed = useRef<HTMLDivElement>(null);
@@ -47,14 +63,19 @@ export function useConversation(path: string, refresh: number) {
           )
             return next;
           return {
+            closedAt: next.closedAt,
             name: next.name ?? prev.name,
             more: prev.more,
             data: mergeMessages(prev.data, next.data),
           };
         });
+        setRemoved(false);
         setOffline(false);
-      } catch {
-        if (active) setOffline(true);
+      } catch (error) {
+        if (active && error instanceof ApiError && error.status === 404) {
+          setHistory(undefined);
+          setRemoved(true);
+        } else if (active) setOffline(true);
       } finally {
         pending = false;
         if (queued && active) {
@@ -82,7 +103,7 @@ export function useConversation(path: string, refresh: number) {
     const unseen = history?.data
       .filter((row) => row.sender === 'guest' && !row.readAt)
       .at(-1);
-    if (!unseen) return;
+    if (history?.closedAt || !unseen) return;
     function read() {
       if (document.hidden || !unseen) return;
       void post<{ changed: number }>(path, { readThrough: unseen.id })
@@ -142,5 +163,5 @@ export function useConversation(path: string, refresh: number) {
     if (el)
       bottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
   }
-  return { history, offline, send, feed, scroll, older, loadingOlder };
+  return { removed, history, offline, send, feed, scroll, older, loadingOlder };
 }
