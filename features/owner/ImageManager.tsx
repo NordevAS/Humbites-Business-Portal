@@ -80,35 +80,43 @@ function Preview({
   const alt = photo.isMain ? 'Hovedbilde' : `Galleribilde ${number}`;
   return (
     <div className={styles.preview} {...drag}>
-      <img draggable={false} ref={ref} src={photo.url || undefined} alt={alt} />
-      <div>
-        {photo.isMain ? (
-          <button type="button" onClick={choose}>
-            <X size={16} />
-            Flytt til galleri
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={choose}
-            aria-label={`Bruk bilde ${number} som hovedbilde`}
-          >
-            <Star size={16} />
-            Bruk som hovedbilde
-          </button>
-        )}
-        {photo.usedInMenu ? (
-          <small>Brukes i menyen</small>
-        ) : (
-          <button
-            type="button"
-            onClick={remove}
-            aria-label={`Slett ${alt.toLowerCase()}`}
-            title="Slett bilde"
-          >
-            <Trash2 size={16} />
-          </button>
-        )}
+      <div className={styles.photo}>
+        <img
+          draggable={false}
+          ref={ref}
+          src={photo.url || undefined}
+          alt={alt}
+        />
+        <div>
+          {photo.isMain ? (
+            <button type="button" onClick={choose}>
+              <X size={16} />
+              Flytt til galleri
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={choose}
+              title="Bruk som hovedbilde"
+              aria-label={`Bruk bilde ${number} som hovedbilde`}
+            >
+              <Star size={16} />
+              <span>Bruk som hovedbilde</span>
+            </button>
+          )}
+          {photo.usedInMenu ? (
+            <small>Brukes i menyen</small>
+          ) : (
+            <button
+              type="button"
+              onClick={remove}
+              aria-label={`Slett ${alt.toLowerCase()}`}
+              title="Slett bilde"
+            >
+              <Trash2 size={16} />
+            </button>
+          )}
+        </div>
       </div>
       {!photo.isMain && (
         <span
