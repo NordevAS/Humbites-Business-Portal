@@ -29,6 +29,7 @@ import {
   Building2,
   Trash2,
   Plus,
+  ChartNoAxesColumn,
   LayoutDashboard,
   Inbox,
   MessagesSquare,
@@ -93,10 +94,13 @@ import {
   type Option,
   type User,
 } from './OwnerSession';
+import { BookingStatistics } from './BookingStatistics';
+
 type Tab =
   | 'messages'
   | 'overview'
   | 'inbox'
+  | 'statistics'
   | 'calendar'
   | 'hours'
   | 'routes'
@@ -108,6 +112,7 @@ const navigation = [
   { id: 'inbox', label: 'Forespørsler', icon: Inbox },
   { id: 'messages', label: 'Meldinger', icon: MessagesSquare },
   { id: 'calendar', label: 'Kalender', icon: CalendarDays },
+  { id: 'statistics', label: 'Statistikk', icon: ChartNoAxesColumn },
   { id: 'hours', label: 'Åpningstider', icon: Clock3 },
   { id: 'routes', label: 'Ruteplanlegger', icon: MapPin },
   { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
@@ -132,6 +137,10 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   calendar: {
     title: 'Kalender',
     description: 'Se bookinger og følg opp kundene dine.',
+  },
+  statistics: {
+    title: 'Statistikk',
+    description: 'Godkjente bookinger etter datoen forespørselen ble opprettet.',
   },
   hours: {
     title: 'Åpningstider',
@@ -2009,6 +2018,9 @@ function Dashboard({
                     onDirty={setDirty}
                     onBusy={setEditorBusy}
                   />
+                )}
+                {tab === 'statistics' && (
+                  <BookingStatistics key={base} base={base} />
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda

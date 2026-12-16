@@ -1,0 +1,36 @@
+.list > div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--owner-border);
+}
+.list dt {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.list small {
+  display: block;
+  font-weight: 400;
+  text-transform: none;
+}
+.list dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.list span,
+.list i {
+  display: block;
+  height: 0.75rem;
+  border-radius: 1rem;
+  background: var(--owner-highlight);
+  flex: 1;
+}
+.list i {
+  background: var(--owner-primary);
+}
