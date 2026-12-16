@@ -1,4 +1,5 @@
 'use client';
+import { TruckLoader } from './TruckLoader';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -208,12 +209,17 @@ export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
     return () => window.removeEventListener('hashchange', captureInvitation);
   }, [destination, router, pathname]);
   if (destination) return null;
-  return (
+  const dashboard = (
     <Dashboard
       key={pathname + ':' + (user?.id ?? 'guest')}
       appleEnabled={appleEnabled}
       route={ownerRoute(pathname)}
     />
+  );
+  return pathname === businessUrl() ? (
+    <TruckLoader loading={checking}>{dashboard}</TruckLoader>
+  ) : (
+    dashboard
   );
 }
 
@@ -1176,7 +1182,7 @@ function Dashboard({
       <main id="main" className="owner-portal business-home">
         <div className="business-home-inner">
           <header className="business-home-header">
-            <Link href="/" className="owner-wordmark">
+            <Link href={businessUrl()} className="owner-wordmark">
               Humbites
             </Link>
             <LanguagePicker />
@@ -1464,8 +1470,8 @@ function Dashboard({
         className={`owner-sidebar ${mobileMenuOpen ? 'is-mobile-open' : ''}`}
       >
         <Link
-          href="/"
-          onClick={(e) => linkGuard(e, '/')}
+          href={businessUrl()}
+          onClick={(e) => linkGuard(e, businessUrl())}
           className="owner-wordmark"
           aria-label={translate('Humbites bedriftsdashboard')}
         >

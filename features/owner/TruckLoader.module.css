@@ -1,0 +1,36 @@
+.loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 40px 0;
+  color: var(--owner-muted);
+  font-size: 14px;
+  container-type: inline-size;
+  overflow: clip;
+}
+
+.loader svg {
+  width: min(62vw, 260px);
+}
+
+.loader[data-leaving='true'] svg {
+  animation: driveAway 560ms cubic-bezier(0.55, 0, 0.85, 0.45) forwards;
+}
+
+.loader[data-leaving='true'] :is(span, [data-road]) {
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+@keyframes driveAway {
+  to {
+    transform: translateX(calc(50cqw + 50% + 2px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader[data-leaving='true'] svg {
+    animation: none;
+  }
+}
