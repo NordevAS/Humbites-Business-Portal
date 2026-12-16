@@ -8,7 +8,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-nav-line: #43554b;
   --owner-dashboard: #f5f7f5;
 
-  --owner-chart-new: #00afc4;
+  --owner-chart-new: #909090;
   --owner-chart-awaiting: #f5a000;
   --owner-chart-upcoming: #2455ef;
   --owner-chart-declined: #e22b3d;
