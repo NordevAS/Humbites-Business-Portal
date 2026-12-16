@@ -1,0 +1,48 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 40px 20px;
+  text-align: center;
+}
+.truck {
+  width: min(310px, 100%);
+  aspect-ratio: 438 / 220;
+  background: url('/images/stalled-truck.svg') center / contain no-repeat;
+  margin-bottom: 22px;
+}
+.label {
+  font-size: 12px;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+  color: var(--owner-primary-text);
+}
+.page h1 {
+  margin: 14px 0 10px;
+  font: 700 clamp(32px, 4vw, 48px) / 1.1 var(--hb-font);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  color: var(--owner-heading);
+}
+.page p {
+  margin: 0 0 26px;
+  font-size: 17px;
+  color: var(--owner-muted);
+}
+.dashboard {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--owner-primary-button);
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+}
+.dashboard:hover {
+  background: var(--owner-primary-hover);
+}
