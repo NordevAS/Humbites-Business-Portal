@@ -130,6 +130,12 @@
   position: absolute;
   left: 0;
   bottom: 0;
+  margin: 0;
+}
+.customer-avatar {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 8px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
