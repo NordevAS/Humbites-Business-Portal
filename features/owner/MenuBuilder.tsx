@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useState } from 'react';
 import {
   ArrowUp,
@@ -47,6 +48,7 @@ export function MenuBuilder({
   onDirty: (v: boolean) => void;
   onSaved: () => Promise<void>;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const confirm = useConfirmation();
   const [fixedFeeMinor, setFixedFeeMinor] = useState(initialFeeMinor);
   const [plan, setPlan] = useState(initial);
@@ -130,10 +132,10 @@ export function MenuBuilder({
             if (
               !dirty ||
               (await confirm({
-                title: 'Forkaste endringene?',
-                message: 'Endringer i valggruppen går tapt.',
+                title: translate('Forkaste endringene?'),
+                message: translate('Endringer i valggruppen går tapt.'),
                 tone: 'danger',
-                confirmLabel: 'Forkast',
+                confirmLabel: translate('Forkast'),
               }))
             )
               edit();
@@ -150,16 +152,18 @@ export function MenuBuilder({
     <div className={s.builder} data-owner-form="">
       <fieldset disabled={busy}>
         <section className={s.panel}>
-          <h2>Pris per oppdrag</h2>
+          <h2>{translate('Pris per oppdrag')}</h2>
           <small>
-            Serviceavgift til Humbites ·{' '}
-            {(commissionBps / 100).toLocaleString('nb-NO')} % av oppdragsprisen.
-            Av {formatNok(100000)} beholder bedriften{' '}
-            {formatNok(100000 - commissionBps * 10)} etter avgiften.
+            {translate('Serviceavgift til Humbites ·')}{' '}
+            {(commissionBps / 100).toLocaleString(locale)}{' '}
+            {translate('% av oppdragsprisen. Av')} {formatNok(100000, locale)}{' '}
+            {translate('beholder bedriften')}{' '}
+            {formatNok(100000 - commissionBps * 10, locale)}{' '}
+            {translate('etter avgiften.')}
           </small>
           <div className={s.grid}>
             <label>
-              Pris per person (NOK)
+              {translate('Pris per person (NOK)')}
               <input
                 inputMode="decimal"
                 value={price}
@@ -174,7 +178,7 @@ export function MenuBuilder({
               />
             </label>
             <label>
-              Minstepris per oppdrag (NOK)
+              {translate('Minstepris per oppdrag (NOK)')}
               <input
                 inputMode="decimal"
                 placeholder="0"
@@ -191,13 +195,15 @@ export function MenuBuilder({
             </label>
           </div>
           <small>
-            Minsteprisen inkluderer leie, transport og rigg. Kunden betaler
-            minst dette beløpet. Sett prisen til 0 for å slå av minsteprisen.
+            {translate(
+              'Minsteprisen inkluderer leie, transport og rigg. Kunden betaler minst dette beløpet. Sett prisen til 0 for å slå av minsteprisen.',
+            )}
           </small>
           {!!fixedFeeMinor && (
             <small>
-              Den tidligere leieprisen er tatt med i forslaget. Lagre priser for
-              å samle beløpet i minsteprisen.
+              {translate(
+                'Den tidligere leieprisen er tatt med i forslaget. Lagre priser for å samle beløpet i minsteprisen.',
+              )}
             </small>
           )}
           <PricingExample price={price} minimum={minimum} plan={plan} />
@@ -208,7 +214,7 @@ export function MenuBuilder({
               disabled={!priceChanged && !fixedFeeMinor}
               onClick={() => persist(groups)}
             >
-              <Save size={16} /> Lagre priser
+              <Save size={16} /> {translate('Lagre priser')}
             </button>
             {priceChanged && (
               <button
@@ -220,25 +226,36 @@ export function MenuBuilder({
                   setError('');
                 }}
               >
-                Avbryt
+                {translate('Avbryt')}
               </button>
             )}
           </div>
-          {error && <p role="alert">{error}</p>}
-          {notice && <small role="status">{notice}</small>}
+          {error && <p role="alert">{translate(error)}</p>}
+          {notice && <small role="status">{translate(notice)}</small>}
         </section>
         <fieldset className={s.panel} disabled={priceChanged}>
           <div className={s.between}>
             <h2>
-              Valggrupper <span className={s.count}>{groups.length}</span>
+              {translate('Valggrupper')}{' '}
+              <span className={s.count}>{groups.length}</span>
             </h2>
             <div className={s.actions}>
-              <button data-tone="primary" className={s.primary} onClick={() => edit(groups.length)}>
-                <Plus size={17} /> Opprett valggruppe
+              <button
+                data-tone="primary"
+                className={s.primary}
+                onClick={() => edit(groups.length)}
+              >
+                <Plus size={17} /> {translate('Opprett valggruppe')}
               </button>
-              <button data-tone="secondary" aria-expanded={show} onClick={() => setShow(!show)}>
+              <button
+                data-tone="secondary"
+                aria-expanded={show}
+                onClick={() => setShow(!show)}
+              >
                 <Eye size={17} />{' '}
-                {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
+                {show
+                  ? translate('Lukk forhåndsvisning')
+                  : translate('Prøv menyen')}
               </button>
             </div>
           </div>
@@ -256,13 +273,16 @@ export function MenuBuilder({
           )}
           {priceChanged && (
             <small>
-              Lagre eller avbryt prisendringene før du redigerer menyen.
+              {translate(
+                'Lagre eller avbryt prisendringene før du redigerer menyen.',
+              )}
             </small>
           )}
           {!groups.length && (
             <small>
-              Samle retter, tilbehør eller tjenester i grupper og bestem hvordan
-              kunden kan velge.
+              {translate(
+                'Samle retter, tilbehør eller tjenester i grupper og bestem hvordan kunden kan velge.',
+              )}
             </small>
           )}
 
@@ -271,13 +291,20 @@ export function MenuBuilder({
               <div
                 className={s.move}
                 role="group"
-                aria-label={'Flytt ' + g.name}
+                aria-label={translate('Flytt') + ' ' + g.name}
               >
                 {[-1, 1].map((n) => (
                   <button
                     key={n}
                     disabled={!groups[i + n]}
-                    aria-label={'Flytt ' + g.name + (n === 1 ? ' ned' : ' opp')}
+                    aria-label={
+                      translate('Flytt') +
+                      ' ' +
+                      g.name +
+                      (n === 1
+                        ? ' ' + translate('ned')
+                        : ' ' + translate('opp'))
+                    }
                     onClick={() => move(i, n)}
                   >
                     {n === 1 ? <ArrowDown size={17} /> : <ArrowUp size={17} />}
@@ -289,19 +316,21 @@ export function MenuBuilder({
                   <strong>{g.name}</strong>
                   {g.enabled === false && (
                     <span className={s.hiddenBadge}>
-                      Deaktivert · skjult for kunder
+                      {translate('Deaktivert · skjult for kunder')}
                     </span>
                   )}
                 </div>
                 <small>
-                  {kinds[g.type][0]} · {rule(g)}
+                  {translate(kinds[g.type][0])} · {rule(g, translate)}
                 </small>
                 {g.description && <p>{g.description}</p>}
                 <details className={s.optionList}>
                   <summary>
                     <strong>
                       {g.options.length}{' '}
-                      {g.options.length === 1 ? 'alternativ' : 'alternativer'}
+                      {g.options.length === 1
+                        ? translate('alternativ')
+                        : translate('alternativer')}
                     </strong>
                     <span>
                       {g.options
@@ -316,9 +345,9 @@ export function MenuBuilder({
                       <li key={o.name}>
                         <span>
                           {o.name}
-                          {o.max && ` · Maks ${o.max}`}
+                          {o.max && ' ' + translate('· Maks {0}', o.max)}
                         </span>
-                        <span>{cost(g, o.priceMinor)}</span>
+                        <span>{cost(g, o.priceMinor, locale, translate)}</span>
                       </li>
                     ))}
                   </ul>
@@ -327,13 +356,13 @@ export function MenuBuilder({
                   <button
                     data-tone="secondary"
                     onClick={() => edit(i)}
-                    aria-label={'Rediger ' + g.name}
+                    aria-label={translate('Rediger') + ' ' + g.name}
                   >
-                    <Pencil size={16} /> Rediger
+                    <Pencil size={16} /> {translate('Rediger')}
                   </button>
                   <button
                     data-tone="secondary"
-                    aria-label={'Dupliser ' + g.name}
+                    aria-label={translate('Dupliser') + ' ' + g.name}
                     onClick={() => {
                       const next = groups.slice();
                       next.splice(i + 1, 0, {
@@ -344,13 +373,15 @@ export function MenuBuilder({
                     }}
                   >
                     <Copy size={16} />
-                    Dupliser
+                    {translate('Dupliser')}
                   </button>
                   <button
                     data-tone={g.enabled === false ? 'success' : 'warning'}
                     type="button"
                     aria-label={
-                      (g.enabled === false ? 'Aktiver ' : 'Deaktiver ') + g.name
+                      (g.enabled === false
+                        ? translate('Aktiver') + ' '
+                        : translate('Deaktiver') + ' ') + g.name
                     }
                     onClick={() => {
                       const next = groups.slice();
@@ -361,35 +392,38 @@ export function MenuBuilder({
                     {g.enabled === false ? (
                       <>
                         <Eye size={16} />
-                        Aktiver
+                        {translate('Aktiver')}
                       </>
                     ) : (
                       <>
                         <EyeOff size={16} />
-                        Deaktiver
+                        {translate('Deaktiver')}
                       </>
                     )}
                   </button>
                   <button
                     data-tone="danger"
                     className={s.deleteGroup}
-                    aria-label={'Slett ' + g.name}
+                    aria-label={translate('Slett') + ' ' + g.name}
                     onClick={async () => {
                       if (
                         await confirm({
-                          title: 'Slette valggruppen?',
+                          title: translate('Slette valggruppen?'),
                           message:
                             g.name +
-                            ' og alle alternativene i gruppen fjernes.',
+                            ' ' +
+                            translate(
+                              'og alle alternativene i gruppen fjernes.',
+                            ),
                           tone: 'danger',
-                          confirmLabel: 'Slett',
+                          confirmLabel: translate('Slett'),
                         })
                       )
                         void persist(groups.filter((_, j) => i !== j));
                     }}
                   >
                     <Trash2 size={16} />
-                    Slett
+                    {translate('Slett')}
                   </button>
                 </div>
               </section>
@@ -400,12 +434,18 @@ export function MenuBuilder({
     </div>
   );
 }
-function cost(group: Group, price: number) {
+function cost(
+  group: Group,
+  price: number,
+  locale: string,
+  translate: (source: string) => string,
+) {
   return price
     ? '+ ' +
-        formatNok(price) +
-        (group.type === 'quantity' ? ' per enhet' : ' per person')
-    : 'Inkludert';
+        formatNok(price, locale) +
+        ' ' +
+        translate(group.type === 'quantity' ? 'per enhet' : 'per person')
+    : translate('Inkludert');
 }
 function MenuPreview({
   plan,
@@ -414,28 +454,29 @@ function MenuPreview({
   plan: MenuPlan;
   commissionBps: number;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const [lang, setLang] = useState<Language>('nb');
   const [guests, setGuests] = useState(1);
   const [choices, setChoices] = useState<number[][]>([]);
   const { rows, total, regular } = preview(plan, guests, choices);
   return (
     <section className={s.note}>
-      <h3>Forhåndsvisning</h3>
+      <h3>{translate('Forhåndsvisning')}</h3>
       <label>
-        Språk for menytekster
+        {translate('Språk for menytekster')}
         <select
           value={lang}
           onChange={(e) => setLang(e.target.value as Language)}
         >
           {Object.entries(languages).map(([code, label]) => (
             <option key={code} value={code}>
-              {label}
+              {translate(label)}
             </option>
           ))}
         </select>
       </label>
       <label>
-        Antall personer
+        {translate('Antall personer')}
         <input
           type="number"
           min={1}
@@ -448,7 +489,7 @@ function MenuPreview({
           }
         />
       </label>
-      {!rows.length && <small>Ingen aktive valggrupper.</small>}
+      {!rows.length && <small>{translate('Ingen aktive valggrupper.')}</small>}
       {rows.map(({ group: g, counts, count, valid }, i) => {
         function choose(j: number, n: number) {
           const next = choices.slice();
@@ -461,7 +502,7 @@ function MenuPreview({
           <fieldset key={i}>
             <strong>{g.names?.[lang] ?? g.name}</strong>
             {g.descriptions?.[lang] ?? g.description}
-            <small>{rule(g)}</small>
+            <small>{rule(g, translate)}</small>
             {g.options.map((o, j) => {
               const remaining =
                 g.max === null
@@ -471,7 +512,8 @@ function MenuPreview({
               return (
                 <label className={s.between} key={j}>
                   {o.names?.[lang] ?? o.name}
-                  {o.max && ` · Maks ${o.max}`} · {cost(g, o.priceMinor)}
+                  {o.max && ' ' + translate('· Maks {0}', o.max)} ·{' '}
+                  {cost(g, o.priceMinor, locale, translate)}
                   {g.type === 'quantity' ? (
                     <input
                       type="number"
@@ -505,30 +547,41 @@ function MenuPreview({
               );
             })}
             {g.type === 'single' && !g.min && (
-              <button data-tone="neutral" onClick={() => choose(0, 0)}>Fjern valg</button>
+              <button data-tone="neutral" onClick={() => choose(0, 0)}>
+                {translate('Fjern valg')}
+              </button>
             )}
             {!valid && (
-              <small role="alert">Velg minst {g.min} for å fortsette.</small>
+              <small role="alert">
+                {translate('Velg minst')} {g.min}{' '}
+                {translate('for å fortsette.')}
+              </small>
             )}
           </fieldset>
         );
       })}
       <strong aria-live="polite">
-        Totalpris for {guests} personer ·{' '}
-        {Number.isSafeInteger(total) ? formatNok(total) : 'Beløpet er for høyt'}
+        {translate('Totalpris for')} {guests} {translate('personer ·')}{' '}
+        {Number.isSafeInteger(total)
+          ? formatNok(total, locale)
+          : translate('Beløpet er for høyt')}
       </strong>
       {Number.isSafeInteger(total) && (
         <small>
-          Serviceavgift ·{' '}
-          {formatNok(Math.round((total * commissionBps) / 10000))}. Til
-          bedriften ·{' '}
-          {formatNok(total - Math.round((total * commissionBps) / 10000))}.
+          {translate('Serviceavgift ·')}{' '}
+          {formatNok(Math.round((total * commissionBps) / 10000), locale)}
+          {translate('. Til bedriften ·')}{' '}
+          {formatNok(
+            total - Math.round((total * commissionBps) / 10000),
+            locale,
+          )}
+          .
         </small>
       )}
       {regular < total && (
         <small>
-          Beregnet pris er {formatNok(regular)}. Minsteprisen gjelder for dette
-          oppdraget.
+          {translate('Beregnet pris er')} {formatNok(regular, locale)}
+          {translate('. Minsteprisen gjelder for dette oppdraget.')}
         </small>
       )}
     </section>
@@ -544,6 +597,7 @@ function PricingExample({
   minimum: string;
   plan: MenuPlan;
 }) {
+  const { translate, locale } = usePortalLanguage();
   let draft: MenuPlan;
   try {
     draft = {
@@ -562,23 +616,36 @@ function PricingExample({
       <strong>
         {included > 0 ? (
           <>
-            Opptil {included} {included === 1 ? 'person' : 'personer'} for{' '}
-            {formatNok(total)}
+            {translate('Opptil')} {included}{' '}
+            {included === 1 ? 'person' : translate('personer')} for{' '}
+            {formatNok(total, locale)}
           </>
         ) : (
-          <>Minstepris {formatNok(draft.minimumTotalMinor)}</>
+          <>
+            {translate('Minstepris')}{' '}
+            {formatNok(draft.minimumTotalMinor, locale)}
+          </>
         )}
       </strong>
       {included > 0 && (
         <span>
-          Fra person nummer {next} betaler kunden beregnet pris. {next} personer
-          koster {formatNok(preview(draft, next, []).total)}.
+          {translate('Fra person nummer')} {next}{' '}
+          {translate('betaler kunden beregnet pris.')} {next}{' '}
+          {translate('personer koster')}{' '}
+          {formatNok(preview(draft, next, []).total, locale)}.
         </span>
       )}
       <small>
-        {formatNok(perPerson)} per person
-        {fixed > 0 ? ' + ' + formatNok(fixed) + ' i faste kostnader' : ''}.
-        Eksempelet inkluderer automatiske valg. Andre tillegg kan øke prisen.
+        {formatNok(perPerson, locale)} {translate('per person')}
+        {fixed > 0
+          ? ' + ' +
+            formatNok(fixed, locale) +
+            ' ' +
+            translate('i faste kostnader')
+          : ''}
+        {translate(
+          '. Eksempelet inkluderer automatiske valg. Andre tillegg kan øke prisen.',
+        )}
       </small>
     </section>
   );

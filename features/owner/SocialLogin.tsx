@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import Link from '@/components/AppLink';
 
 const messages: Record<string, string> = {
@@ -20,11 +21,16 @@ export function SocialLogin({
   status: string | null;
   busy: boolean;
 }) {
+  const { translate } = usePortalLanguage();
   return (
     <>
       {status && (
         <p role="alert" className="partner-message">
-          {Object.hasOwn(messages, status) ? messages[status] : messages.failed}
+          {translate(
+            Object.hasOwn(messages, status)
+              ? messages[status]
+              : messages.failed,
+          )}
         </p>
       )}
       <div className="partner-providers">
@@ -48,30 +54,35 @@ export function SocialLogin({
                   <path d="M17.05 12.54c.03 3.27 2.87 4.36 2.9 4.37-.03.08-.46 1.57-1.51 3.11-.91 1.33-1.86 2.65-3.35 2.68-1.46.03-1.94-.86-3.61-.86-1.68 0-2.2.83-3.59.89-1.44.05-2.54-1.44-3.46-2.76-1.88-2.71-3.31-7.66-1.39-11a5.39 5.39 0 0 1 4.56-2.76c1.43-.03 2.78.95 3.62.95.83 0 2.4-1.18 4.05-1.01.69.03 2.63.28 3.88 2.1-.1.06-2.32 1.35-2.3 4.29ZM14.4 4.4c.77-.93 1.29-2.22 1.15-3.51-1.11.04-2.46.74-3.26 1.67-.71.82-1.34 2.14-1.17 3.4 1.24.1 2.51-.63 3.28-1.56Z" />
                 )}
               </svg>
-              Fortsett med {provider === 'google' ? 'Google' : 'Apple'}
+              {translate('Fortsett med')}{' '}
+              {provider === 'google' ? 'Google' : 'Apple'}
             </button>
           </form>
         ))}
       </div>
-      <div className="partner-divider">eller</div>
+      <div className="partner-divider">{translate('eller')}</div>
     </>
   );
 }
 
 export function ConfirmLink({ provider }: { provider: 'google' | 'apple' }) {
+  const { translate } = usePortalLanguage();
   return (
     <>
-      <h1>Koble til {provider === 'google' ? 'Google' : 'Apple'}</h1>
+      <h1>
+        {translate('Koble til')} {provider === 'google' ? 'Google' : 'Apple'}
+      </h1>
       <p className="partner-message">
-        Du har allerede en Humbites-konto med denne e-postadressen. Bekreft med
-        Humbites-passordet ditt.
+        {translate(
+          'Du har allerede en Humbites-konto med denne e-postadressen. Bekreft med Humbites-passordet ditt.',
+        )}
       </p>
       <form
         method="post"
         action={'/api/booking/owner/social/' + provider + '/link'}
       >
         <label className="field">
-          <span>Humbites-passord</span>
+          <span>{translate('Humbites-passord')}</span>
           <input
             required
             type="password"
@@ -79,10 +90,12 @@ export function ConfirmLink({ provider }: { provider: 'google' | 'apple' }) {
             autoComplete="current-password"
           />
         </label>
-        <button data-tone="primary" className="button">Koble konto og logg inn</button>
+        <button data-tone="primary" className="button">
+          {translate('Koble konto og logg inn')}
+        </button>
       </form>
       <p className="partner-switch">
-        <Link href="/login">Avbryt</Link>
+        <Link href="/login">{translate('Avbryt')}</Link>
       </p>
     </>
   );

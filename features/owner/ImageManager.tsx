@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Star, Trash2, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
@@ -19,6 +20,7 @@ function DropArea({
   cover?: boolean;
   add: (files: File[], cover: boolean) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const [over, setOver] = useState(false);
   const label = cover ? 'Legg til hovedbilde' : 'Legg til bilde';
   return (
@@ -40,15 +42,15 @@ function DropArea({
         type="file"
         accept="image/jpeg,image/png,image/webp"
         multiple={!cover}
-        aria-label={label}
+        aria-label={translate(label)}
         onChange={(e) => {
           add(Array.from(e.target.files ?? []), cover);
           e.target.value = '';
         }}
       />
       <Plus size={22} strokeWidth={3.5} aria-hidden="true" />
-      <strong>{label}</strong>
-      <span>Dra hit eller trykk for å velge</span>
+      <strong>{translate(label)}</strong>
+      <span>{translate('Dra hit eller trykk for å velge')}</span>
     </label>
   );
 }
@@ -70,6 +72,7 @@ function Preview({
   move: (offset: number) => void;
   remove: () => void;
 }) {
+  const { translate } = usePortalLanguage();
   const ref = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!photo.file || !ref.current) return;
@@ -77,7 +80,9 @@ function Preview({
     ref.current.src = url;
     return () => URL.revokeObjectURL(url);
   }, [photo.file]);
-  const alt = photo.isMain ? 'Hovedbilde' : `Galleribilde ${number}`;
+  const alt = photo.isMain
+    ? translate('Hovedbilde')
+    : translate('Galleribilde {0}', number);
   return (
     <div className={styles.preview} {...drag}>
       <div className={styles.photo}>
@@ -91,29 +96,29 @@ function Preview({
           {photo.isMain ? (
             <button data-tone="secondary" type="button" onClick={choose}>
               <X size={16} />
-              Flytt til galleri
+              {translate('Flytt til galleri')}
             </button>
           ) : (
             <button
               data-tone="secondary"
               type="button"
               onClick={choose}
-              title="Bruk som hovedbilde"
-              aria-label={`Bruk bilde ${number} som hovedbilde`}
+              title={translate('Bruk som hovedbilde')}
+              aria-label={translate('Bruk bilde {0} som hovedbilde', number)}
             >
               <Star size={16} />
-              <span>Bruk som hovedbilde</span>
+              <span>{translate('Bruk som hovedbilde')}</span>
             </button>
           )}
           {photo.usedInMenu ? (
-            <small>Brukes i menyen</small>
+            <small>{translate('Brukes i menyen')}</small>
           ) : (
             <button
               data-tone="danger"
               type="button"
               onClick={remove}
-              aria-label={`Slett ${alt.toLowerCase()}`}
-              title="Slett bilde"
+              aria-label={translate('Slett {0}', alt.toLowerCase())}
+              title={translate('Slett bilde')}
             >
               <Trash2 size={16} />
             </button>
@@ -124,13 +129,13 @@ function Preview({
         <span
           className={styles.moves}
           role="group"
-          aria-label={`Endre plassering av bilde ${number}`}
+          aria-label={translate('Endre plassering av bilde {0}', number)}
         >
           <button
             data-tone="neutral"
             type="button"
-            aria-label={`Flytt bilde ${number} tidligere`}
-            title="Flytt én plass tidligere"
+            aria-label={translate('Flytt bilde {0} tidligere', number)}
+            title={translate('Flytt én plass tidligere')}
             disabled={number === 1}
             onClick={() => move(-1)}
           >
@@ -142,8 +147,8 @@ function Preview({
           <button
             data-tone="neutral"
             type="button"
-            aria-label={`Flytt bilde ${number} senere`}
-            title="Flytt én plass senere"
+            aria-label={translate('Flytt bilde {0} senere', number)}
+            title={translate('Flytt én plass senere')}
             disabled={number === total}
             onClick={() => move(1)}
           >
@@ -166,6 +171,7 @@ export function ImageManager({
   onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const confirm = useConfirmation();
   const [saved, setSaved] = useState<Photo[]>([]);
   const [draft, setDraft] = useState<Photo[]>([]);
@@ -246,10 +252,15 @@ export function ImageManager({
     if (
       deletions &&
       !(await confirm({
-        title: deletions === 1 ? 'Slett bildet?' : `Slett ${deletions} bilder?`,
-        message: 'Bildene du har fjernet, slettes permanent når du lagrer.',
+        title:
+          deletions === 1
+            ? translate('Slett bildet?')
+            : translate('Slett {0} bilder?', deletions),
+        message: translate(
+          'Bildene du har fjernet, slettes permanent når du lagrer.',
+        ),
         tone: 'danger',
-        confirmLabel: 'Slett og lagre',
+        confirmLabel: translate('Slett og lagre'),
       }))
     )
       return;
@@ -288,7 +299,9 @@ export function ImageManager({
         drag={{
           draggable: !busy,
           style:
-            target === photo.id ? { outline: '3px solid var(--hb-focus)' } : undefined,
+            target === photo.id
+              ? { outline: '3px solid var(--hb-focus)' }
+              : undefined,
           onDragStart(e) {
             dragging.current = photo.id;
             e.dataTransfer.effectAllowed = 'move';
@@ -325,7 +338,7 @@ export function ImageManager({
   if (!ready)
     return error ? (
       <div role="alert">
-        {error}{' '}
+        {translate(error)}{' '}
         <button
           data-tone="secondary"
           onClick={() => {
@@ -333,19 +346,24 @@ export function ImageManager({
             setAttempt((n) => n + 1);
           }}
         >
-          Prøv igjen
+          {translate('Prøv igjen')}
         </button>
       </div>
     ) : (
-      <p role="status">Henter bilder …</p>
+      <p role="status">{translate('Henter bilder …')}</p>
     );
   return (
-    <fieldset className={styles.editor} disabled={busy} aria-label="Bilder">
+    <fieldset
+      className={styles.editor}
+      disabled={busy}
+      aria-label={translate('Bilder')}
+    >
       <section>
-        <h2>Hovedbilde</h2>
+        <h2>{translate('Hovedbilde')}</h2>
         <p>
-          Dra et bilde hit for å bytte hovedbilde. Dra bilder i galleriet eller
-          bruk pilene for å endre rekkefølgen.
+          {translate(
+            'Dra et bilde hit for å bytte hovedbilde. Dra bilder i galleriet eller bruk pilene for å endre rekkefølgen.',
+          )}
         </p>
         <div
           className={styles.cover}
@@ -361,7 +379,8 @@ export function ImageManager({
       </section>
       <section>
         <h2>
-          Galleri · {gallery.length} {gallery.length === 1 ? 'bilde' : 'bilder'}
+          {translate('Galleri ·')} {gallery.length}{' '}
+          {gallery.length === 1 ? translate('bilde') : translate('bilder')}
         </h2>
         <div
           className={styles.grid}
@@ -388,16 +407,21 @@ export function ImageManager({
       </section>
       {error && (
         <div className="service-banner error" role="alert">
-          {error}
+          {translate(error)}
         </div>
       )}
-      {notice && <div role="status">{notice}</div>}
+      {notice && <div role="status">{translate(notice)}</div>}
       <div className={styles.actions}>
-        <button data-tone="primary" type="button" onClick={() => void save()} disabled={!dirty}>
-          {busy ? 'Lagrer …' : 'Lagre endringer'}
+        <button
+          data-tone="primary"
+          type="button"
+          onClick={() => void save()}
+          disabled={!dirty}
+        >
+          {busy ? translate('Lagrer …') : translate('Lagre endringer')}
         </button>
         <button data-tone="neutral" type="button" onClick={() => edit(saved)}>
-          Avbryt
+          {translate('Avbryt')}
         </button>
       </div>
     </fieldset>

@@ -1,9 +1,10 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 
 import { useRef, useState } from 'react';
 import { CalendarDays, Check } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
-import { nb } from 'react-day-picker/locale';
+import { nb, enGB } from 'react-day-picker/locale';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
 import { osloTime } from '@/lib/showcase/schedule';
 import type { RouteStop } from '@/lib/booking/types';
@@ -20,6 +21,7 @@ type Props = {
 const key = (date: Date) => format(date, 'yyyy-MM-dd');
 
 export function RouteCalendar({ from, to, stops, onChange }: Props) {
+  const { translate, language } = usePortalLanguage();
   const today = parseISO(osloTime(new Date()).date);
   const [month, setMonth] = useState(() => (from ? parseISO(from) : today));
   const [field, setField] = useState<'from' | 'to'>('from');
@@ -49,7 +51,10 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
   }
 
   return (
-    <section className={styles.period} aria-label="Periode for rutestopp">
+    <section
+      className={styles.period}
+      aria-label={translate('Periode for rutestopp')}
+    >
       <div className={styles.fields}>
         {(['from', 'to'] as const).map((side) => {
           const value = side === 'from' ? from : to;
@@ -70,12 +75,18 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
             >
               <span>
                 <CalendarDays size={15} />
-                {side === 'from' ? 'Fra og med' : 'Til og med'}
+                {side === 'from'
+                  ? translate('Fra og med')
+                  : translate('Til og med')}
               </span>
               <strong>
                 {value
-                  ? format(parseISO(value), 'EEE d. MMM yyyy', { locale: nb })
-                  : 'Velg dato'}
+                  ? format(
+                      parseISO(value),
+                      language === 'en' ? 'EEE d MMM yyyy' : 'EEE d. MMM yyyy',
+                      { locale: language === 'en' ? enGB : nb },
+                    )
+                  : translate('Velg dato')}
               </strong>
             </button>
           );
@@ -85,7 +96,7 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
         <div className={styles.panel}>
           <DayPicker
             mode="range"
-            locale={nb}
+            locale={language === 'en' ? enGB : nb}
             weekStartsOn={1}
             navLayout="around"
             today={today}
@@ -102,8 +113,8 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
             }))}
             onSelect={(_, day) => select(day)}
             labels={{
-              labelNext: () => 'Neste måned',
-              labelPrevious: () => 'Forrige måned',
+              labelNext: () => translate('Neste måned'),
+              labelPrevious: () => translate('Forrige måned'),
             }}
           />
           {visible.length > 0 && (
@@ -121,11 +132,11 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
             <span role="status">
               {days
                 ? days === 1
-                  ? '1 dag'
-                  : days + ' dager'
+                  ? translate('1 dag')
+                  : days + ' ' + translate('dager')
                 : from
-                  ? 'Velg siste dag'
-                  : 'Velg første dag'}
+                  ? translate('Velg siste dag')
+                  : translate('Velg første dag')}
             </span>
             <button
               data-tone="primary"
@@ -136,10 +147,10 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
                 first.current?.focus();
               }}
             >
-              Ferdig <Check size={17} />
+              {translate('Ferdig')} <Check size={17} />
             </button>
           </div>
-          {warning && <p role="alert">{warning}</p>}
+          {warning && <p role="alert">{translate(warning)}</p>}
         </div>
       )}
     </section>

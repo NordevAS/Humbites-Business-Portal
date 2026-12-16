@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
@@ -132,6 +133,7 @@ export function DurationPicker({
   minutes: number;
   onChange: (minutes: number) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(minutes);
   const hours = Math.floor(draft / 60);
@@ -147,9 +149,14 @@ export function DurationPicker({
         type="button"
         id={id}
         className={styles.trigger}
-        aria-label={`${label}, ${Math.floor(minutes / 60)} timer og ${minutes % 60} minutter`}
+        aria-label={translate(
+          '{0}, {1} timer og {2} minutter',
+          label,
+          Math.floor(minutes / 60),
+          minutes % 60,
+        )}
       >
-        {Math.floor(minutes / 60)} t {minutes % 60} min
+        {Math.floor(minutes / 60)} {translate('t')} {minutes % 60} min
         <ChevronDown size={17} aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -162,7 +169,7 @@ export function DurationPicker({
         <strong>{label}</strong>
         <div className={styles.columns}>
           <Wheel
-            label="Timer"
+            label={translate('Timer')}
             value={hours}
             max={24}
             onChange={(hour) =>
@@ -171,7 +178,7 @@ export function DurationPicker({
           />
           <Wheel
             key={hours === 24 ? 'full' : 'minutes'}
-            label="Minutter"
+            label={translate('Minutter')}
             value={draft % 60}
             max={hours === 24 ? 0 : 59}
             onChange={(minute) =>
@@ -185,7 +192,7 @@ export function DurationPicker({
             type="button"
             onClick={() => setOpen(false)}
           >
-            Avbryt
+            {translate('Avbryt')}
           </button>
           <button
             data-tone="primary"
@@ -195,7 +202,7 @@ export function DurationPicker({
               setOpen(false);
             }}
           >
-            Ferdig
+            {translate('Ferdig')}
           </button>
         </div>
       </PopoverContent>

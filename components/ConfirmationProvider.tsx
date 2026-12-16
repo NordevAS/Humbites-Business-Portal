@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { usePathname } from 'next/navigation';
 import { CircleAlert, X } from 'lucide-react';
 import { AlertDialog } from 'radix-ui';
@@ -32,7 +33,8 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [prompt, setPrompt] = useState<Confirmation | null>(null);
   const field = useRef<HTMLInputElement>(null);
   const [typed, setTyped] = useState('');
-  const english = prompt?.keyword === 'CANCEL';
+  const { translate, language } = usePortalLanguage();
+  const english = prompt?.keyword === 'CANCEL' || language === 'en';
   const origin = useRef<HTMLElement | null>(null);
   const pathname = usePathname();
   const previousPath = useRef(pathname);
@@ -132,10 +134,11 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
               aria-hidden="true"
             />
             <AlertDialog.Title className="confirmation-title">
-              {prompt?.title}
+              {prompt && translate(prompt.title)}
             </AlertDialog.Title>
             <AlertDialog.Description className="confirmation-description">
-              {prompt?.message}
+              {prompt &&
+                (prompt.keyword ? prompt.message : translate(prompt.message))}
             </AlertDialog.Description>
             {prompt?.keyword && (
               <label className="confirmation-keyword">
@@ -171,7 +174,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                     ? english
                       ? 'Keep booking'
                       : 'Behold booking'
-                    : 'Avbryt'}
+                    : translate('Avbryt')}
                 </button>
               </AlertDialog.Cancel>
               {prompt && (
@@ -191,7 +194,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                       settle(true);
                     }}
                   >
-                    {prompt.confirmLabel}
+                    {translate(prompt.confirmLabel)}
                   </button>
                 </AlertDialog.Action>
               )}

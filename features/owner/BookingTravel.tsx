@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useState } from 'react';
 import { TravelMap } from '@/components/map/TravelMap';
 import { isCoordinates, type EventLocation } from '@/domain';
@@ -11,40 +12,48 @@ export type TravelProps = {
   visits: BookingRecord[];
 };
 export function BookingTravel({ booking, home, visits }: TravelProps) {
+  const { translate } = usePortalLanguage();
   const [fromPrevious, setFromPrevious] = useState(false);
   const previous = previousBooking(booking, visits)?.event.location;
   const destination = booking.event.location;
   if (!isCoordinates(destination.coordinates))
-    return <p>Arrangementsstedet mangler kartposisjon.</p>;
+    return <p>{translate('Arrangementsstedet mangler kartposisjon.')}</p>;
   const available = isCoordinates(previous?.coordinates);
   const selected =
     available && (fromPrevious || !isCoordinates(home.coordinates));
   const origin = selected ? previous : home;
   return (
-    <section className={styles.travel} aria-label="Kjørerute">
+    <section className={styles.travel} aria-label={translate('Kjørerute')}>
       {available && isCoordinates(home.coordinates) && (
-        <div role="group" aria-label="Kjør fra" className={styles.options}>
+        <div
+          role="group"
+          aria-label={translate('Kjør fra')}
+          className={styles.options}
+        >
           <button
             type="button"
             aria-pressed={!selected}
             onClick={() => setFromPrevious(false)}
           >
-            Fast lokasjon
+            {translate('Fast lokasjon')}
           </button>
           <button
             type="button"
             aria-pressed={selected}
             onClick={() => setFromPrevious(true)}
           >
-            Forrige booking
+            {translate('Forrige booking')}
           </button>
         </div>
       )}
       {isCoordinates(origin?.coordinates) ? (
         <>
           <span>
-            Fra{' '}
-            {origin.label || (selected ? 'forrige booking' : 'fast lokasjon')}
+            {translate('Fra')}{' '}
+            {origin.label ||
+              (selected
+                ? translate('forrige booking')
+                : translate('fast lokasjon'))}
           </span>
           <TravelMap
             compact
@@ -54,11 +63,13 @@ export function BookingTravel({ booking, home, visits }: TravelProps) {
         </>
       ) : (
         <span>
-          Legg til fast kartposisjon i innstillingene for å se kjøreruten.
+          {translate(
+            'Legg til fast kartposisjon i innstillingene for å se kjøreruten.',
+          )}
         </span>
       )}
       {previous && !available && (
-        <span>Forrige booking mangler kartposisjon.</span>
+        <span>{translate('Forrige booking mangler kartposisjon.')}</span>
       )}
     </section>
   );

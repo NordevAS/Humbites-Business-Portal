@@ -2161,3 +2161,94 @@ form.capacity-form {
     width: 100%;
   }
 }
+
+.owner-portal button.portal-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 46px;
+  min-height: 0;
+  width: fit-content;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.owner-portal button.portal-language:hover,
+.owner-portal button.portal-language[aria-expanded="true"] {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border-color: currentColor;
+  text-decoration: none;
+}
+.owner-portal button.portal-language svg:last-child {
+  transition: transform 0.25s ease;
+}
+.owner-portal button.portal-language[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.portal-language-menu {
+  z-index: 80;
+  min-width: 160px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid rgba(43, 33, 25, 0.12);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(43, 33, 25, 0.18);
+}
+.portal-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.portal-language-option[data-highlighted],
+.portal-language-option[data-state="checked"] {
+  background: rgba(43, 33, 25, 0.06);
+}
+.owner-entry-form button.portal-language,
+.owner-sidebar-bottom button.portal-language {
+  border-color: color-mix(in srgb, currentColor 45%, transparent);
+}
+.owner-sidebar-bottom {
+  flex-wrap: wrap;
+}
+@media (max-width: 680px) {
+  .owner-portal button.portal-language {
+    height: 40px;
+    padding: 0 10px;
+  }
+}
+
+.owner-entry-form > button.portal-language {
+  display: flex;
+  margin: 0 0 16px auto;
+}
+.wizard-inner > .portal-language,
+.account-page > .portal-language {
+  float: right;
+}
+.business-home-header {
+  flex-wrap: wrap;
+  column-gap: 12px;
+}

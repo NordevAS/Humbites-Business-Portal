@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useEffect, useRef } from 'react';
 import {
   Mail,
@@ -45,6 +46,7 @@ export function BookingPanel({
   time: string;
   close: () => void;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const { contact, event, quote, status, threadId } = booking;
   const name = contact.companyName || contact.name;
   const initials = name
@@ -62,14 +64,19 @@ export function BookingPanel({
   return (
     <aside
       className="agenda-panel"
-      aria-label="Bookingdetaljer"
+      aria-label={translate('Bookingdetaljer')}
       onKeyDown={(e) => {
         if (e.key === 'Escape') close();
       }}
     >
       <div className="agenda-panel-top">
         <Status value={displayStatus} />
-        <button data-tone="neutral" type="button" aria-label="Lukk bookingdetaljer" onClick={close}>
+        <button
+          data-tone="neutral"
+          type="button"
+          aria-label={translate('Lukk bookingdetaljer')}
+          onClick={close}
+        >
           <X size={18} />
         </button>
       </div>
@@ -103,7 +110,8 @@ export function BookingPanel({
         </span>
         <span>
           <Users size={16} />
-          {event.guestCount} {event.guestCount === 1 ? 'gjest' : 'gjester'}
+          {event.guestCount}{' '}
+          {event.guestCount === 1 ? translate('gjest') : translate('gjester')}
         </span>
       </div>
       {travel}
@@ -126,18 +134,18 @@ export function BookingPanel({
               onClick={() => message(threadId, contact.name)}
             >
               <MessageCircle size={15} />
-              Send melding
+              {translate('Send melding')}
             </button>
           )}
           <a href={'sms:' + phone}>
             <MessageCircle size={15} />
-            Send SMS
+            {translate('Send SMS')}
           </a>
         </div>
       </div>
       {event.notes && (
         <div className="agenda-note">
-          <NotebookPen size={15} aria-label="Merknad" />
+          <NotebookPen size={15} aria-label={translate('Merknad')} />
           <span>{event.notes}</span>
         </div>
       )}
@@ -145,8 +153,8 @@ export function BookingPanel({
         <details>
           <summary>
             <ReceiptText size={16} />
-            Bestilling
-            <strong>{formatNok(quote.totalMinor)}</strong>
+            {translate('Bestilling')}
+            <strong>{formatNok(quote.totalMinor, locale)}</strong>
             <span className="agenda-toggle" aria-hidden="true">
               <Plus size={16} />
             </span>
@@ -159,21 +167,25 @@ export function BookingPanel({
                   {line.name}
                 </span>
                 {quote.pricingModel !== 'rental-v1' && (
-                  <strong>{formatNok(line.lineTotalMinor)}</strong>
+                  <strong>{formatNok(line.lineTotalMinor, locale)}</strong>
                 )}
               </div>
             ))}
             {quote.rentalFeeMinor != null && (
               <div>
-                Leie<strong>{formatNok(quote.rentalFeeMinor)}</strong>
+                {translate('Leie')}
+                <strong>{formatNok(quote.rentalFeeMinor, locale)}</strong>
               </div>
             )}
             {quote.transportFeeMinor > 0 && (
               <div>
-                Transport<strong>{formatNok(quote.transportFeeMinor)}</strong>
+                {translate('Transport')}
+                <strong>{formatNok(quote.transportFeeMinor, locale)}</strong>
               </div>
             )}
-            <small>Referanse {booking.id}</small>
+            <small>
+              {translate('Referanse')} {booking.id}
+            </small>
           </div>
         </details>
         <button
@@ -183,7 +195,7 @@ export function BookingPanel({
           onClick={() => void inspectPayment(booking)}
         >
           <CreditCard size={16} />
-          Betalingsstatus
+          {translate('Betalingsstatus')}
           <ChevronRight size={16} />
         </button>
       </div>
@@ -197,7 +209,7 @@ export function BookingPanel({
               className="agenda-primary"
               onClick={() => void decide(booking, 'accept')}
             >
-              Godkjenn
+              {translate('Godkjenn')}
             </button>
             <button
               data-tone="danger"
@@ -205,7 +217,7 @@ export function BookingPanel({
               disabled={busy}
               onClick={() => void decide(booking, 'decline')}
             >
-              Avslå
+              {translate('Avslå')}
             </button>
           </>
         )}
@@ -217,7 +229,7 @@ export function BookingPanel({
             className="agenda-cancel"
             onClick={() => void decide(booking, 'cancel')}
           >
-            Avlys booking
+            {translate('Avlys booking')}
           </button>
         )}
       </div>

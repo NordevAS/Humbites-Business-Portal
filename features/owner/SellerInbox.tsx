@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import {
   type ReactNode,
   type Ref,
@@ -19,7 +20,12 @@ function CustomerPhoto({ src }: { src?: string | null }) {
   const [failed, setFailed] = useState<string>();
   if (!src || failed === src) return null;
   return (
-    <img className="customer-avatar" src={src} alt="" onError={() => setFailed(src)} />
+    <img
+      className="customer-avatar"
+      src={src}
+      alt=""
+      onError={() => setFailed(src)}
+    />
   );
 }
 
@@ -45,8 +51,8 @@ type Props = {
   onDirty: (value: boolean) => void;
   onBusy: (value: boolean) => void;
 };
-const date = (value: string) =>
-  new Date(value).toLocaleString('nb-NO', {
+const date = (value: string, locale: string) =>
+  new Date(value).toLocaleString(locale, {
     dateStyle: 'short',
     timeStyle: 'short',
   });
@@ -61,6 +67,7 @@ export function SellerInbox({
   onDirty,
   onBusy,
 }: Props) {
+  const { translate, language, locale } = usePortalLanguage();
   const update = useLive(path, 'guest');
   const [closed, setClosed] = useState(false);
   const [page, setPage] = useState(1);
@@ -210,16 +217,28 @@ export function SellerInbox({
         })
       }
     >
-      <strong><CustomerPhoto src={notice.customerAvatarUrl} />{notice.name}</strong>
+      <strong>
+        <CustomerPhoto src={notice.customerAvatarUrl} />
+        {notice.name}
+      </strong>
       <span>{notice.preview}</span>
     </button>
   );
   if (!visible) return toast;
-  const alerts = <ChatAlerts path={path} destination={destination} />;
+  const alerts = (
+    <ChatAlerts
+      english={language === 'en'}
+      path={path}
+      destination={destination}
+    />
+  );
   return (
-    <section className="seller-inbox service-card" aria-label="Kundemeldinger">
+    <section
+      className="seller-inbox service-card"
+      aria-label={translate('Kundemeldinger')}
+    >
       {toast}
-      {failure && <p role="alert">{failure}</p>}
+      {failure && <p role="alert">{translate(failure)}</p>}
       {selected ? (
         <Conversation
           key={selected.id}
@@ -256,27 +275,32 @@ export function SellerInbox({
           }}
         >
           <div className="chat-toolbar">
-            <Tabs.List className="chat-tabs" aria-label="Samtaler">
-              <Tabs.Trigger value="active">Aktive</Tabs.Trigger>
-              <Tabs.Trigger value="closed">Lukkede</Tabs.Trigger>
+            <Tabs.List className="chat-tabs" aria-label={translate('Samtaler')}>
+              <Tabs.Trigger value="active">{translate('Aktive')}</Tabs.Trigger>
+              <Tabs.Trigger value="closed">{translate('Lukkede')}</Tabs.Trigger>
             </Tabs.List>
             {alerts}
           </div>
           <small className="chat-retention">
-            Inaktive samtaler slettes 30 dager etter at de lukkes.
+            {translate(
+              'Inaktive samtaler slettes 30 dager etter at de lukkes.',
+            )}
           </small>
           {['active', 'closed'].map((value) => (
             <Tabs.Content key={value} value={value} className="chat-panel">
-              {!result && !failure && <p role="status">Henter samtaler …</p>}
+              {!result && !failure && (
+                <p role="status">{translate('Henter samtaler …')}</p>
+              )}
               {closed && result && !result.data.length && (
-                <p>Ingen lukkede samtaler.</p>
+                <p>{translate('Ingen lukkede samtaler.')}</p>
               )}
               {!closed && result && !result.data.length && (
                 <>
-                  <h2>Ingen samtaler ennå</h2>
+                  <h2>{translate('Ingen samtaler ennå')}</h2>
                   <p>
-                    Her ser du meldinger fra kunder som velger «Kontakt selger»
-                    på menyen.
+                    {translate(
+                      'Her ser du meldinger fra kunder som velger «Kontakt selger» på menyen.',
+                    )}
                   </p>
                 </>
               )}
@@ -293,17 +317,22 @@ export function SellerInbox({
                       <span className="chat-count">{thread.unread}</span>
                     )}
                   </strong>
-                  <small>{date(thread.closedAt ?? thread.updatedAt)}</small>
+                  <small>
+                    {date(thread.closedAt ?? thread.updatedAt, locale)}
+                  </small>
                   <span>
                     {!closed && drafts[thread.id]
-                      ? 'Utkast: ' + drafts[thread.id]
-                      : (thread.lastSender === 'seller' ? 'Du: ' : '') +
-                        thread.preview}
+                      ? translate('Utkast:') + ' ' + drafts[thread.id]
+                      : (thread.lastSender === 'seller'
+                          ? translate('Du:') + ' '
+                          : '') + thread.preview}
                   </span>
                   {thread.closedAt ? (
-                    <b>Lukket</b>
+                    <b>{translate('Lukket')}</b>
                   ) : (
-                    thread.lastSender === 'guest' && <b>Venter på svar</b>
+                    thread.lastSender === 'guest' && (
+                      <b>{translate('Venter på svar')}</b>
+                    )
                   )}
                 </button>
               ))}
@@ -315,16 +344,16 @@ export function SellerInbox({
                     disabled={page === 1}
                     onClick={() => setPage(page - 1)}
                   >
-                    Forrige
+                    {translate('Forrige')}
                   </button>
-                  Side {page} av {result.pages}
+                  {translate('Side')} {page} {translate('av')} {result.pages}
                   <button
                     data-tone="neutral"
                     className="button"
                     disabled={page >= result.pages}
                     onClick={() => setPage(page + 1)}
                   >
-                    Neste
+                    {translate('Neste')}
                   </button>
                 </footer>
               )}
@@ -359,6 +388,7 @@ function Conversation({
   sent: () => void;
   refresh: number;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const { removed, history, offline, send, feed, scroll, older, loadingOlder } =
     useConversation(path, refresh);
   const customer = history?.name || initialName;
@@ -393,18 +423,23 @@ function Conversation({
           disabled={busy}
           onClick={() => back(!!history?.closedAt || removed)}
         >
-          <ArrowLeft size={16} /> Alle samtaler
+          <ArrowLeft size={16} /> {translate('Alle samtaler')}
         </button>
-        <h2><CustomerPhoto src={customerAvatarUrl} />{customer}</h2>
+        <h2>
+          <CustomerPhoto src={customerAvatarUrl} />
+          {customer}
+        </h2>
         {alerts}
       </header>
       {offline && (
-        <p role="alert">Kunne ikke hente meldinger. Prøver igjen …</p>
+        <p role="alert">
+          {translate('Kunne ikke hente meldinger. Prøver igjen …')}
+        </p>
       )}
       {removed ? (
-        <p>Samtalen er fjernet.</p>
+        <p>{translate('Samtalen er fjernet.')}</p>
       ) : !history ? (
-        <p role="status">Henter samtalen …</p>
+        <p role="status">{translate('Henter samtalen …')}</p>
       ) : (
         <>
           <div
@@ -421,37 +456,40 @@ function Conversation({
                 disabled={loadingOlder}
                 onClick={older}
               >
-                Vis eldre meldinger
+                {translate('Vis eldre meldinger')}
               </button>
             )}
             {history.data.map((item) => (
               <div key={item.id} data-mine={item.sender === 'seller'}>
-                {item.sender === 'guest' && <CustomerPhoto src={customerAvatarUrl} />}
+                {item.sender === 'guest' && (
+                  <CustomerPhoto src={customerAvatarUrl} />
+                )}
                 <small>
-                  {item.sender === 'seller' ? 'Du' : customer} ·{' '}
-                  {date(item.createdAt)}
+                  {item.sender === 'seller' ? translate('Du') : customer} ·{' '}
+                  {date(item.createdAt, locale)}
                 </small>
                 {item.booking ? (
                   <article className="chat-booking">
                     <span>
-                      Bestillingsforespørsel · {item.booking.foodtruckName}
+                      {translate('Bestillingsforespørsel ·')}{' '}
+                      {item.booking.foodtruckName}
                     </span>
                     <strong>
                       {new Date(
                         item.booking.date + 'T12:00:00',
-                      ).toLocaleDateString('nb-NO', {
+                      ).toLocaleDateString(locale, {
                         dateStyle: 'medium',
                       })}{' '}
                       · {item.booking.startTime}
                     </strong>
                     <span>
-                      {item.booking.guestCount} gjester ·{' '}
-                      {new Intl.NumberFormat('nb-NO', {
+                      {item.booking.guestCount} {translate('gjester ·')}{' '}
+                      {new Intl.NumberFormat(locale, {
                         style: 'currency',
                         currency: item.booking.currency,
                       }).format(item.booking.totalMinor / 100)}
                     </span>
-                    <b>{statusLabel[item.booking.status]}</b>
+                    <b>{translate(statusLabel[item.booking.status])}</b>
                   </article>
                 ) : (
                   <p>{item.text}</p>
@@ -462,15 +500,20 @@ function Conversation({
           {history.closedAt ? (
             <div className="chat-closed">
               <p>
-                Chatten er lukket. Bare kunden kan åpne den igjen. Lukket{' '}
-                {date(history.closedAt)}. Samtalen slettes for begge parter 30
-                dager etter lukking.
+                {translate(
+                  'Chatten er lukket. Bare kunden kan åpne den igjen. Lukket',
+                )}{' '}
+                {date(history.closedAt, locale)}
+                {translate(
+                  '. Samtalen slettes for begge parter 30 dager etter lukking.',
+                )}
               </p>
               {confirmHide ? (
                 <>
                   <p>
-                    Fjerne samtalen fra bedriftens innboks? Kunden beholder sin
-                    historikk.
+                    {translate(
+                      'Fjerne samtalen fra bedriftens innboks? Kunden beholder sin historikk.',
+                    )}
                   </p>
                   <button
                     data-tone="neutral"
@@ -478,18 +521,27 @@ function Conversation({
                     disabled={busy}
                     onClick={() => setConfirmHide(false)}
                   >
-                    Avbryt
+                    {translate('Avbryt')}
                   </button>
-                  <button data-tone="danger" className="button" disabled={busy} onClick={hide}>
-                    Slett for bedriften
+                  <button
+                    data-tone="danger"
+                    className="button"
+                    disabled={busy}
+                    onClick={hide}
+                  >
+                    {translate('Slett for bedriften')}
                   </button>
                 </>
               ) : (
-                <button data-tone="danger" className="button" onClick={() => setConfirmHide(true)}>
-                  Slett fra innboksen
+                <button
+                  data-tone="danger"
+                  className="button"
+                  onClick={() => setConfirmHide(true)}
+                >
+                  {translate('Slett fra innboksen')}
                 </button>
               )}
-              {error && <p role="alert">{error}</p>}
+              {error && <p role="alert">{translate(error)}</p>}
             </div>
           ) : (
             <form
@@ -518,19 +570,19 @@ function Conversation({
                 rows={3}
                 maxLength={2000}
                 disabled={busy}
-                aria-label={'Melding til ' + customer}
-                placeholder="Skriv en melding …"
+                aria-label={translate('Melding til') + ' ' + customer}
+                placeholder={translate('Skriv en melding …')}
                 value={text}
                 onChange={(event) => setText(event.target.value)}
               />
-              {error && <p role="alert">{error}</p>}
+              {error && <p role="alert">{translate(error)}</p>}
               <button
                 data-tone="primary"
                 className="button button-primary"
                 disabled={busy || !text.trim()}
               >
                 <Send size={16} />
-                {busy ? 'Sender …' : 'Send melding'}
+                {busy ? translate('Sender …') : translate('Send melding')}
               </button>
             </form>
           )}

@@ -1,4 +1,8 @@
 'use client';
+import {
+  LanguagePicker,
+  usePortalLanguage,
+} from '@/features/owner/i18n/Language';
 
 import Link from '@/components/AppLink';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -88,6 +92,7 @@ export function AccountAvatar() {
 }
 
 export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
+  const { translate } = usePortalLanguage();
   const { setUser } = useOwnerSession();
   const router = useRouter();
   const confirm = useConfirmation();
@@ -134,8 +139,8 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
   }
   function feedback(area: string) {
     if (area !== section) return null;
-    if (error) return <p role="alert">{error}</p>;
-    if (notice) return <p role="status">{notice}</p>;
+    if (error) return <p role="alert">{translate(error)}</p>;
+    if (notice) return <p role="status">{translate(notice)}</p>;
     return null;
   }
   const dirty =
@@ -146,6 +151,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
       draft.image !== saved.image);
   return (
     <main id="main" className="owner-portal account-page">
+      <LanguagePicker />
       <Link
         className="account-back"
         href="/portal"
@@ -157,28 +163,29 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
           if (dirty || sent) {
             event.preventDefault();
             void confirm({
-              title: 'Forlate Min konto?',
-              message: 'Endringer som ikke er lagret, vil gå tapt.',
+              title: translate('Forlate Min konto?'),
+              message: translate('Endringer som ikke er lagret, vil gå tapt.'),
               tone: 'warning',
-              confirmLabel: 'Gå videre',
+              confirmLabel: translate('Gå videre'),
             }).then((ok) => {
               if (ok) router.push('/portal');
             });
           }
         }}
       >
-        <ArrowLeft size={18} /> Til bedriftsoversikten
+        <ArrowLeft size={18} /> {translate('Til bedriftsoversikten')}
       </Link>
-      <h1>Min konto</h1>
+      <h1>{translate('Min konto')}</h1>
       <p>
-        Innstillingene gjelder din personlige Humbites-konto på tvers av alle
-        bedrifter.
+        {translate(
+          'Innstillingene gjelder din personlige Humbites-konto på tvers av alle bedrifter.',
+        )}
       </p>
       {!draft || !saved ? (
         error ? (
-          <p role="alert">{error}</p>
+          <p role="alert">{translate(error)}</p>
         ) : (
-          <p role="status">Henter profil …</p>
+          <p role="status">{translate('Henter profil …')}</p>
         )
       ) : (
         <>
@@ -212,7 +219,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
             }}
           >
             <h2>
-              <UserRound /> Profil
+              <UserRound /> {translate('Profil')}
             </h2>
             <fieldset disabled={busy}>
               <div className="account-photo">
@@ -234,7 +241,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                   <input
                     hidden
                     ref={file}
-                    aria-label="Velg profilbilde"
+                    aria-label={translate('Velg profilbilde')}
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => {
@@ -258,9 +265,15 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     }}
                   />
                   <div className="account-buttons">
-                    <button data-tone="secondary" type="button" onClick={() => file.current?.click()}>
+                    <button
+                      data-tone="secondary"
+                      type="button"
+                      onClick={() => file.current?.click()}
+                    >
                       <Camera size={17} />{' '}
-                      {draft.image ? 'Bytt bilde' : 'Last opp bilde'}
+                      {draft.image
+                        ? translate('Bytt bilde')
+                        : translate('Last opp bilde')}
                     </button>
                     {draft.image && (
                       <button
@@ -268,16 +281,16 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                         type="button"
                         onClick={() => setDraft({ ...draft, image: null })}
                       >
-                        Fjern bilde
+                        {translate('Fjern bilde')}
                       </button>
                     )}
                   </div>
-                  <small>JPG, PNG eller WebP · maks 5 MB</small>
+                  <small>{translate('JPG, PNG eller WebP · maks 5 MB')}</small>
                 </div>
               </div>
               <div className="account-fields">
                 <label>
-                  Fornavn
+                  {translate('Fornavn')}
                   <input
                     required
                     maxLength={75}
@@ -289,7 +302,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                   />
                 </label>
                 <label>
-                  Etternavn
+                  {translate('Etternavn')}
                   <input
                     maxLength={75}
                     autoComplete="family-name"
@@ -305,7 +318,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                 className="account-primary"
                 disabled={!dirty || !draft.firstName?.trim()}
               >
-                Lagre profil
+                {translate('Lagre profil')}
               </button>
             </fieldset>
             {feedback('profile')}
@@ -336,14 +349,14 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
             }}
           >
             <h2>
-              <Mail /> E-post
+              <Mail /> {translate('E-post')}
             </h2>
             <p>
-              Du logger inn med <strong>{saved.email}</strong>.
+              {translate('Du logger inn med')} <strong>{saved.email}</strong>.
             </p>
             <fieldset disabled={busy}>
               <label>
-                Ny e-postadresse
+                {translate('Ny e-postadresse')}
                 <input
                   type="email"
                   autoComplete="email"
@@ -357,12 +370,13 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
               {sent ? (
                 <>
                   <p>
-                    Vi har sendt en kode til hver adresse. Kodene gjelder i 15
-                    minutter.
+                    {translate(
+                      'Vi har sendt en kode til hver adresse. Kodene gjelder i 15 minutter.',
+                    )}
                   </p>
                   <div className="account-fields">
                     <label>
-                      Kode fra nåværende adresse
+                      {translate('Kode fra nåværende adresse')}
                       <input
                         name="currentCode"
                         required
@@ -372,7 +386,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                       />
                     </label>
                     <label>
-                      Kode fra ny adresse
+                      {translate('Kode fra ny adresse')}
                       <input
                         name="newCode"
                         required
@@ -383,7 +397,9 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     </label>
                   </div>
                   <div className="account-buttons">
-                    <button data-tone="success" className="account-primary">Bekreft endring</button>
+                    <button data-tone="success" className="account-primary">
+                      {translate('Bekreft endring')}
+                    </button>
                     <button
                       data-tone="neutral"
                       type="button"
@@ -392,7 +408,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                         setError('');
                       }}
                     >
-                      Avbryt
+                      {translate('Avbryt')}
                     </button>
                   </div>
                 </>
@@ -404,7 +420,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     email.trim().toLowerCase() === saved.email.toLowerCase()
                   }
                 >
-                  Send bekreftelseskoder
+                  {translate('Send bekreftelseskoder')}
                 </button>
               )}
             </fieldset>
@@ -412,18 +428,22 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
           </form>
           <section>
             <h2>
-              <Link2 /> Tilkoblede kontoer
+              <Link2 /> {translate('Tilkoblede kontoer')}
             </h2>
-            <p>Bruk disse kontoene til å logge inn på Humbites.</p>
+            <p>
+              {translate('Bruk disse kontoene til å logge inn på Humbites.')}
+            </p>
             {social && !notice && !error && (
               <p role={social === 'connected' ? 'status' : 'alert'}>
                 {social === 'connected'
-                  ? 'Kontoen er koblet til.'
+                  ? translate('Kontoen er koblet til.')
                   : social === 'existing'
-                    ? 'Kontoen er allerede tilkoblet.'
+                    ? translate('Kontoen er allerede tilkoblet.')
                     : social === 'cancelled'
-                      ? 'Tilkoblingen ble avbrutt.'
-                      : 'Kunne ikke koble til kontoen. Prøv igjen senere.'}
+                      ? translate('Tilkoblingen ble avbrutt.')
+                      : translate(
+                          'Kunne ikke koble til kontoen. Prøv igjen senere.',
+                        )}
               </p>
             )}
             {['google', 'apple'].map((provider) => {
@@ -439,17 +459,21 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     <small>
                       {linked ? (
                         <>
-                          <Check size={15} /> Tilkoblet
+                          <Check size={15} /> {translate('Tilkoblet')}
                         </>
                       ) : available ? (
-                        'Ikke tilkoblet'
+                        translate('Ikke tilkoblet')
                       ) : (
-                        'Ikke tilgjengelig på denne enheten eller i dette miljøet'
+                        translate(
+                          'Ikke tilgjengelig på denne enheten eller i dette miljøet',
+                        )
                       )}
                     </small>
                     {last && (
                       <small>
-                        Koble til en annen konto før du fjerner denne.
+                        {translate(
+                          'Koble til en annen konto før du fjerner denne.',
+                        )}
                       </small>
                     )}
                   </div>
@@ -460,11 +484,12 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                       onClick={async () => {
                         if (
                           await confirm({
-                            title: 'Koble fra ' + name + '?',
-                            message:
+                            title: translate('Koble fra') + ' ' + name + '?',
+                            message: translate(
                               'Du kan ikke lenger logge inn med denne kontoen.',
+                            ),
                             tone: 'danger',
-                            confirmLabel: 'Koble fra',
+                            confirmLabel: translate('Koble fra'),
                           })
                         )
                           void run('links', async () => {
@@ -476,11 +501,11 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                             );
                             setSaved({ ...saved, providers });
                             setDraft({ ...draft, providers });
-                            setNotice(name + ' er koblet fra.');
+                            setNotice(name + ' ' + translate('er koblet fra.'));
                           });
                       }}
                     >
-                      Koble fra
+                      {translate('Koble fra')}
                     </button>
                   ) : (
                     available && (
@@ -490,8 +515,11 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                         }
                         method="post"
                       >
-                        <button data-tone="secondary" disabled={busy || !!dirty || sent}>
-                          Koble til
+                        <button
+                          data-tone="secondary"
+                          disabled={busy || !!dirty || sent}
+                        >
+                          {translate('Koble til')}
                         </button>
                       </form>
                     )
@@ -500,7 +528,9 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
               );
             })}
             {(dirty || sent) && (
-              <small>Fullfør endringene før du kobler til en konto.</small>
+              <small>
+                {translate('Fullfør endringene før du kobler til en konto.')}
+              </small>
             )}
             {feedback('links')}
           </section>

@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useEffect, useRef, useState } from 'react';
 import { DurationPicker } from './DurationPicker';
 import { flushSync } from 'react-dom';
@@ -33,13 +34,14 @@ function FieldInfo({
   text: React.ReactNode;
   example: React.ReactNode;
 }) {
+  const { translate } = usePortalLanguage();
   return (
     <span className="flex items-center gap-1">
       {htmlFor && <label htmlFor={htmlFor}>{label}</label>}
       <Popover>
         <PopoverTrigger
           type="button"
-          aria-label={`Om ${label}`}
+          aria-label={translate('Om {0}', label)}
           className="capacity-info-trigger"
         >
           <Info size={17} aria-hidden />
@@ -74,6 +76,7 @@ export function SettingsForm({
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const confirm = useConfirmation();
   const incoming = JSON.stringify(formFor(initial));
   const [incomingSeen, setIncomingSeen] = useState(incoming);
@@ -149,11 +152,12 @@ export function SettingsForm({
   async function discard() {
     if (
       await confirm({
-        title: 'Forkaste ulagrede innstillinger?',
-        message:
+        title: translate('Forkaste ulagrede innstillinger?'),
+        message: translate(
           'Innstillingene går tilbake til sist lagrede verdier. Åpningstidene påvirkes ikke.',
+        ),
         tone: 'danger',
-        confirmLabel: 'Ja, forkast endringene',
+        confirmLabel: translate('Ja, forkast endringene'),
       })
     ) {
       setForm(formFor(initial));
@@ -168,11 +172,12 @@ export function SettingsForm({
     if (
       incoming !== baseline &&
       !(await confirm({
-        title: 'Erstatte nyere innstillinger?',
-        message:
+        title: translate('Erstatte nyere innstillinger?'),
+        message: translate(
           'Innstillingene ble endret mens du redigerte. Vil du lagre dette utkastet? Åpningstider beholdes.',
+        ),
         tone: 'warning',
-        confirmLabel: 'Ja, lagre utkastet',
+        confirmLabel: translate('Ja, lagre utkastet'),
       }))
     )
       return;
@@ -217,9 +222,9 @@ export function SettingsForm({
         className="service-card owner-settings-form"
         aria-labelledby="capacity-heading"
       >
-        <h2 id="capacity-heading">Kapasitet og rigg</h2>
+        <h2 id="capacity-heading">{translate('Kapasitet og rigg')}</h2>
         <fieldset disabled={busy}>
-          <legend className="sr-only">Kapasitet og rigg</legend>
+          <legend className="sr-only">{translate('Kapasitet og rigg')}</legend>
           <div className="capacity-grid">
             {(
               [
@@ -262,14 +267,14 @@ export function SettingsForm({
               <div className="field" key={item.key}>
                 <FieldInfo
                   htmlFor={`capacity-${item.key}`}
-                  label={item.label}
-                  text={item.help}
-                  example={item.example}
+                  label={translate(item.label)}
+                  text={translate(item.help)}
+                  example={translate(item.example)}
                 />
                 {item.key === 'before' || item.key === 'after' ? (
                   <DurationPicker
                     id={`capacity-${item.key}`}
-                    label={item.label}
+                    label={translate(item.label)}
                     minutes={Number(form[item.key])}
                     onChange={(minutes) => field(item.key, String(minutes))}
                   />
@@ -278,7 +283,9 @@ export function SettingsForm({
                     id={`capacity-${item.key}`}
                     required={item.key !== 'maxGuests'}
                     placeholder={
-                      item.key === 'maxGuests' ? 'Ubegrenset' : undefined
+                      item.key === 'maxGuests'
+                        ? translate('Ubegrenset')
+                        : undefined
                     }
                     type="number"
                     min={item.min}
@@ -295,15 +302,25 @@ export function SettingsForm({
             <div className="field">
               <FieldInfo
                 htmlFor="capacity-cuisine"
-                label="Kjøkken og matstil"
-                text="Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer."
+                label={translate('Kjøkken og matstil')}
+                text={translate(
+                  'Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer.',
+                )}
                 example={
                   <>
-                    <strong>Eksempler på matstil</strong>
+                    <strong>{translate('Eksempler på matstil')}</strong>
                     <ul className="mt-1 list-disc space-y-1 pl-5">
-                      <li>Meksikansk gatemat med hjemmelagde maistortillaer</li>
-                      <li>Napolitansk pizza fra vedfyrt ovn</li>
-                      <li>Vegetarisk indisk mat med dal og ferske naanbrød</li>
+                      <li>
+                        {translate(
+                          'Meksikansk gatemat med hjemmelagde maistortillaer',
+                        )}
+                      </li>
+                      <li>{translate('Napolitansk pizza fra vedfyrt ovn')}</li>
+                      <li>
+                        {translate(
+                          'Vegetarisk indisk mat med dal og ferske naanbrød',
+                        )}
+                      </li>
                     </ul>
                   </>
                 }
@@ -319,15 +336,17 @@ export function SettingsForm({
             <div className="field">
               <FieldInfo
                 htmlFor="capacity-tags"
-                label="Stikkord"
-                text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
+                label={translate('Stikkord')}
+                text={translate(
+                  'Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det.',
+                )}
                 example={
                   <>
-                    <strong>Eksempler på stikkord</strong>
+                    <strong>{translate('Eksempler på stikkord')}</strong>
                     <ul className="mt-1 list-disc space-y-1 pl-5">
-                      <li>Taco, carnitas, maistortillaer</li>
-                      <li>Pizza, surdeig, vedfyrt ovn</li>
-                      <li>Vegetarisk, linsegryte, naanbrød</li>
+                      <li>{translate('Taco, carnitas, maistortillaer')}</li>
+                      <li>{translate('Pizza, surdeig, vedfyrt ovn')}</li>
+                      <li>{translate('Vegetarisk, linsegryte, naanbrød')}</li>
                     </ul>
                   </>
                 }
@@ -341,7 +360,7 @@ export function SettingsForm({
                     <span>{tag}</span>
                     <button
                       type="button"
-                      aria-label={`Fjern ${tag}`}
+                      aria-label={translate('Fjern {0}', tag)}
                       onClick={() =>
                         field('tags', {
                           ...form.tags,
@@ -360,8 +379,8 @@ export function SettingsForm({
                   ref={tagInput}
                   placeholder={
                     form.tags.items.length
-                      ? 'Legg til flere'
-                      : 'F.eks. sunt, vegetarisk'
+                      ? translate('Legg til flere')
+                      : translate('F.eks. sunt, vegetarisk')
                   }
                   value={form.tags.draft}
                   onChange={(e) => updateTags(e.target.value)}
@@ -379,10 +398,16 @@ export function SettingsForm({
               </div>
               <small role="status">
                 {tagCount > MAX_TAGS
-                  ? `Du har ${tagCount} stikkord. Fjern ${tagCount - MAX_TAGS} før du lagrer.`
+                  ? translate(
+                      'Du har {0} stikkord. Fjern {1} før du lagrer.',
+                      tagCount,
+                      tagCount - MAX_TAGS,
+                    )
                   : tagCount === MAX_TAGS
-                    ? 'Du har nådd grensen. Fjern et stikkord for å legge til et nytt.'
-                    : `${tagCount} av ${MAX_TAGS} stikkord`}
+                    ? translate(
+                        'Du har nådd grensen. Fjern et stikkord for å legge til et nytt.',
+                      )
+                    : translate('{0} av {1} stikkord', tagCount, MAX_TAGS)}
               </small>
             </div>
           </div>
@@ -392,19 +417,27 @@ export function SettingsForm({
         className="service-card owner-settings-form"
         aria-labelledby="requirements-heading"
       >
-        <h2 id="requirements-heading">Krav til kunde</h2>
+        <h2 id="requirements-heading">{translate('Krav til kunde')}</h2>
         <fieldset disabled={busy}>
           <div className="field">
             <FieldInfo
               htmlFor="capacity-practical"
-              label="Hva må kunden ha klart? Skriv ett krav per linje."
-              text="Fortell arrangøren hva som må være på plass når du kommer. Skriv ett krav per linje."
-              example="Matvognen trenger en flat plass på minst 6 × 3 meter."
+              label={translate(
+                'Hva må kunden ha klart? Skriv ett krav per linje.',
+              )}
+              text={translate(
+                'Fortell arrangøren hva som må være på plass når du kommer. Skriv ett krav per linje.',
+              )}
+              example={translate(
+                'Matvognen trenger en flat plass på minst 6 × 3 meter.',
+              )}
             />
             <textarea
               id="capacity-practical"
               rows={3}
-              placeholder="For eksempel tilgang til strøm, vann eller en flat oppstillingsplass"
+              placeholder={translate(
+                'For eksempel tilgang til strøm, vann eller en flat oppstillingsplass',
+              )}
               value={form.practical}
               onChange={(e) => field('practical', e.target.value)}
             />
@@ -416,39 +449,47 @@ export function SettingsForm({
         aria-labelledby="faq-heading"
       >
         <div className="faq-heading">
-          <h2 id="faq-heading">Ofte stilte spørsmål</h2>
+          <h2 id="faq-heading">{translate('Ofte stilte spørsmål')}</h2>
           <FieldInfo
-            label="Tips til ofte stilte spørsmål"
+            label={translate('Tips til ofte stilte spørsmål')}
             text={
               <ul className="faq-tips">
                 <li>
-                  Start med det kundene spør mest om, for eksempel menyvalg,
-                  reiseutgifter eller bestillingsfrister.
+                  {translate(
+                    'Start med det kundene spør mest om, for eksempel menyvalg, reiseutgifter eller bestillingsfrister.',
+                  )}
                 </li>
                 <li>
-                  Ta ett tema om gangen. Skriv spørsmålet slik kunden ville
-                  stilt det.
+                  {translate(
+                    'Ta ett tema om gangen. Skriv spørsmålet slik kunden ville stilt det.',
+                  )}
                 </li>
                 <li>
-                  Gi svaret først. Oppgi konkrete priser eller frister når det
-                  er relevant.
+                  {translate(
+                    'Gi svaret først. Oppgi konkrete priser eller frister når det er relevant.',
+                  )}
                 </li>
               </ul>
             }
             example={
               <>
-                <strong>Eksempel</strong>
-                <div>Når må vi bekrefte antall gjester?</div>
+                <strong>{translate('Eksempel')}</strong>
+                <div>{translate('Når må vi bekrefte antall gjester?')}</div>
                 <div>
-                  Gi oss endelig antall gjester i chatten senest fem dager før
-                  arrangementet.
+                  {translate(
+                    'Gi oss endelig antall gjester i chatten senest fem dager før arrangementet.',
+                  )}
                 </div>
               </>
             }
           />
         </div>
         <fieldset className="faq-editor" disabled={busy}>
-          <p>Rediger teksten direkte. Pilen skjuler svaret bare her.</p>
+          <p>
+            {translate(
+              'Rediger teksten direkte. Pilen skjuler svaret bare her.',
+            )}
+          </p>
           {form.faq.map((item, i) => {
             const expanded = !collapsed.includes(i);
             const expand = () =>
@@ -465,24 +506,30 @@ export function SettingsForm({
                 <div className="faq-field">
                   <input
                     className="faq-title"
-                    aria-label={`Spørsmål ${i + 1}`}
+                    aria-label={translate('Spørsmål {0}', i + 1)}
                     required
                     maxLength={100}
-                    placeholder="Skriv et spørsmål"
+                    placeholder={translate('Skriv et spørsmål')}
                     value={item.category}
                     onFocus={expand}
                     onChange={(e) => update({ category: e.target.value })}
                   />
                   <FieldInfo
-                    label={`Spørsmål ${i + 1}`}
-                    text="Skriv ett spørsmål slik en kunde ville stilt det før bestilling."
-                    example="Kan dere servere vegetarisk mat?"
+                    label={translate('Spørsmål {0}', i + 1)}
+                    text={translate(
+                      'Skriv ett spørsmål slik en kunde ville stilt det før bestilling.',
+                    )}
+                    example={translate('Kan dere servere vegetarisk mat?')}
                   />
                 </div>
                 <button
                   type="button"
                   className="faq-toggle"
-                  aria-label={`${expanded ? 'Skjul' : 'Vis'} svar på spørsmål ${i + 1}`}
+                  aria-label={translate(
+                    '{0} svar på spørsmål {1}',
+                    expanded ? translate('Skjul') : translate('Vis'),
+                    i + 1,
+                  )}
                   aria-expanded={expanded}
                   onClick={() =>
                     expanded
@@ -495,11 +542,11 @@ export function SettingsForm({
                 <div className="faq-details" hidden={!expanded}>
                   <div className="faq-field">
                     <textarea
-                      aria-label={`Svar ${i + 1}`}
+                      aria-label={translate('Svar {0}', i + 1)}
                       required
                       rows={1}
                       maxLength={2000}
-                      placeholder="Skriv et svar"
+                      placeholder={translate('Skriv et svar')}
                       value={item.text}
                       onInvalid={() => {
                         // Reveal the required field before the browser focuses it.
@@ -508,9 +555,13 @@ export function SettingsForm({
                       onChange={(e) => update({ text: e.target.value })}
                     />
                     <FieldInfo
-                      label={`Svar ${i + 1}`}
-                      text="Svar kort og konkret. Ta med det kunden eventuelt må gjøre på forhånd."
-                      example="Ja, vi tilbyr vegetariske retter. Oppgi antall vegetariske porsjoner når du bestiller."
+                      label={translate('Svar {0}', i + 1)}
+                      text={translate(
+                        'Svar kort og konkret. Ta med det kunden eventuelt må gjøre på forhånd.',
+                      )}
+                      example={translate(
+                        'Ja, vi tilbyr vegetariske retter. Oppgi antall vegetariske porsjoner når du bestiller.',
+                      )}
                     />
                   </div>
                   <div className="faq-actions">
@@ -520,7 +571,7 @@ export function SettingsForm({
                       disabled={!i}
                       onClick={() => moveCategory(i, -1)}
                     >
-                      ↑ Flytt opp
+                      {translate('↑ Flytt opp')}
                     </button>
                     <button
                       data-tone="neutral"
@@ -528,7 +579,7 @@ export function SettingsForm({
                       disabled={i === form.faq.length - 1}
                       onClick={() => moveCategory(i, 1)}
                     >
-                      ↓ Flytt ned
+                      {translate('↓ Flytt ned')}
                     </button>
                     <button
                       data-tone="danger"
@@ -545,7 +596,7 @@ export function SettingsForm({
                         );
                       }}
                     >
-                      Fjern spørsmål
+                      {translate('Fjern spørsmål')}
                     </button>
                   </div>
                 </div>
@@ -560,24 +611,26 @@ export function SettingsForm({
                 field('faq', [...form.faq, { category: '', text: '' }])
               }
             >
-              + Legg til spørsmål
+              {translate('+ Legg til spørsmål')}
             </button>
           </div>
         </fieldset>
       </section>
       {error && (
         <div role="alert" className="service-banner error">
-          {error}
+          {translate(error)}
         </div>
       )}
       {saved && (
         <p role="status" className="service-banner">
-          Innstillingene er lagret. Åpningstidene er beholdt.
+          {translate('Innstillingene er lagret. Åpningstidene er beholdt.')}
         </p>
       )}
       <div className="service-actions">
         <span role="status">
-          {dirty ? 'Ulagrede endringer' : 'Ingen ulagrede endringer'}
+          {dirty
+            ? translate('Ulagrede endringer')
+            : translate('Ingen ulagrede endringer')}
         </span>
         <button
           data-tone="danger"
@@ -586,14 +639,14 @@ export function SettingsForm({
           className="button button-secondary"
           onClick={() => void discard()}
         >
-          Forkast
+          {translate('Forkast')}
         </button>
         <button
           data-tone="primary"
           disabled={busy || !dirty || tagCount > MAX_TAGS}
           className="button button-primary"
         >
-          {busy ? 'Lagrer …' : 'Lagre innstillinger'}
+          {busy ? translate('Lagrer …') : translate('Lagre innstillinger')}
         </button>
       </div>
     </form>

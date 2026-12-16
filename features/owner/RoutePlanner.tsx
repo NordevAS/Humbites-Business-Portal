@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 
 import { useEffect, useState } from 'react';
 import { TravelMap } from '@/components/map/TravelMap';
@@ -21,8 +22,6 @@ type Props = {
 };
 
 const blank: EventLocation = { source: 'map', label: '' };
-const format = (date: string) =>
-  displayDate(date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 export function RoutePlanner({
   settings,
@@ -33,6 +32,13 @@ export function RoutePlanner({
   onBusy,
   editHome,
 }: Props) {
+  const { translate, locale } = usePortalLanguage();
+  const format = (date: string) =>
+    displayDate(
+      date,
+      { day: 'numeric', month: 'short', year: 'numeric' },
+      locale,
+    );
   const stops = settings.routeStops ?? [];
   const [editing, setEditing] = useState<number | null>(null);
   const [city, setCity] = useState('');
@@ -113,12 +119,14 @@ export function RoutePlanner({
 
   return (
     <section className="service-card service-form owner-settings-form">
-      <h2>Fast lokasjon · {home || 'Se innstillinger'}</h2>
+      <h2>
+        {translate('Fast lokasjon ·')} {home || translate('Se innstillinger')}
+      </h2>
       <p>
-        På dager uten rutestopp gjelder {settings.serviceMinutes} min kjøretid
-        fra den faste lokasjonen. Hvert stopp har sin egen kjøretidsgrense. På
-        stoppdager kan kunder bare bestille i de oppgitte tidsrommene innenfor
-        åpningstidene.
+        {translate('På dager uten rutestopp gjelder')} {settings.serviceMinutes}{' '}
+        {translate(
+          'min kjøretid fra den faste lokasjonen. Hvert stopp har sin egen kjøretidsgrense. På stoppdager kan kunder bare bestille i de oppgitte tidsrommene innenfor åpningstidene.',
+        )}
       </p>
       <div className="service-actions">
         <button
@@ -127,19 +135,19 @@ export function RoutePlanner({
           disabled={busy}
           onClick={editHome}
         >
-          Endre fast lokasjon og kjøretid
+          {translate('Endre fast lokasjon og kjøretid')}
         </button>
       </div>
-      <h2>Rutestopp</h2>
-      {notice && <p role="status">{notice}</p>}
+      <h2>{translate('Rutestopp')}</h2>
+      {notice && <p role="status">{translate(notice)}</p>}
       {error && (
         <p className="service-banner error" role="alert">
-          {error}
+          {translate(error)}
         </p>
       )}
       {editing === null ? (
         <>
-          {!stops.length && <p>Ingen planlagte stopp.</p>}
+          {!stops.length && <p>{translate('Ingen planlagte stopp.')}</p>}
           {stops.map((stop, i) => (
             <div
               className="service-actions"
@@ -156,7 +164,7 @@ export function RoutePlanner({
                 className="button button-secondary"
                 onClick={() => edit(i)}
               >
-                Rediger
+                {translate('Rediger')}
               </button>
             </div>
           ))}
@@ -165,7 +173,7 @@ export function RoutePlanner({
             className="button button-primary"
             onClick={() => edit(stops.length)}
           >
-            Legg til rutestopp
+            {translate('Legg til rutestopp')}
           </button>
         </>
       ) : (
@@ -185,17 +193,19 @@ export function RoutePlanner({
               checked={allDay}
               onChange={(e) => setAllDay(e.target.checked)}
             />
-            Hele dagen
+            {translate('Hele dagen')}
           </label>
           {!allDay && (
             <p>
-              Norsk tid fra ankomst på startdatoen til avreise på sluttdatoen.
+              {translate(
+                'Norsk tid fra ankomst på startdatoen til avreise på sluttdatoen.',
+              )}
             </p>
           )}
           {!allDay && (
             <div className="service-actions">
               <label className="field">
-                Fra kl.
+                {translate('Fra kl.')}
                 <input
                   type="time"
                   value={fromTime}
@@ -204,7 +214,7 @@ export function RoutePlanner({
                 />
               </label>
               <label className="field">
-                Til kl.
+                {translate('Til kl.')}
                 <input
                   type="time"
                   value={toTime}
@@ -215,7 +225,7 @@ export function RoutePlanner({
             </div>
           )}
           <label className="field">
-            Maksimal kjøretid for stoppet (min)
+            {translate('Maksimal kjøretid for stoppet (min)')}
             <input
               type="number"
               min="1"
@@ -226,17 +236,23 @@ export function RoutePlanner({
             />
           </label>
           {!validMinutes && (
-            <p role="alert">Velg mellom 1 og 60 hele minutter.</p>
+            <p role="alert">
+              {translate('Velg mellom 1 og 60 hele minutter.')}
+            </p>
           )}
           {invalidTime && (
-            <p role="alert">Velg et sluttidspunkt etter ankomst.</p>
+            <p role="alert">
+              {translate('Velg et sluttidspunkt etter ankomst.')}
+            </p>
           )}
           {to && from > to ? (
-            <p role="alert">Sluttdato må være på eller etter startdato.</p>
+            <p role="alert">
+              {translate('Sluttdato må være på eller etter startdato.')}
+            </p>
           ) : (
             overlap && (
               <p role="alert">
-                Perioden overlapper stoppet ved {overlap.label}.
+                {translate('Perioden overlapper stoppet ved')} {overlap.label}.
               </p>
             )
           )}
@@ -256,23 +272,26 @@ export function RoutePlanner({
           />
           <p>
             {location.label ||
-              'Søk etter en adresse eller velg et punkt på kartet.'}
+              translate('Søk etter en adresse eller velg et punkt på kartet.')}
           </p>
           <label className="field">
-            Stedsnavn som vises til kunder
+            {translate('Stedsnavn som vises til kunder')}
             <input
               value={city}
               maxLength={100}
-              placeholder="F.eks. Trondheim"
+              placeholder={translate('F.eks. Trondheim')}
               onChange={(e) => setCity(e.target.value)}
             />
           </label>
           <p>
-            Stedet, kartpunktet, kjøretiden og tidspunktene blir synlige for
-            kunder.
+            {translate(
+              'Stedet, kartpunktet, kjøretiden og tidspunktene blir synlige for kunder.',
+            )}
           </p>
           <p>
-            Eksisterende bookinger flyttes ikke. Sjekk kalenderen før du lagrer.
+            {translate(
+              'Eksisterende bookinger flyttes ikke. Sjekk kalenderen før du lagrer.',
+            )}
           </p>
           <div className="service-actions">
             <button
@@ -281,7 +300,7 @@ export function RoutePlanner({
               disabled={busy}
               onClick={() => edit(null)}
             >
-              Avbryt
+              {translate('Avbryt')}
             </button>
             {stops[editing] && (
               <button
@@ -289,11 +308,11 @@ export function RoutePlanner({
                 className="button button-secondary"
                 disabled={busy}
                 onClick={() => {
-                  if (window.confirm('Fjerne dette rutestoppet?'))
+                  if (window.confirm(translate('Fjerne dette rutestoppet?')))
                     void save(remaining);
                 }}
               >
-                Fjern stopp
+                {translate('Fjern stopp')}
               </button>
             )}
             <button
@@ -326,7 +345,7 @@ export function RoutePlanner({
                   ]);
               }}
             >
-              {busy ? 'Lagrer …' : 'Lagre stopp'}
+              {busy ? translate('Lagrer …') : translate('Lagre stopp')}
             </button>
           </div>
         </>

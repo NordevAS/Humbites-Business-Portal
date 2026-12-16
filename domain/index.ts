@@ -182,9 +182,9 @@ export function calculateQuote(
   };
 }
 
-export function formatNok(minor: number): string {
+export function formatNok(minor: number, locale = 'nb-NO'): string {
   money(minor);
-  return new Intl.NumberFormat('nb-NO', {
+  return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'NOK',
     minimumFractionDigits: minor % 100 === 0 ? 0 : 2,

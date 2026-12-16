@@ -1,3 +1,4 @@
+import { translator } from './i18n/translate';
 import { api, ApiError } from '../../lib/booking/client';
 import type { Settings } from '../../lib/booking/types';
 
@@ -11,9 +12,10 @@ export async function publishTruck(
     confirmLabel: string;
     tone: 'success';
   }) => Promise<boolean>,
+  translate = translator('nb'),
 ) {
   const accepted = await confirm({
-    title: `Er du sikker på at du vil publisere «${name}»?`,
+    title: translate('Er du sikker på at du vil publisere «{0}»?', name),
     message: pendingApproval
       ? 'Forespørsler slås på nå. Så snart bedriften er godkjent, blir matvognen synlig og kunder kan sende bookingforespørsler. Sjekk priser, meny og åpningstider før du fortsetter.'
       : 'Matvognen blir synlig med én gang, og kunder kan sende bookingforespørsler. Sjekk priser, meny og åpningstider før du fortsetter.',

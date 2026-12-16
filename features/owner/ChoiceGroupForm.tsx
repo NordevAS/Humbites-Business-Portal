@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useState } from 'react';
 import {
   ArrowUp,
@@ -44,6 +45,7 @@ export function ChoiceGroupForm({
   error: string;
   changed: () => void;
 }) {
+  const { translate } = usePortalLanguage();
   const [name, setName] = useState(initial?.name ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [language, setLanguage] = useState<Language>('en');
@@ -120,27 +122,31 @@ export function ChoiceGroupForm({
       }}
     >
       <fieldset disabled={busy}>
-        <h2>{initial ? 'Rediger valggruppe' : 'Opprett valggruppe'}</h2>
+        <h2>
+          {initial
+            ? translate('Rediger valggruppe')
+            : translate('Opprett valggruppe')}
+        </h2>
         <label>
-          Navn på valggruppe
+          {translate('Navn på valggruppe')}
           <input
             required
             maxLength={100}
-            placeholder="F.eks. Hovedretter"
+            placeholder={translate('F.eks. Hovedretter')}
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
         </label>
         <label>
-          Beskrivelse (valgfritt)
+          {translate('Beskrivelse (valgfritt)')}
           <textarea
             maxLength={500}
-            placeholder="Forklar hva kunden kan velge mellom."
+            placeholder={translate('Forklar hva kunden kan velge mellom.')}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
           />
         </label>
-        <h3>Hvordan skal kunden velge?</h3>
+        <h3>{translate('Hvordan skal kunden velge?')}</h3>
         <div className={s.kinds}>
           {(Object.keys(kinds) as Group['type'][]).map((k) => {
             const Icon = icons[k];
@@ -148,7 +154,7 @@ export function ChoiceGroupForm({
               <label key={k} className={s.kind}>
                 <Icon size={21} />
                 <span>
-                  <strong>{kinds[k][0]}</strong>
+                  <strong>{translate(kinds[k][0])}</strong>
                 </span>
                 <input
                   type="radio"
@@ -163,11 +169,14 @@ export function ChoiceGroupForm({
             );
           })}
         </div>
-        <small>{kinds[type][1]}</small>
+        <small>{translate(kinds[type][1])}</small>
         {!auto && (
           <div className={s.grid}>
             <label>
-              Minimum {type === 'quantity' ? 'enheter totalt' : 'valg'}
+              Minimum{' '}
+              {type === 'quantity'
+                ? translate('enheter totalt')
+                : translate('valg')}
               <input
                 type="number"
                 required
@@ -179,11 +188,14 @@ export function ChoiceGroupForm({
             </label>
             {!single && (
               <label>
-                Maks {type === 'quantity' ? 'enheter totalt' : 'valg'}
+                {translate('Maks')}{' '}
+                {type === 'quantity'
+                  ? translate('enheter totalt')
+                  : translate('valg')}
                 <input
                   type="number"
                   min={1}
-                  placeholder="Ubegrenset"
+                  placeholder={translate('Ubegrenset')}
                   value={limit}
                   onChange={(e) => setLimit(e.target.value)}
                 />
@@ -192,15 +204,21 @@ export function ChoiceGroupForm({
           </div>
         )}
         <small>
-          {!auto && 'Minimum 0 gjør gruppen valgfri. '}
-          {rule({ type, min, max })}
+          {!auto && translate('Minimum 0 gjør gruppen valgfri.') + ' '}
+          {rule({ type, min, max }, translate)}
         </small>
-        <h3>Alternativer for {name.trim() || 'kunden'}</h3>
+        <h3>
+          {translate('Alternativer for')} {name.trim() || translate('kunden')}
+        </h3>
         <small>
           {type === 'quantity'
-            ? 'Legg inn én rett per rad. Maks per rett gjelder hele bestillingen. Tomt felt betyr ingen egen grense.'
-            : 'Legg inn én rett eller ett tilbehør per rad.'}{' '}
-          Pris 0 betyr inkludert. Inkluderte alternativer vises først.
+            ? translate(
+                'Legg inn én rett per rad. Maks per rett gjelder hele bestillingen. Tomt felt betyr ingen egen grense.',
+              )
+            : translate('Legg inn én rett eller ett tilbehør per rad.')}{' '}
+          {translate(
+            'Pris 0 betyr inkludert. Inkluderte alternativer vises først.',
+          )}
         </small>
         {options.map((o, i) => (
           <div className={s.groupRow} key={i}>
@@ -210,7 +228,11 @@ export function ChoiceGroupForm({
                 type="button"
                 disabled={moves[i].up === -1}
                 aria-label={
-                  'Flytt ' + (o.name || 'alternativ ' + (i + 1)) + ' opp'
+                  translate('Flytt') +
+                  ' ' +
+                  (o.name || translate('alternativ') + ' ' + (i + 1)) +
+                  ' ' +
+                  translate('opp')
                 }
                 onClick={() => moveOption(i, moves[i].up)}
               >
@@ -221,7 +243,11 @@ export function ChoiceGroupForm({
                 type="button"
                 disabled={moves[i].down === -1}
                 aria-label={
-                  'Flytt ' + (o.name || 'alternativ ' + (i + 1)) + ' ned'
+                  translate('Flytt') +
+                  ' ' +
+                  (o.name || translate('alternativ') + ' ' + (i + 1)) +
+                  ' ' +
+                  translate('ned')
                 }
                 onClick={() => moveOption(i, moves[i].down)}
               >
@@ -230,17 +256,18 @@ export function ChoiceGroupForm({
             </div>
             <div className={s.option} data-units={type === 'quantity'}>
               <label>
-                Alternativ {i + 1}
+                {translate('Alternativ')} {i + 1}
                 <input
                   required
                   maxLength={100}
-                  placeholder="F.eks. vegetarburger"
+                  placeholder={translate('F.eks. vegetarburger')}
                   value={o.name}
                   onChange={(e) => patch(i, { name: e.target.value })}
                 />
               </label>
               <label>
-                Kr per {type === 'quantity' ? 'enhet' : 'person'}
+                {translate('Kr per')}{' '}
+                {type === 'quantity' ? translate('enhet') : 'person'}
                 <input
                   required
                   inputMode="decimal"
@@ -250,11 +277,11 @@ export function ChoiceGroupForm({
               </label>
               {type === 'quantity' && (
                 <label>
-                  Maks per rett
+                  {translate('Maks per rett')}
                   <input
                     type="number"
                     min={1}
-                    placeholder="Ubegrenset"
+                    placeholder={translate('Ubegrenset')}
                     value={o.max}
                     onChange={(e) => patch(i, { max: e.target.value })}
                   />
@@ -264,13 +291,13 @@ export function ChoiceGroupForm({
                 data-tone="danger"
                 type="button"
                 disabled={options.length === 1}
-                aria-label={'Fjern alternativ ' + (i + 1)}
+                aria-label={translate('Fjern alternativ') + ' ' + (i + 1)}
                 onClick={() => {
                   changed();
                   setOptions(options.filter((_, j) => i !== j));
                 }}
               >
-                Fjern
+                {translate('Fjern')}
               </button>
             </div>
           </div>
@@ -284,31 +311,32 @@ export function ChoiceGroupForm({
               setOptions([...options, blank]);
             }}
           >
-            + Nytt alternativ
+            {translate('+ Nytt alternativ')}
           </button>
         </div>
         <details className={s.languages}>
-          <summary>Flere språk (valgfritt)</summary>
+          <summary>{translate('Flere språk (valgfritt)')}</summary>
           <div>
             <small>
-              Legg inn egne tekster for hvert språk. Tomme felt viser
-              originalteksten. Pris og valgregler er felles.
+              {translate(
+                'Legg inn egne tekster for hvert språk. Tomme felt viser originalteksten. Pris og valgregler er felles.',
+              )}
             </small>
             <label>
-              Språk
+              {translate('Språk')}
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as Language)}
               >
                 {Object.entries(languages).map(([code, label]) => (
                   <option key={code} value={code}>
-                    {label}
+                    {translate(label)}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Navn på valggruppe
+              {translate('Navn på valggruppe')}
               <input
                 lang={language}
                 maxLength={100}
@@ -320,7 +348,7 @@ export function ChoiceGroupForm({
               />
             </label>
             <label>
-              Beskrivelse
+              {translate('Beskrivelse')}
               <textarea
                 lang={language}
                 maxLength={500}
@@ -336,7 +364,7 @@ export function ChoiceGroupForm({
             </label>
             {options.map((o, i) => (
               <label key={i}>
-                {o.name || 'Alternativ ' + (i + 1)}
+                {o.name || translate('Alternativ') + ' ' + (i + 1)}
                 <input
                   lang={language}
                   maxLength={100}
@@ -352,17 +380,19 @@ export function ChoiceGroupForm({
             ))}
           </div>
         </details>
-        {(message || error) && <p role="alert">{message || error}</p>}
+        {(message || error) && (
+          <p role="alert">{translate(message) || translate(error)}</p>
+        )}
         <div className={s.actions}>
           <button data-tone="primary" className={s.primary}>
             {busy
-              ? 'Lagrer …'
+              ? translate('Lagrer …')
               : initial
-                ? 'Lagre valggruppe'
-                : 'Opprett valggruppe'}
+                ? translate('Lagre valggruppe')
+                : translate('Opprett valggruppe')}
           </button>
           <button data-tone="neutral" type="button" onClick={cancel}>
-            Avbryt
+            {translate('Avbryt')}
           </button>
         </div>
       </fieldset>

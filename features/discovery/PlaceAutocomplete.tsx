@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import {
   useEffect,
   useId,
@@ -43,6 +44,7 @@ export function PlaceAutocomplete({
   locating?: boolean;
   standalone?: boolean;
 }) {
+  const { translate } = usePortalLanguage();
   const generatedId = useId();
   const id = inputProps.id ?? generatedId;
   const [open, setOpen] = useState(false);
@@ -152,7 +154,7 @@ export function PlaceAutocomplete({
       <div className={styles.searchControl}>
         {standalone && (
           <label className={styles.addressCaption} htmlFor={id}>
-            {label}
+            {translate(label)}
             {required && <b> *</b>}
           </label>
         )}
@@ -171,8 +173,10 @@ export function PlaceAutocomplete({
           )}
           <span>
             {!standalone && (
-              <span className={variant === 'search' ? 'field-caption' : undefined}>
-                {label}
+              <span
+                className={variant === 'search' ? 'field-caption' : undefined}
+              >
+                {translate(label)}
                 {required && <b> *</b>}
               </span>
             )}
@@ -195,17 +199,17 @@ export function PlaceAutocomplete({
                 .join(' ')}
               aria-label={
                 standalone
-                  ? label
+                  ? translate(label)
                   : variant === 'search'
-                    ? 'Sted eller by'
+                    ? translate('Sted eller by')
                     : undefined
               }
               placeholder={
                 standalone
-                  ? 'Søk etter gateadresse eller sted'
+                  ? translate('Søk etter gateadresse eller sted')
                   : searchProvider === 'osm'
-                    ? 'Søk etter adresse eller sted i hele verden'
-                    : 'Søk etter adresse eller by i Norge'
+                    ? translate('Søk etter adresse eller sted i hele verden')
+                    : translate('Søk etter adresse eller by i Norge')
               }
               maxLength={180}
               value={location.label}
@@ -230,9 +234,15 @@ export function PlaceAutocomplete({
             }}
             disabled={locating}
             aria-label={
-              locating ? 'Posisjonsoppslag pågår' : 'Bruk min posisjon'
+              locating
+                ? translate('Posisjonsoppslag pågår')
+                : translate('Bruk min posisjon')
             }
-            title={locating ? 'Posisjonsoppslag pågår' : 'Bruk min posisjon'}
+            title={
+              locating
+                ? translate('Posisjonsoppslag pågår')
+                : translate('Bruk min posisjon')
+            }
           >
             <svg
               viewBox="0 0 32 32"
@@ -249,16 +259,20 @@ export function PlaceAutocomplete({
       </div>
       <span id={`${id}-hint`} className="sr-only">
         {searchProvider === 'osm'
-          ? 'Skriv minst tre tegn for adressesøk basert på OpenStreetMap. Velg et forslag med piltastene og Enter, eller velg et kartpunkt.'
-          : 'Skriv minst tre tegn for adressesøk i Norge. Velg et forslag med piltastene og Enter. Eksempelsteder er merket, og du kan også velge kartpunkt.'}
+          ? translate(
+              'Skriv minst tre tegn for adressesøk basert på OpenStreetMap. Velg et forslag med piltastene og Enter, eller velg et kartpunkt.',
+            )
+          : translate(
+              'Skriv minst tre tegn for adressesøk i Norge. Velg et forslag med piltastene og Enter. Eksempelsteder er merket, og du kan også velge kartpunkt.',
+            )}
       </span>
       {expanded && (
         <div className={styles.popup}>
           {!standalone && (
             <p className={styles.hint}>
               {searchProvider === 'osm'
-                ? 'Velg adresse eller sted fra OpenStreetMap'
-                : 'Velg adresse eller eksempelsted'}
+                ? translate('Velg adresse eller sted fra OpenStreetMap')
+                : translate('Velg adresse eller eksempelsted')}
             </p>
           )}
           <ul
@@ -280,7 +294,7 @@ export function PlaceAutocomplete({
                 {standalone ? (
                   <Icon name="pin" size={16} />
                 ) : (
-                  <span>{place.detail}</span>
+                  <span>{translate(place.detail)}</span>
                 )}
               </li>
             ))}
@@ -288,13 +302,13 @@ export function PlaceAutocomplete({
           {addressSearch.loading && (
             <p className={styles.hint} role="status">
               {searchProvider === 'osm'
-                ? 'Søker i OpenStreetMap …'
-                : 'Søker etter adresser i Norge …'}
+                ? translate('Søker i OpenStreetMap …')
+                : translate('Søker etter adresser i Norge …')}
             </p>
           )}
           {addressSearch.error && (
             <p className={styles.hint} role="status">
-              {addressSearch.error}
+              {translate(addressSearch.error)}
             </p>
           )}
           {!addressSearch.loading &&
@@ -302,15 +316,17 @@ export function PlaceAutocomplete({
             suggestions.length === 0 && (
               <p className={styles.hint} role="status">
                 {location.label.trim().length < 3
-                  ? 'Skriv minst tre tegn for å søke.'
-                  : 'Ingen adressetreff. Prøv gatenavn og by, eller velg sted på kartet.'}
+                  ? translate('Skriv minst tre tegn for å søke.')
+                  : translate(
+                      'Ingen adressetreff. Prøv gatenavn og by, eller velg sted på kartet.',
+                    )}
               </p>
             )}
         </div>
       )}
       {searchProvider !== 'osm' && (
         <span className={styles.attribution}>
-          Adressedata:{' '}
+          {translate('Adressedata:')}{' '}
           <>
             <a
               href="https://www.kartverket.no/"

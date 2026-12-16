@@ -21,6 +21,21 @@ function bookingColor(hex: string | undefined, fallback: string) {
   return '#' + (hash & 0xffffff).toString(16).padStart(6, '0');
 }
 
+export function calendarTime(startsAt: number, endsAt: number, locale: string) {
+  const start = osloTime(new Date(startsAt));
+  const end = osloTime(new Date(endsAt));
+  const shortDate = (date: string) =>
+    displayDate(date, { day: 'numeric', month: 'short' }, locale);
+  const label = (date: string, minute: number) =>
+    shortDate(date) + ' ' + clockLabel(minute);
+  return (
+    label(start.date, start.minute) +
+    '–' +
+    (start.date === end.date
+      ? clockLabel(end.minute)
+      : label(end.date, end.minute))
+  );
+}
 export function calendarEntry({
   id,
   status,
@@ -33,18 +48,9 @@ export function calendarEntry({
   endsAt,
 }: Entry) {
   const start = osloTime(new Date(startsAt));
-  const end = osloTime(new Date(endsAt));
+
   const lastDate = osloTime(new Date(Date.parse(endsAt) - 1)).date;
-  const shortDate = (date: string) =>
-    displayDate(date, { day: 'numeric', month: 'short' });
-  const label = (date: string, minute: number) =>
-    shortDate(date) + ' ' + clockLabel(minute);
-  const time =
-    label(start.date, start.minute) +
-    '–' +
-    (start.date === end.date
-      ? clockLabel(end.minute)
-      : label(end.date, end.minute));
+  const time = calendarTime(Date.parse(startsAt), Date.parse(endsAt), 'nb-NO');
   return {
     id,
     status,

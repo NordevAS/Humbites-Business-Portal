@@ -37,8 +37,8 @@ export function parseClock(value: string) {
 }
 export const clockLabel = (minute: number) =>
   minute === 1440 ? '24:00' : clockInput(minute);
-export const intervalLabel = (row: OpeningInterval) =>
-  `${clockLabel(row.startMinute)}–${clockLabel(row.endMinute)}${row.endMinute > 1440 ? ' neste dag' : ''}`;
+export const intervalLabel = (row: OpeningInterval, nextDay = 'neste dag') =>
+  `${clockLabel(row.startMinute)}–${clockLabel(row.endMinute)}${row.endMinute > 1440 ? ' ' + nextDay : ''}`;
 export function dayIntervals(rows: WeeklyOpeningInterval[], weekday: number) {
   return rows
     .filter((row) => row.weekday === weekday)
@@ -76,6 +76,7 @@ export function monthShift(month: string, amount: number) {
 export function displayDate(
   date: string,
   options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' },
+  locale = 'nb-NO',
 ) {
   const parsed = new Date(`${date}T12:00:00Z`);
   if (
@@ -85,7 +86,7 @@ export function displayDate(
   ) {
     return date || 'Ugyldig dato';
   }
-  return new Intl.DateTimeFormat('nb-NO', {
+  return new Intl.DateTimeFormat(locale, {
     ...options,
     timeZone: 'Europe/Oslo',
   }).format(parsed);

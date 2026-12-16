@@ -84,19 +84,26 @@ export function optionMoves(options: { price: string }[]) {
   return moves;
 }
 
-export function rule({ type, min, max }: Pick<Group, 'type' | 'min' | 'max'>) {
-  if (type === 'automatic') return 'Alle alternativene følger med';
-  const unit = type === 'quantity' ? ' totalt' : '';
+export function rule(
+  { type, min, max }: Pick<Group, 'type' | 'min' | 'max'>,
+  translate = (key: string) => key,
+) {
+  if (type === 'automatic') return translate('Alle alternativene følger med');
+  const unit = type === 'quantity' ? ' ' + translate('totalt') : '';
   if (!min)
     return (
       (max === null
-        ? 'Valgfritt antall'
-        : 'Velg opptil ' + max + ' (valgfritt)') + unit
+        ? translate('Valgfritt antall')
+        : translate('Velg opptil') +
+          ' ' +
+          max +
+          ' ' +
+          translate('(valgfritt)')) + unit
     );
   return (
     (max === null
-      ? 'Velg minst ' + min
-      : 'Velg ' + min + (min === max ? '' : '–' + max)) + unit
+      ? translate('Velg minst') + ' ' + min
+      : translate('Velg') + ' ' + min + (min === max ? '' : '–' + max)) + unit
   );
 }
 export function validate(group: Group) {

@@ -28,15 +28,16 @@ export type Member = z.infer<typeof roster>['data'][number];
 export function accessLabel(
   ids: number[] | null,
   trucks: { id: string | number; name?: string }[],
+  translate = (key: string) => key,
 ) {
-  if (ids === null) return 'Hele bedriften';
+  if (ids === null) return translate('Hele bedriften');
   return (
     ids
       .map(
         (id) =>
           trucks.find((t) => String(t.id) === String(id))?.name ??
-          'Matvogn ' + id,
+          translate('Matvogn') + ' ' + id,
       )
-      .join(', ') || 'Ingen matvogner'
+      .join(', ') || translate('Ingen matvogner')
   );
 }

@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useEffect, useRef, useState } from 'react';
 import { UserPlus } from 'lucide-react';
 import { api, ApiError, errorMessage } from '@/lib/booking/client';
@@ -40,6 +41,7 @@ export function BusinessMembers({
   trucks: Option[];
   user: User;
 }) {
+  const { translate } = usePortalLanguage();
   const path = 'owner/businesses/' + business + '/members';
   const [members, setMembers] = useState<Member[]>();
   const [canEdit, setCanEdit] = useState(false);
@@ -156,7 +158,7 @@ export function BusinessMembers({
             : 'Tilgangen er fjernet.'
           : editing
             ? 'Tilgangen er oppdatert.'
-            : 'Invitasjonen er sendt til ' + email + '.',
+            : translate('Invitasjonen er sendt til') + ' ' + email + '.',
       );
       setMembers(undefined);
       retry((n) => n + 1);
@@ -176,20 +178,23 @@ export function BusinessMembers({
   }
 
   return (
-    <section className={styles.team} aria-label="Medlemmer og tilgang">
+    <section
+      className={styles.team}
+      aria-label={translate('Medlemmer og tilgang')}
+    >
       <div className={styles.header}>
-        <h2>Medlemmer og tilgang</h2>
+        <h2>{translate('Medlemmer og tilgang')}</h2>
         {canEdit && members && (
           <button data-tone="secondary" onClick={() => open()}>
             <UserPlus size={18} />
-            Inviter medlem
+            {translate('Inviter medlem')}
           </button>
         )}
       </div>
-      {notice && <p role="status">{notice}</p>}
+      {notice && <p role="status">{translate(notice)}</p>}
       {unavailable ? (
         <div className={styles.row}>
-          <p role="alert">Kunne ikke hente medlemslisten.</p>
+          <p role="alert">{translate('Kunne ikke hente medlemslisten.')}</p>
           <button
             data-tone="neutral"
             onClick={() => {
@@ -197,13 +202,13 @@ export function BusinessMembers({
               retry((n) => n + 1);
             }}
           >
-            Prøv igjen
+            {translate('Prøv igjen')}
           </button>
         </div>
       ) : !members ? (
-        <p role="status">Henter medlemmer …</p>
+        <p role="status">{translate('Henter medlemmer …')}</p>
       ) : !members.length ? (
-        <p>Ingen medlemmer ennå.</p>
+        <p>{translate('Ingen medlemmer ennå.')}</p>
       ) : (
         <ul>
           {members.map((member) => {
@@ -223,7 +228,7 @@ export function BusinessMembers({
                 </div>
                 <div className={styles.access}>
                   <span className={styles.scope}>
-                    {accessLabel(member.foodtruckIds, trucks)}
+                    {accessLabel(member.foodtruckIds, trucks, translate)}
                   </span>
                   <span
                     className={styles.badge}
@@ -231,14 +236,14 @@ export function BusinessMembers({
                   >
                     {
                       {
-                        owner: 'Eier',
+                        owner: translate('Eier'),
                         active:
                           member.role === 'MANAGER'
-                            ? 'Leder'
+                            ? translate('Leder')
                             : member.role === 'EMPLOYEE'
-                              ? 'Ansatt'
-                              : 'Medlem',
-                        invited: 'Invitert',
+                              ? translate('Ansatt')
+                              : translate('Medlem'),
+                        invited: translate('Invitert'),
                       }[member.status]
                     }
                   </span>
@@ -253,7 +258,9 @@ export function BusinessMembers({
                       member.role === 'EMPLOYEE') && (
                       <button
                         data-tone="secondary"
-                        aria-label={'Overfør eierskap til ' + member.email}
+                        aria-label={
+                          translate('Overfør eierskap til') + ' ' + member.email
+                        }
                         onClick={() => {
                           setRecipient(member);
                           setError('');
@@ -263,16 +270,20 @@ export function BusinessMembers({
                           transferDialog.current?.showModal();
                         }}
                       >
-                        Overfør eierskap
+                        {translate('Overfør eierskap')}
                       </button>
                     )}
                   {canEdit && !self && member.status !== 'owner' && (
                     <button
                       data-tone="neutral"
-                      aria-label={'Administrer tilgang for ' + member.email}
+                      aria-label={
+                        translate('Administrer tilgang for') +
+                        ' ' +
+                        member.email
+                      }
                       onClick={() => open(member)}
                     >
-                      Administrer
+                      {translate('Administrer')}
                     </button>
                   )}
                 </div>
@@ -290,21 +301,25 @@ export function BusinessMembers({
         }}
       >
         <form onSubmit={transfer}>
-          <h2 id="transfer-title">Overfør eierskap</h2>
+          <h2 id="transfer-title">{translate('Overfør eierskap')}</h2>
           <p>
-            Du gir{' '}
+            {translate('Du gir')}{' '}
             <strong>
               {recipient?.name} ({recipient?.email})
             </strong>{' '}
-            eierskapet til <strong>{businessName}</strong> og alle matvognene.
-            Du blir {recipient?.role === 'MANAGER' ? 'leder' : 'ansatt'} og
-            mister eiertilgangen. Du overtar tilgangen til{' '}
-            {recipient && accessLabel(recipient.foodtruckIds, trucks)}. Bare en
-            eier kan overføre eierskapet tilbake.
+            {translate('eierskapet til')} <strong>{businessName}</strong>{' '}
+            {translate('og alle matvognene. Du blir')}{' '}
+            {recipient?.role === 'MANAGER'
+              ? translate('leder')
+              : translate('ansatt')}{' '}
+            {translate('og mister eiertilgangen. Du overtar tilgangen til')}{' '}
+            {recipient &&
+              accessLabel(recipient.foodtruckIds, trucks, translate)}
+            {translate('. Bare en eier kan overføre eierskapet tilbake.')}
           </p>
           <label>
             {' '}
-            Skriv inn mottakerens e-postadresse for å bekrefte
+            {translate('Skriv inn mottakerens e-postadresse for å bekrefte')}
             <input
               type="email"
               required
@@ -314,7 +329,7 @@ export function BusinessMembers({
               onChange={() => setError('')}
             />
           </label>
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{translate(error)}</p>}
           <div className="business-dialog-actions">
             <button
               type="button"
@@ -322,10 +337,12 @@ export function BusinessMembers({
               disabled={busy}
               onClick={() => transferDialog.current?.close()}
             >
-              Avbryt
+              {translate('Avbryt')}
             </button>
             <button data-tone="danger" disabled={busy}>
-              {busy ? 'Overfører …' : 'Bekreft eierskifte'}
+              {busy
+                ? translate('Overfører …')
+                : translate('Bekreft eierskifte')}
             </button>
           </div>
         </form>
@@ -341,23 +358,25 @@ export function BusinessMembers({
         <form onSubmit={submit} onChange={() => setError('')}>
           <h2 id="member-title">
             {remove
-              ? removal
+              ? translate(removal)
               : editing
-                ? 'Administrer tilgang'
-                : 'Inviter medlem'}
+                ? translate('Administrer tilgang')
+                : translate('Inviter medlem')}
           </h2>
           {editing && <p>{editing.email}</p>}
           {remove ? (
             <p>
               {editing?.status === 'invited'
-                ? 'Invitasjonen vil ikke lenger kunne brukes.'
-                : 'Medlemmet mister tilgangen til bedriften og alle matvognene.'}
+                ? translate('Invitasjonen vil ikke lenger kunne brukes.')
+                : translate(
+                    'Medlemmet mister tilgangen til bedriften og alle matvognene.',
+                  )}
             </p>
           ) : (
             <fieldset disabled={busy} className={styles.options}>
               {!editing && (
                 <label>
-                  E-postadresse
+                  {translate('E-postadresse')}
                   <input
                     name="email"
                     type="email"
@@ -373,7 +392,7 @@ export function BusinessMembers({
                   checked={ids === null}
                   onChange={() => setIds(null)}
                 />
-                Hele bedriften, inkludert nye matvogner
+                {translate('Hele bedriften, inkludert nye matvogner')}
               </label>
               <label>
                 <input
@@ -383,12 +402,12 @@ export function BusinessMembers({
                   checked={ids !== null}
                   onChange={() => setIds([])}
                 />
-                Kun valgte matvogner
+                {translate('Kun valgte matvogner')}
               </label>
               <small>
-                Medlemmer kan administrere valgte matvogner. Bare tilgang til
-                hele bedriften inkluderer felles meldinger. Kun eiere kan endre
-                medlemskap.
+                {translate(
+                  'Medlemmer kan administrere valgte matvogner. Bare tilgang til hele bedriften inkluderer felles meldinger. Kun eiere kan endre medlemskap.',
+                )}
               </small>
               {ids && (
                 <div className={styles.trucks}>
@@ -407,7 +426,7 @@ export function BusinessMembers({
                             )
                           }
                         />
-                        {t.name || 'Matvogn ' + id}
+                        {t.name || translate('Matvogn') + ' ' + id}
                       </label>
                     );
                   })}
@@ -422,7 +441,7 @@ export function BusinessMembers({
                     setRemove(true);
                   }}
                 >
-                  {removal}
+                  {translate(removal)}
                 </button>
               )}
             </fieldset>
@@ -430,11 +449,11 @@ export function BusinessMembers({
           {!canEdit && (
             <p role="status">
               {unavailable || members
-                ? 'Invitasjoner er midlertidig utilgjengelige.'
-                : 'Henter medlemmer …'}
+                ? translate('Invitasjoner er midlertidig utilgjengelige.')
+                : translate('Henter medlemmer …')}
             </p>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && <p role="alert">{translate(error)}</p>}
           <div className="business-dialog-actions">
             <button
               type="button"
@@ -442,7 +461,7 @@ export function BusinessMembers({
               disabled={busy}
               onClick={() => dialog.current?.close()}
             >
-              Avbryt
+              {translate('Avbryt')}
             </button>
             <button
               data-tone={remove ? 'danger' : 'primary'}
@@ -451,12 +470,12 @@ export function BusinessMembers({
               }
             >
               {busy
-                ? 'Vent …'
+                ? translate('Vent …')
                 : remove
-                  ? removal
+                  ? translate(removal)
                   : editing
-                    ? 'Lagre tilgang'
-                    : 'Send invitasjon'}
+                    ? translate('Lagre tilgang')
+                    : translate('Send invitasjon')}
             </button>
           </div>
         </form>

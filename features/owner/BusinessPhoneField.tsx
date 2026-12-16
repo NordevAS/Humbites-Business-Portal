@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import 'flag-icons/css/flag-icons.min.css';
 import { useRef, useState, useEffect } from 'react';
 import {
@@ -15,10 +16,14 @@ import {
   splitInternational,
 } from './business-phone';
 
-const names = new Intl.DisplayNames(['nb'], { type: 'region' });
-const regions = [...countries].sort((a, b) =>
-  (names.of(a) ?? a).localeCompare(names.of(b) ?? b, 'nb'),
-);
+function countryList(locale: string) {
+  const names = new Intl.DisplayNames([locale], { type: 'region' });
+  const regions = [...countries].sort((a, b) =>
+    (names.of(a) ?? a).localeCompare(names.of(b) ?? b, locale),
+  );
+  return { names, regions };
+}
+const lists = { nb: countryList('nb'), en: countryList('en') };
 type Region = (typeof countries)[number];
 function Flag({ country }: { country?: Region }) {
   return (
@@ -37,6 +42,8 @@ function CountryPicker({
   country?: Region;
   choose: (c: Region) => void;
 }) {
+  const { translate, language } = usePortalLanguage();
+  const { names, regions } = lists[language];
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -85,7 +92,10 @@ function CountryPicker({
         type="button"
         ref={button}
         className="country-trigger"
-        aria-label={`Velg land, ${country ? names.of(country) : 'ukjent'}`}
+        aria-label={translate(
+          'Velg land, {0}',
+          country ? names.of(country) : translate('ukjent'),
+        )}
         aria-expanded={open}
         onClick={() => {
           setQuery('');
@@ -104,8 +114,8 @@ function CountryPicker({
             <input
               autoFocus
               type="search"
-              placeholder="Søk etter land eller landskode"
-              aria-label="Søk etter land eller landskode"
+              placeholder={translate('Søk etter land eller landskode')}
+              aria-label={translate('Søk etter land eller landskode')}
               role="combobox"
               aria-expanded="true"
               aria-controls="business-countries"
@@ -138,7 +148,11 @@ function CountryPicker({
               }}
             />
           </div>
-          <div role="listbox" id="business-countries" aria-label="Land">
+          <div
+            role="listbox"
+            id="business-countries"
+            aria-label={translate('Land')}
+          >
             {results.map((c, i) => (
               <div
                 role="option"
@@ -155,7 +169,9 @@ function CountryPicker({
               </div>
             ))}
           </div>
-          {!results.length && <p role="status">Ingen land funnet</p>}
+          {!results.length && (
+            <p role="status">{translate('Ingen land funnet')}</p>
+          )}
         </div>
       )}
     </div>
@@ -169,6 +185,7 @@ export function BusinessPhoneField({
   serverError: string;
   initial?: string;
 }) {
+  const { translate } = usePortalLanguage();
   const [original] = useState(() => splitInternational(initial ?? ''));
   const [preferred, setPreferred] = useState<Region>(original?.country ?? 'NO');
   const [code, setCode] = useState(() => codeFor(preferred));
@@ -185,9 +202,9 @@ export function BusinessPhoneField({
     ? initial
     : businessPhone(code, value, preferred);
   const message = !country
-    ? 'Velg et land eller skriv en gyldig landskode.'
+    ? translate('Velg et land eller skriv en gyldig landskode.')
     : !normalized && !unchanged
-      ? 'Skriv et gyldig telefonnummer for ' + code + '.'
+      ? translate('Skriv et gyldig telefonnummer for') + ' ' + code + '.'
       : '';
   function changeNumber(next: string) {
     setTouched(true);
@@ -206,7 +223,7 @@ export function BusinessPhoneField({
       data-valid={touched || !country ? !!normalized : undefined}
     >
       <span className="business-field-title">
-        <span id="business-phone-label">Telefon</span>
+        <span id="business-phone-label">{translate('Telefon')}</span>
         <span className="field-result" role="status">
           {(touched || !country) &&
             (normalized ? (
@@ -214,7 +231,9 @@ export function BusinessPhoneField({
             ) : (
               <>
                 <CircleAlert size={15} />
-                {country ? 'Ugyldig nummer' : 'Ugyldig kode'}
+                {country
+                  ? translate('Ugyldig nummer')
+                  : translate('Ugyldig kode')}
               </>
             ))}
         </span>
@@ -230,7 +249,7 @@ export function BusinessPhoneField({
             }}
           />
           <input
-            aria-label="Landskode"
+            aria-label={translate('Landskode')}
             type="tel"
             autoComplete="tel-country-code"
             required
@@ -254,7 +273,7 @@ export function BusinessPhoneField({
             node?.setCustomValidity(country ? message : '');
           }}
           type="tel"
-          aria-label="Telefonnummer"
+          aria-label={translate('Telefonnummer')}
           autoComplete="tel-national"
           required={!unchanged}
           maxLength={40}
@@ -263,7 +282,7 @@ export function BusinessPhoneField({
               ? '912 34 567'
               : country === 'US'
                 ? '(000) 000-0000'
-                : 'Telefonnummer'
+                : translate('Telefonnummer')
           }
           aria-invalid={touched && !!country && !normalized}
           aria-describedby={

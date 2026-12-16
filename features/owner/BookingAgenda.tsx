@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
 import { displayDate } from './schedule-helpers';
@@ -5,6 +6,7 @@ import './booking-agenda.css';
 import { useEffect, useRef, useState } from 'react';
 import {
   agendaPeriod,
+  calendarTime,
   type AgendaView,
   bookingTimeline,
   loadCalendarBookings,
@@ -64,6 +66,7 @@ export function BookingAgenda({
   revision: number;
   home: import('@/domain').EventLocation;
 } & BookingActions) {
+  const { translate, locale } = usePortalLanguage();
   const today = osloTime(new Date()).date;
   const [selected, select] = useState(today);
   const { rows, failed, reload } = useCalendarBookings(path, revision);
@@ -112,26 +115,33 @@ export function BookingAgenda({
   }, [active]);
   const total = new Set(entries.map((item) => item.id)).size;
   const month = selected.slice(0, 7);
-  const periodName = view === 'week' ? 'uke' : 'måned';
+  const periodName = translate(view === 'week' ? 'uke' : 'måned');
   const title =
     view === 'month'
-      ? displayDate(selected, { month: 'long', year: 'numeric' })
-      : displayDate(first, { day: 'numeric', month: 'short' }) +
+      ? displayDate(selected, { month: 'long', year: 'numeric' }, locale)
+      : displayDate(first, { day: 'numeric', month: 'short' }, locale) +
         ' – ' +
-        displayDate(addCalendarDays(first, 6), {
-          day: 'numeric',
-          month: 'short',
-          year: 'numeric',
-        });
+        displayDate(
+          addCalendarDays(first, 6),
+          {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          },
+          locale,
+        );
   return (
-    <section className="booking-agenda" aria-label="Bookingoversikt">
+    <section
+      className="booking-agenda"
+      aria-label={translate('Bookingoversikt')}
+    >
       <header>
         <label>
           <span aria-live="polite">{title}</span>
           <ChevronDown size={19} />
           <input
             type="month"
-            aria-label="Velg måned i bookingoversikten"
+            aria-label={translate('Velg måned i bookingoversikten')}
             value={month}
             onClick={(e) => e.currentTarget.showPicker?.()}
             onChange={(e) => {
@@ -141,7 +151,11 @@ export function BookingAgenda({
             }}
           />
         </label>
-        <div className="agenda-switch" role="group" aria-label="Vis periode">
+        <div
+          className="agenda-switch"
+          role="group"
+          aria-label={translate('Vis periode')}
+        >
           {(['week', 'month'] as const).map((mode) => (
             <button
               type="button"
@@ -149,14 +163,14 @@ export function BookingAgenda({
               aria-pressed={view === mode}
               onClick={() => setView(mode)}
             >
-              {mode === 'week' ? 'Uke' : 'Måned'}
+              {mode === 'week' ? translate('Uke') : translate('Måned')}
             </button>
           ))}
         </div>
         <button
           data-tone="neutral"
           type="button"
-          aria-label={'Forrige ' + periodName}
+          aria-label={translate('Forrige') + ' ' + periodName}
           onClick={() => select(previous)}
         >
           <ChevronLeft size={18} />
@@ -169,12 +183,12 @@ export function BookingAgenda({
             else select(today);
           }}
         >
-          I dag
+          {translate('I dag')}
         </button>
         <button
           data-tone="neutral"
           type="button"
-          aria-label={'Neste ' + periodName}
+          aria-label={translate('Neste') + ' ' + periodName}
           onClick={() => select(next)}
         >
           <ChevronRight size={18} />
@@ -182,13 +196,13 @@ export function BookingAgenda({
       </header>
       {failed ? (
         <p role="alert">
-          Kunne ikke hente bookinger.{' '}
+          {translate('Kunne ikke hente bookinger.')}{' '}
           <button data-tone="secondary" type="button" onClick={reload}>
-            Prøv igjen
+            {translate('Prøv igjen')}
           </button>
         </p>
       ) : !rows ? (
-        <p role="status">Henter bookinger …</p>
+        <p role="status">{translate('Henter bookinger …')}</p>
       ) : (
         <>
           <div className="agenda-layout">
@@ -196,7 +210,7 @@ export function BookingAgenda({
               ref={scroll}
               className="agenda-scroll"
               role="region"
-              aria-label="Bookinger etter dato og klokkeslett"
+              aria-label={translate('Bookinger etter dato og klokkeslett')}
               tabIndex={0}
             >
               <div
@@ -205,7 +219,7 @@ export function BookingAgenda({
                   { '--days': count, '--hours': hours } as React.CSSProperties
                 }
               >
-                <span className="agenda-corner">Kl.</span>
+                <span className="agenda-corner">{translate('Kl.')}</span>
                 {days.map(({ date }) => (
                   <time
                     key={date}
@@ -213,9 +227,16 @@ export function BookingAgenda({
                     dateTime={date}
                     aria-current={date === today ? 'date' : undefined}
                   >
-                    {displayDate(date, { weekday: 'short' }).replace('.', '')}
+                    {displayDate(date, { weekday: 'short' }, locale).replace(
+                      '.',
+                      '',
+                    )}
                     <strong>
-                      {displayDate(date, { day: 'numeric', month: 'short' })}
+                      {displayDate(
+                        date,
+                        { day: 'numeric', month: 'short' },
+                        locale,
+                      )}
                     </strong>
                   </time>
                 ))}
@@ -234,16 +255,16 @@ export function BookingAgenda({
                         aria-label={
                           row.name +
                           ', ' +
-                          row.time +
+                          calendarTime(row.timestamp, row.until, locale) +
                           ', ' +
-                          displayStatus(row.booking)
+                          translate(displayStatus(row.booking))
                         }
                         title={
                           row.name +
                           ' · ' +
                           row.interval +
                           ' · ' +
-                          displayStatus(row.booking)
+                          translate(displayStatus(row.booking))
                         }
                         aria-pressed={active === row.id}
                         onClick={(event) => {
@@ -304,7 +325,7 @@ export function BookingAgenda({
                     visits={rows?.map((row) => row.booking) ?? []}
                   />
                 }
-                time={current.time}
+                time={calendarTime(current.timestamp, current.until, locale)}
                 {...actions}
                 close={() => {
                   setActive(undefined);
@@ -314,7 +335,8 @@ export function BookingAgenda({
             )}
           </div>
           <footer aria-live="polite">
-            {total} {total === 1 ? 'booking' : 'bookinger'} · Norsk tid
+            {total} {total === 1 ? 'booking' : translate('bookinger')}{' '}
+            {translate('· Norsk tid')}
           </footer>
         </>
       )}
