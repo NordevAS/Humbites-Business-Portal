@@ -1257,15 +1257,13 @@ function Dashboard({
                     </button>
                   )}
                 </div>
-                {!delegated && (
-                  <BusinessMembers
-                    key={business}
-                    business={business}
-                    businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
-                    trucks={trucks}
-                    user={user}
-                  />
-                )}
+                <BusinessMembers
+                  key={business}
+                  business={business}
+                  businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
+                  trucks={trucks}
+                  user={user}
+                />
               </>
             )
           )}

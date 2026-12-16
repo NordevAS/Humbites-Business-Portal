@@ -60,15 +60,34 @@
   object-fit: cover;
 }
 .identity {
-  flex: 1 1 190px;
+  flex: 1;
   min-width: 0;
 }
 .identity div,
 .scope {
   color: var(--owner-muted);
 }
-.scope {
-  flex: 1 1 150px;
+li.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.72fr) minmax(0, 1fr);
+}
+.person,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.access {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  min-width: 0;
 }
 .badge {
   background: var(--owner-success-soft);
@@ -117,15 +136,15 @@
 .team dialog p {
   overflow-wrap: anywhere;
 }
-@media (max-width: 640px) {
-  .identity {
-    flex-basis: calc(100% - 60px);
+@media (max-width: 720px) {
+  li.row {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .scope {
-    flex-basis: 100%;
+  .actions {
+    justify-content: center;
   }
-  .row button {
-    margin-left: auto;
+  .actions:empty {
+    display: none;
   }
 }
 

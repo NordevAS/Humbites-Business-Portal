@@ -67,7 +67,9 @@ The customer frontend also calls:
 
 The matching BED branch implements membership management under
 `/v1/me/businesses/:businessId/members`. GET includes active members and, for
-owners, pending invitations. Only owners receive `canEditAccess: true`.
+owners, pending invitations. Members with limited access see only people
+who share at least one active truck with them, and only the shared truck IDs.
+Only owners receive `canEditAccess: true`.
 POST sends an invitation. PATCH and DELETE use the user ID for a membership
 or an ID prefixed with `i` for a pending invitation. A null `foodtruckIds`
 includes future trucks. A nonempty list limits access to those trucks.
