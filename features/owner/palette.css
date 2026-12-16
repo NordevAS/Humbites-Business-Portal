@@ -1,6 +1,6 @@
 /* Shared by the owner pages and their portalled dialogs and popovers. */
 body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration]) {
-  --owner-nav: #293d32;
+  --owner-nav: #1e2724;
   --owner-nav-text: #ffffff;
   --owner-nav-muted: #dde5d5;
   --owner-nav-hover: #3b5542;

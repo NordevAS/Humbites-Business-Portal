@@ -890,7 +890,7 @@
   place-items: center;
   min-height: 100dvh;
   padding: 32px 24px;
-  background: var(--owner-nav);
+  background: var(--hb-ink);
   color: var(--owner-nav-text);
   font-family: Arial, sans-serif;
 }
