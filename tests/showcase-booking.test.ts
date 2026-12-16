@@ -521,3 +521,26 @@ test('pre-rental quote drafts require a fresh quote and historical bookings reta
     h.close();
   }
 });
+
+test('an owner cannot cancel a completed booking', async () => {
+  const h = harness();
+  try {
+    const v = h.visitor();
+    await v.call('demo/session', 'POST');
+    const { created } = await create(v);
+    const id = created.body.data.id;
+    const path = `owner/businesses/1/trucks/1/bookings/${id}`;
+    await v.call('owner/login', 'POST');
+    assert.equal((await v.call(`${path}/accept`, 'POST')).status, 200);
+    const sandboxId = await hashToken(v.jar.get('humbites_showcase')!);
+    await mutateSandbox(h.db, sandboxId, (state) => {
+      state.bookings[id].startsAt = new Date(Date.now() - 3600000).toISOString();
+      state.bookings[id].endsAt = new Date().toISOString();
+    });
+    assert.equal((await v.call(`${path}/cancel`, 'POST')).status, 409);
+    const saved = await readSandbox(h.db, sandboxId);
+    assert.equal(saved?.state.bookings[id].status, 'ACCEPTED');
+  } finally {
+    h.close();
+  }
+});

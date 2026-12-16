@@ -293,6 +293,12 @@ export async function transitionShowcaseBooking(
         404,
       );
     assertStatusTransition(booking.status, status, !owner);
+    if (status === 'CANCELLED' && bookingTab(booking) === 'COMPLETED')
+      throw new BookingError(
+        'INVALID_STATUS_TRANSITION',
+        'Fullførte bookinger kan ikke avlyses.',
+        409,
+      );
     const payment = state.payments[id];
     if (
       status === 'CANCELLED' &&

@@ -14,6 +14,7 @@ import {
   NotebookPen,
 } from 'lucide-react';
 import { formatNok } from '@/domain';
+import { bookingTab } from '@/lib/booking/inbox';
 import type { BookingRecord } from '@/lib/booking/types';
 import { Status } from './BookingPresentation';
 
@@ -206,7 +207,7 @@ export function BookingPanel({
             </button>
           </>
         )}
-        {(status === 'PENDING' || status === 'ACCEPTED') && (
+        {bookingTab(booking) === 'UPCOMING' && (
           <button
             data-tone="danger"
             type="button"

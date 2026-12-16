@@ -1947,7 +1947,7 @@ function Dashboard({
                                   </button>
                                 </>
                               )}
-                              {booking.status === 'ACCEPTED' && (
+                              {bookingTab(booking) === 'UPCOMING' && (
                                 <button
                                   data-tone="danger"
                                   disabled={busy}
