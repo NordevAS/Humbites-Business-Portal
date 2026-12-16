@@ -104,8 +104,8 @@
   border-color: var(--hb-control);
 }
 .builder button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--owner-primary-button);
+  border-color: var(--owner-primary-button);
   color: var(--hb-surface);
 }
 .builder button.primary:hover:enabled {

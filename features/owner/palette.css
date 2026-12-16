@@ -8,6 +8,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-nav-line: #52734d;
 
   --owner-primary: #52734d;
+  --owner-primary-button: #3d5149;
   --owner-primary-hover: #293d32;
   --owner-primary-text: #293d32;
   --owner-highlight: #dde5d5;
@@ -91,7 +92,7 @@ body .owner-portal {
 
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='primary'] {
-  --fill: var(--owner-primary);
+  --fill: var(--owner-primary-button);
   --hover: var(--owner-primary-hover);
   --label: var(--hb-surface);
 }

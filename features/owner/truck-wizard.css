@@ -1,5 +1,4 @@
 .truck-wizard {
-  --forest: var(--owner-primary);
   --paper: var(--hb-cream);
   background: var(--paper);
   color: var(--hb-ink);
@@ -112,7 +111,7 @@
   font-weight: 650;
 }
 .wizard-actions .primary {
-  background: var(--forest);
+  background: var(--owner-primary-button);
   color: var(--hb-surface);
 }
 .truck-wizard .wizard-position {

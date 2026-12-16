@@ -100,8 +100,8 @@
 }
 .account-page button.account-primary {
   color: var(--hb-surface);
-  background: var(--owner-primary);
-  border-color: var(--owner-primary);
+  background: var(--owner-primary-button);
+  border-color: var(--owner-primary-button);
 }
 .account-page button.account-primary:enabled:hover {
   background: var(--owner-primary-hover);
