@@ -40,7 +40,9 @@ function coordinatesFor(
   return isCoordinates(point) ? point : undefined;
 }
 
-function initialLocation(truck: TruckLocation | undefined): EventLocation {
+export function initialLocation(
+  truck: TruckLocation | undefined,
+): EventLocation {
   const fields = fieldsFor(truck);
   const label = [
     fields.address,

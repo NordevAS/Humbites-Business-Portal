@@ -3,7 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import type { EventLocation, FoodTruck } from '@/domain';
+import { getDrivingRoute } from '@/lib/mapbox/provider';
+import type { Coordinates, EventLocation, FoodTruck } from '@/domain';
 import { isCoordinates } from '@/domain';
 import { PlaceAutocomplete } from '@/features/discovery/PlaceAutocomplete';
 import { useDemo } from '@/components/DemoProvider';
@@ -18,6 +19,7 @@ import styles from './TravelMap.module.css';
 import { createMapSelection } from '@/lib/places/map-selection';
 
 export interface TravelMapProps {
+  routeOrigin?: Coordinates;
   trucks?: FoodTruck[];
   truck?: FoodTruck;
   location?: EventLocation;
@@ -81,7 +83,12 @@ async function post<T>(
   }
 }
 
-function journeyLabel(journey: Extract<MatrixJourney, { status: 'ready' }>) {
+function journeyLabel(
+  journey: Pick<
+    Extract<MatrixJourney, { status: 'ready' }>,
+    'durationSeconds' | 'distanceMeters'
+  >,
+) {
   const distance = new Intl.NumberFormat('nb-NO', {
     maximumFractionDigits: 1,
   }).format(journey.distanceMeters / 1000);
@@ -96,6 +103,7 @@ function journeyLabel(journey: Extract<MatrixJourney, { status: 'ready' }>) {
 }
 
 export function TravelMap({
+  routeOrigin,
   trucks,
   truck,
   location,
@@ -132,8 +140,9 @@ export function TravelMap({
   );
   const truckKey = catalogue.map((item) => item.id).join('|');
   const [matrix, setMatrix] = useState<MatrixResponse | null>(null);
-  const [directions, setDirections] = useState<DirectionsResponse | null>(null);
-  const [calculating, setCalculating] = useState(false);
+  const [catalogueDirections, setDirections] =
+    useState<DirectionsResponse | null>(null);
+  const [calculatingCatalogue, setCalculating] = useState(false);
   const [retry, setRetry] = useState(0);
   const [mapState, setMapState] = useState<
     'loading' | 'ready' | 'unconfigured' | 'error'
@@ -153,6 +162,19 @@ export function TravelMap({
   locationRef.current = location;
   const longitude = location?.coordinates?.longitude;
   const latitude = location?.coordinates?.latitude;
+  const originLng = routeOrigin?.longitude;
+  const originLat = routeOrigin?.latitude;
+  const routeKey = [originLng, originLat, longitude, latitude, retry].join('/');
+  const [trip, setTrip] = useState<{
+    key: string;
+    result: DirectionsResponse;
+  }>();
+  const directions = routeOrigin
+    ? trip?.key === routeKey
+      ? trip.result
+      : null
+    : catalogueDirections;
+  const calculating = routeOrigin ? !directions : calculatingCatalogue;
   const clearPreviewMarker = () => {
     previewMarker.current?.remove();
     previewMarker.current = null;
@@ -161,8 +183,8 @@ export function TravelMap({
     if (!placementMode) return;
     marker.setDraggable(true);
     marker.on('dragend', () => {
-      const {lng, lat} = marker.getLngLat();
-      startPointLookup({longitude: lng, latitude: lat});
+      const { lng, lat } = marker.getLngLat();
+      startPointLookup({ longitude: lng, latitude: lat });
     });
   }
   const setLocationMarker = (point: {
@@ -449,6 +471,21 @@ export function TravelMap({
     for (const marker of markers.current) marker.remove();
     markers.current = [];
     const bounds = new gl.LngLatBounds();
+    if (routeOrigin) {
+      const point: [number, number] = [
+        routeOrigin.longitude,
+        routeOrigin.latitude,
+      ];
+      markers.current.push(
+        new gl.Marker({ element: createTruckLocationPin(), anchor: 'bottom' })
+          .setLngLat(point)
+          .addTo(instance),
+      );
+      bounds.extend(point);
+      if (directions?.status === 'ready')
+        for (const coordinate of directions.geometry.coordinates)
+          bounds.extend(coordinate);
+    }
     for (const item of catalogue) {
       const point: [number, number] = [
         item.coordinates.longitude,
@@ -509,7 +546,15 @@ export function TravelMap({
           ? 0
           : 400,
       });
-  }, [catalogue, mapState, longitude, latitude, location?.label]);
+  }, [
+    catalogue,
+    mapState,
+    longitude,
+    latitude,
+    location?.label,
+    routeOrigin,
+    directions,
+  ]);
 
   useEffect(() => {
     const instance = map.current;
@@ -543,6 +588,31 @@ export function TravelMap({
   }, [directions, mapState]);
 
   useEffect(() => {
+    if (
+      originLng === undefined ||
+      originLat === undefined ||
+      longitude === undefined ||
+      latitude === undefined ||
+      publicToken === null
+    )
+      return;
+    let active = true;
+    void getDrivingRoute(
+      { longitude: originLng, latitude: originLat },
+      { longitude, latitude },
+      { token: publicToken },
+    ).then((result) => {
+      if (active) {
+        setTrip({ key: routeKey, result });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [originLng, originLat, longitude, latitude, publicToken, routeKey]);
+
+  useEffect(() => {
+    if (routeOrigin) return;
     setMatrix(null);
     setDirections(null);
     if (
@@ -588,7 +658,7 @@ export function TravelMap({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [truckKey, truck, longitude, latitude, retry]);
+  }, [truckKey, truck, longitude, latitude, retry, routeOrigin]);
 
   const changeLocation = (next: EventLocation) => {
     // Typing or choosing an address must supersede any pending map-click lookup.
@@ -614,7 +684,9 @@ export function TravelMap({
             showPresets={!separateSearch}
             label={separateSearch ? 'Søk etter adresse' : undefined}
             onUseMyLocation={
-              reverseProvider === 'osm' && !placementMode ? useMyPosition : undefined
+              reverseProvider === 'osm' && !placementMode
+                ? useMyPosition
+                : undefined
             }
             locating={locating || lookupPending}
           />
@@ -625,7 +697,7 @@ export function TravelMap({
         <div
           ref={container}
           className={styles.map}
-          aria-label="Mapbox-kart med registrert baser og valgt arrangementssted"
+          aria-label="Kart med startpunkt og arrangementssted"
         />
         {mapState !== 'ready' && (
           <div className={styles.mapMessage}>
@@ -672,7 +744,16 @@ export function TravelMap({
           </div>
         )}
       </div>
-      {placementMode && <button type="button" className="wizard-position" onClick={useMyPosition} disabled={locating || lookupPending}>Bruk min nåværende posisjon</button>}
+      {placementMode && (
+        <button
+          type="button"
+          className="wizard-position"
+          onClick={useMyPosition}
+          disabled={locating || lookupPending}
+        >
+          Bruk min nåværende posisjon
+        </button>
+      )}
       {reverseMessage && (
         <p role="status" className={styles.help}>
           {reverseMessage}
@@ -699,18 +780,43 @@ export function TravelMap({
             Zoom med musehjul eller styreflate, eller knip med to fingre. Bla
             utenfor kartet for å rulle videre på siden.
           </p>
-          <p className={styles.caption}>
-            {showcase
-              ? 'Truckene og basene er eksempler. Kart, kjørerute og reisetid beregnes av Mapbox når tjenesten er tilgjengelig.'
-              : 'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.'}
-            {mapState === 'ready' && onLocationChange
-              ? ' Du kan også velge sted i kartet.'
-              : ''}
-          </p>
+          {!routeOrigin && (
+            <p className={styles.caption}>
+              {showcase
+                ? 'Truckene og basene er eksempler. Kart, kjørerute og reisetid beregnes av Mapbox når tjenesten er tilgjengelig.'
+                : 'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.'}
+              {mapState === 'ready' && onLocationChange
+                ? ' Du kan også velge sted i kartet.'
+                : ''}
+            </p>
+          )}
         </>
       )}
 
       <div aria-live="polite" className={styles.travel}>
+        {routeOrigin &&
+          directions &&
+          (directions.status === 'ready' && directions.metrics ? (
+            <strong>
+              Estimert kjøretid · {journeyLabel(directions.metrics)}
+            </strong>
+          ) : (
+            <div className={styles.unavailable}>
+              <span>
+                {directions.status === 'unreachable'
+                  ? 'Ingen kjørerute funnet'
+                  : 'Kjøretid er ikke tilgjengelig akkurat nå.'}
+              </span>
+              {directions.status === 'error' && (
+                <button
+                  type="button"
+                  onClick={() => setRetry((value) => value + 1)}
+                >
+                  Prøv igjen
+                </button>
+              )}
+            </div>
+          ))}
         {catalogue.length > 24 && (
           <p className={styles.help}>
             Kjøring vises for de første 24 truckene. Åpne en truck for

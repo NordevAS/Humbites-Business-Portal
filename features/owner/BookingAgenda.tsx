@@ -9,11 +9,12 @@ import {
   bookingTimeline,
   loadCalendarBookings,
 } from './calendar-bookings';
+import { BookingTravel } from './BookingTravel';
 import { BookingPanel, type BookingActions } from './BookingPanel';
 import { Status, ownerStatus } from './BookingPresentation';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
-function useCalendarBookings(path: string, revision: number) {
+export function useCalendarBookings(path: string, revision: number) {
   const [entries, setEntries] =
     useState<Awaited<ReturnType<typeof loadCalendarBookings>>>();
   const [failed, setFailed] = useState(false);
@@ -53,8 +54,13 @@ function revealToday(pane: HTMLDivElement | null) {
 export function BookingAgenda({
   path,
   revision,
+  home,
   ...actions
-}: { path: string; revision: number } & BookingActions) {
+}: {
+  path: string;
+  revision: number;
+  home: import('@/domain').EventLocation;
+} & BookingActions) {
   const today = osloTime(new Date()).date;
   const [selected, select] = useState(today);
   const { rows, failed, reload } = useCalendarBookings(path, revision);
@@ -279,6 +285,13 @@ export function BookingAgenda({
               <BookingPanel
                 key={current.id}
                 booking={current.booking}
+                travel={
+                  <BookingTravel
+                    booking={current.booking}
+                    home={home}
+                    visits={rows?.map((row) => row.booking) ?? []}
+                  />
+                }
                 time={current.time}
                 {...actions}
                 close={() => {

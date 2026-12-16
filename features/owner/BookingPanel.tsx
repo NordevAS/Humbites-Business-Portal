@@ -29,6 +29,7 @@ export type BookingActions = {
 
 export function BookingPanel({
   booking,
+  travel,
   time,
   close,
   busy,
@@ -36,6 +37,7 @@ export function BookingPanel({
   inspectPayment,
   message,
 }: BookingActions & {
+  travel?: React.ReactNode;
   booking: BookingRecord;
   time: string;
   close: () => void;
@@ -101,6 +103,7 @@ export function BookingPanel({
           {event.guestCount} {event.guestCount === 1 ? 'gjest' : 'gjester'}
         </span>
       </div>
+      {travel}
       <div className="agenda-contact">
         <a href={'tel:' + phone}>
           <Phone size={15} />
