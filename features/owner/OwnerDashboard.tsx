@@ -1243,7 +1243,13 @@ function Dashboard({
                     <Plus size={22} aria-hidden="true" /> Opprett matvogn
                   </button>
                 </div>
-                <BusinessMembers key={business} business={business} trucks={trucks} user={user} />
+                <BusinessMembers
+                  key={business}
+                  business={business}
+                  businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
+                  trucks={trucks}
+                  user={user}
+                />
               </>
             )
           )}

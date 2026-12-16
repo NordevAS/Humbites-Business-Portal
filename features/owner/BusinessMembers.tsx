@@ -31,15 +31,23 @@ function Avatar({ name, url }: { name: string; url?: string | null }) {
 
 export function BusinessMembers({
   business,
+  businessName,
   trucks,
   user,
 }: {
   business: string;
+  businessName: string;
   trucks: Option[];
   user: User;
 }) {
   const path = 'owner/businesses/' + business + '/members';
   const [members, setMembers] = useState<Member[]>();
+  const [canEdit, setCanEdit] = useState(false);
+  const [recipient, setRecipient] = useState<Member>();
+  const transferDialog = useRef<HTMLDialogElement>(null);
+  const isOwner = members?.some(
+    (m) => m.status === 'owner' && String(m.userId) === String(user.id),
+  );
   const [attempt, retry] = useState(0);
   const [unavailable, setUnavailable] = useState(false);
   const [notice, setNotice] = useState('');
@@ -54,7 +62,11 @@ export function BusinessMembers({
     let current = true;
     api(path)
       .then((result) => {
-        if (current) setMembers(roster.parse(result).data);
+        if (current) {
+          const list = roster.parse(result);
+          setMembers(list.data);
+          setCanEdit(list.canEditAccess);
+        }
       })
       .catch(() => {
         if (current) setUnavailable(true);
@@ -63,6 +75,35 @@ export function BusinessMembers({
       current = false;
     };
   }, [path, attempt]);
+
+  async function transfer(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!recipient || busy || !isOwner) return;
+    const confirmation = String(
+      new FormData(event.currentTarget).get('confirmation') ?? '',
+    );
+    if (confirmation.trim().toLowerCase() !== recipient.email.toLowerCase()) {
+      setError('E-postadressen må stemme med mottakerens.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const { userId, email, role } = recipient;
+      await api('owner/businesses/' + business + '/transfer-ownership', {
+        method: 'POST',
+        body: JSON.stringify({ userId, email, role }),
+      });
+      window.location.replace('/portal');
+    } catch (cause) {
+      setError(
+        cause instanceof ApiError && cause.status === 409
+          ? 'Eier eller medlem har endret seg. Last siden på nytt.'
+          : errorMessage(cause),
+      );
+      setBusy(false);
+    }
+  }
 
   function open(member?: Member) {
     dialog.current?.querySelector('form')?.reset();
@@ -79,7 +120,7 @@ export function BusinessMembers({
       : 'Fjern tilgang';
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || !members || (!remove && ids?.length === 0)) return;
+    if (!canEdit || busy || !members || (!remove && ids?.length === 0)) return;
     const email = String(
       new FormData(event.currentTarget).get('email') ?? '',
     ).trim();
@@ -175,12 +216,37 @@ export function BusinessMembers({
                   data-pending={member.status === 'invited'}
                 >
                   {
-                    { owner: 'Eier', active: 'Medlem', invited: 'Invitert' }[
-                      member.status
-                    ]
+                    {
+                      owner: 'Eier',
+                      active:
+                        member.role === 'MANAGER'
+                          ? 'Leder'
+                          : member.role === 'EMPLOYEE'
+                            ? 'Ansatt'
+                            : 'Medlem',
+                      invited: 'Invitert',
+                    }[member.status]
                   }
                 </span>
-                {!self && member.status !== 'owner' && (
+                {isOwner &&
+                  !self &&
+                  member.status === 'active' &&
+                  member.userId &&
+                  (member.role === 'MANAGER' || member.role === 'EMPLOYEE') && (
+                    <button
+                      data-tone="secondary"
+                      aria-label={'Overfør eierskap til ' + member.email}
+                      onClick={() => {
+                        setRecipient(member);
+                        setError('');
+                        transferDialog.current?.querySelector('form')?.reset();
+                        transferDialog.current?.showModal();
+                      }}
+                    >
+                      Overfør eierskap
+                    </button>
+                  )}
+                {canEdit && !self && member.status !== 'owner' && (
                   <button
                     data-tone="neutral"
                     aria-label={'Administrer tilgang for ' + member.email}
@@ -194,6 +260,53 @@ export function BusinessMembers({
           })}
         </ul>
       )}
+      <dialog
+        className="business-dialog"
+        ref={transferDialog}
+        aria-labelledby="transfer-title"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+      >
+        <form onSubmit={transfer}>
+          <h2 id="transfer-title">Overfør eierskap</h2>
+          <p>
+            Du gir{' '}
+            <strong>
+              {recipient?.name} ({recipient?.email})
+            </strong>{' '}
+            eierskapet til <strong>{businessName}</strong> og alle matvognene.
+            Du blir {recipient?.role === 'MANAGER' ? 'leder' : 'ansatt'} og
+            mister eiertilgangen. Bare en eier kan overføre eierskapet tilbake.
+          </p>
+          <label>
+            {' '}
+            Skriv inn mottakerens e-postadresse for å bekrefte
+            <input
+              type="email"
+              required
+              autoComplete="off"
+              disabled={busy}
+              name="confirmation"
+              onChange={() => setError('')}
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <div className="business-dialog-actions">
+            <button
+              type="button"
+              data-tone="neutral"
+              disabled={busy}
+              onClick={() => transferDialog.current?.close()}
+            >
+              Avbryt
+            </button>
+            <button data-tone="danger" disabled={busy}>
+              {busy ? 'Overfører …' : 'Bekreft eierskifte'}
+            </button>
+          </div>
+        </form>
+      </dialog>
       <dialog
         ref={dialog}
         className="business-dialog"
@@ -286,9 +399,9 @@ export function BusinessMembers({
               )}
             </fieldset>
           )}
-          {!members && (
+          {!canEdit && (
             <p role="status">
-              {unavailable
+              {unavailable || members
                 ? 'Invitasjoner er midlertidig utilgjengelige.'
                 : 'Henter medlemmer …'}
             </p>
@@ -305,7 +418,9 @@ export function BusinessMembers({
             </button>
             <button
               data-tone={remove ? 'danger' : 'primary'}
-              disabled={busy || !members || (!remove && ids?.length === 0)}
+              disabled={
+                busy || !canEdit || !members || (!remove && ids?.length === 0)
+              }
             >
               {busy
                 ? 'Vent …'

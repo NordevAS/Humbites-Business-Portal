@@ -2,13 +2,21 @@ import { z } from 'zod';
 
 const id = z.number().int().positive();
 export const roster = z.object({
+  canEditAccess: z.boolean().default(false),
   data: z.array(
     z.object({
       id,
       userId: id.nullable(),
       name: z.string().nullish(),
       email: z.string().email(),
-      photoUrl: z.string().url().startsWith('https://').nullish(),
+      photoUrl: z
+        .union([
+          z.string().url().startsWith('https://'),
+          z.string().regex(/^data:image\/jpeg;base64,[a-zA-Z0-9+/]+=*$/),
+        ])
+        .nullish()
+        .catch(null),
+      role: z.enum(['OWNER', 'MANAGER', 'EMPLOYEE']).optional(),
       status: z.enum(['owner', 'active', 'invited']),
       // null includes future trucks. An array grants only explicit access.
       foodtruckIds: z.array(id).nullable(),

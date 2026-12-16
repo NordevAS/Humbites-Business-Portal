@@ -63,12 +63,13 @@ The customer frontend also calls:
   moved into BED, expose narrowly scoped Mapbox proxy routes there and keep the
   secret in BED's environment.
 
-## Business members (pending BED implementation)
+## Business members and ownership
 
 Dashboard uses the owner proxy for `/v1/me/businesses/:businessId/members`.
 Until GET succeeds, the roster is unavailable and writes are disabled.
 
-- GET returns `{data: Member[]}` including owners, active users and pending invitations. See `features/owner/business-members.ts` for the response schema. Each invitation has its own membership ID and a null userId.
+- GET returns `{data: Member[], canEditAccess: false}` with owners and all active members. Owners can POST `{userId, email, role}` to the sibling route `transfer-ownership` to swap roles with an active employee or manager.
+- The following operations are pending. Enable canEditAccess only once they are available. Pending invitations should have a unique ID and a null userId.
 - POST accepts `{email, foodtruckIds}`. BED must send an invitation and verify acceptance by the intended email address before granting access. Return 409 for duplicate addresses.
 - PATCH `/:memberId` accepts `{foodtruckIds}`. DELETE `/:memberId` revokes access or cancels a pending invitation. Successful mutations return 204 or JSON and trigger a fresh GET.
 - A null foodtruckIds grants business-wide access including future trucks. A nonempty list limits access to those trucks. BED must validate truck ownership, enforce scope on every resource, restrict membership management to owners and protect owners and self from changes.

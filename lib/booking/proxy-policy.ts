@@ -44,6 +44,8 @@ export function resolveTarget(method: string, path: string): Target | null {
   const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
   if (['PATCH', 'DELETE'].includes(method) && businessTarget)
     return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
+  if (method === 'POST' && /^owner\/businesses\/[1-9]\d*\/transfer-ownership$/.test(path))
+    return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   const members = path.match(
     /^owner\/businesses\/([1-9]\d*)\/members(?:\/([1-9]\d*))?$/,
   );

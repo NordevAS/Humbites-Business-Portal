@@ -41,3 +41,38 @@ test('pending invitations need no profile and malformed scopes never imply full 
       false,
     );
 });
+
+test('owners and staff retain their roles and private profile thumbnails', () => {
+  const photoUrl = 'data:image/jpeg;base64,YWJj';
+  const owner = {
+    id: 1,
+    userId: 1,
+    email: 'owner@example.org',
+    photoUrl,
+    role: 'OWNER',
+    status: 'owner',
+    foodtruckIds: null,
+  };
+  const employee = {
+    ...owner,
+    id: 2,
+    userId: 2,
+    email: 'staff@example.org',
+    role: 'EMPLOYEE',
+    status: 'active',
+  };
+  const result = roster.parse({ data: [owner, employee] });
+  assert.deepEqual(result.data, [owner, employee]);
+  assert.equal(result.canEditAccess, false);
+});
+
+test('ownership transfer only accepts an authenticated POST for one business', () => {
+  const path = 'owner/businesses/9/transfer-ownership';
+  assert.deepEqual(resolveTarget('POST', path), {
+    auth: 'owner',
+    path: 'me/businesses/9/transfer-ownership',
+  });
+  for (const method of ['GET', 'DELETE', 'PATCH', 'PUT'])
+    assert.equal(resolveTarget(method, path), null);
+  assert.equal(resolveTarget('POST', path + '/4'), null);
+});
