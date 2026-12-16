@@ -1804,7 +1804,6 @@ function Dashboard({
                   <section>
                     <div className="inbox-toggle">
                       <strong>Nye forespørsler</strong>
-                      {requestToggle}
                     </div>
                     <div
                       className="owner-request-tabs"
