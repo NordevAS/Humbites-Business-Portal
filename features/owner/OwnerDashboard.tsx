@@ -916,14 +916,16 @@ function Dashboard({
     </>
   );
   const loader = useTruckLoader(
-    checking || loading,
-    checking || !business
+    checking || loading || (!!user && !business && busy),
+    checking || !user
       ? translate('Gjør klart eierverktøyet …')
-      : truck
-        ? translate('Henter truckens opplysninger …')
-        : translate('Henter matvogner …'),
+      : !business
+        ? translate('Henter bedrifter …')
+        : truck
+          ? translate('Henter truckens opplysninger …')
+          : translate('Henter matvogner …'),
   );
-  if (checking || (loader && !business))
+  if (checking || (loader && !user))
     return (
       <main id="main" className="owner-portal business-home">
         {loader}
@@ -1184,7 +1186,7 @@ function Dashboard({
       <main id="main" className="owner-portal business-home">
         <div className="business-home-inner">
           <header className="business-home-header">
-            <Link href="/" className="owner-wordmark">
+            <Link href={businessUrl()} className="owner-wordmark">
               Humbites
             </Link>
             <LanguagePicker />
@@ -1201,9 +1203,7 @@ function Dashboard({
             </p>
           )}
           {notices}
-          {busy ? (
-            <p role="status">{translate('Henter bedrifter …')}</p>
-          ) : (
+          {loader ?? (
             <div className="business-grid">
               {businesses.map((item) => (
                 <button key={item.id} onClick={() => selectBusiness(item)}>
@@ -1469,8 +1469,8 @@ function Dashboard({
         className={`owner-sidebar ${mobileMenuOpen ? 'is-mobile-open' : ''}`}
       >
         <Link
-          href="/"
-          onClick={(e) => linkGuard(e, '/')}
+          href={businessUrl()}
+          onClick={(e) => linkGuard(e, businessUrl())}
           className="owner-wordmark"
           aria-label={translate('Humbites bedriftsdashboard')}
         >
