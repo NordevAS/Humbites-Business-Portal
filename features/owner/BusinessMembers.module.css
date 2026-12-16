@@ -1,0 +1,129 @@
+.team {
+  margin-top: 40px;
+  color: var(--owner-text);
+}
+.header,
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.header {
+  justify-content: space-between;
+}
+.team .header h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.team button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  min-height: 42px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.team ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  border: 1px solid var(--owner-border);
+  border-radius: 16px;
+  background: white;
+}
+.row {
+  padding: 16px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.row + .row {
+  border-top: 1px solid var(--owner-border);
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--owner-highlight);
+  color: var(--owner-primary-text);
+  font-weight: 700;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.identity {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.identity div,
+.scope {
+  color: var(--owner-muted);
+}
+.scope {
+  flex: 1 1 150px;
+}
+.badge {
+  background: var(--owner-success-soft);
+  color: var(--owner-success-text);
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 20px;
+}
+.badge[data-pending='true'] {
+  background: var(--owner-warning-soft);
+  color: var(--owner-warning-text);
+}
+.options label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.team label:has(input[type='email']) {
+  display: grid;
+}
+.team input[type='email'] {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--owner-border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.options input:is([type='checkbox'], [type='radio']) {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--owner-primary-text);
+}
+.trucks {
+  padding: 8px 16px;
+  background: var(--owner-neutral);
+  border-radius: 10px;
+  max-height: 32vh;
+  overflow: auto;
+}
+.trucks label {
+  min-height: 42px;
+}
+.team dialog p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .identity {
+    flex-basis: calc(100% - 60px);
+  }
+  .scope {
+    flex-basis: 100%;
+  }
+  .row button {
+    margin-left: auto;
+  }
+}

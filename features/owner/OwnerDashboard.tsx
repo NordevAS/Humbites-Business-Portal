@@ -2,6 +2,7 @@
 import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { publishTruck } from './publish-truck';
 import { OwnerContext } from './OwnerContext';
+import { BusinessMembers } from './BusinessMembers';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
@@ -1242,6 +1243,13 @@ function Dashboard({
                     <Plus size={22} aria-hidden="true" /> Opprett matvogn
                   </button>
                 </div>
+                <BusinessMembers
+                  key={business}
+                  business={business}
+                  businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
+                  trucks={trucks}
+                  user={user}
+                />
               </>
             )
           )}
