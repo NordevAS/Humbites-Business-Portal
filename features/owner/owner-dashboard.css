@@ -1406,6 +1406,11 @@
   min-height: 44px;
   cursor: pointer;
 }
+.business-home-header button:enabled:hover,
+.owner-sidebar-bottom > button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .business-home h1 {
   margin: clamp(38px, 8vw, 88px) 0 28px;
   font-size: clamp(32px, 4vw, 48px);

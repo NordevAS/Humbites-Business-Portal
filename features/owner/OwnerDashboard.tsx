@@ -998,7 +998,6 @@ function Dashboard({
     return <AccountSettings appleEnabled={appleEnabled} />;
   const accountButton = (
     <button
-      data-tone="secondary"
       type="button"
       disabled={busy || anyEditorBusy}
       onClick={() => void guard(() => router.push('/account'))}
@@ -1015,7 +1014,7 @@ function Dashboard({
               Humbites
             </Link>
             {accountButton}
-            <button data-tone="neutral" disabled={busy} onClick={() => void logout()}>
+            <button disabled={busy} onClick={() => void logout()}>
               <LogOut size={17} /> Logg ut
             </button>
           </header>
@@ -1141,7 +1140,6 @@ function Dashboard({
         <div className="business-home-inner">
           <header className="business-home-header">
             <button
-              data-tone="neutral"
               disabled={busy || anyEditorBusy}
               onClick={() =>
                 void guard(() => {
@@ -1153,7 +1151,6 @@ function Dashboard({
             </button>
             {accountButton}
             <button
-              data-tone="neutral"
               disabled={busy || anyEditorBusy}
               onClick={() => void guard(() => void logout())}
             >
