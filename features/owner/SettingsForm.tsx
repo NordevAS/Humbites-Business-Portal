@@ -31,7 +31,7 @@ function FieldInfo({
   htmlFor?: string;
   label: string;
   text: string;
-  example: string;
+  example: React.ReactNode;
 }) {
   return (
     <span className="flex items-center gap-1">
@@ -296,7 +296,16 @@ export function SettingsForm({
               htmlFor="capacity-cuisine"
               label="Kjøkken og matstil"
               text="Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer."
-              example="Meksikansk gatemat med hjemmelagde tortillas"
+              example={
+                <>
+                  <strong>Eksempler på matstil</strong>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    <li>Meksikansk gatemat med hjemmelagde maistortillaer</li>
+                    <li>Napolitansk pizza fra vedfyrt ovn</li>
+                    <li>Vegetarisk indisk mat med dal og ferske naanbrød</li>
+                  </ul>
+                </>
+              }
             />
             <input
               id="capacity-cuisine"
@@ -311,7 +320,16 @@ export function SettingsForm({
               htmlFor="capacity-tags"
               label="Stikkord, skilt med komma"
               text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
-              example="Sunt, vegetarisk, lokalmat"
+              example={
+                <>
+                  <strong>Eksempler på stikkord</strong>
+                  <ul className="mt-1 list-disc space-y-1 pl-5">
+                    <li>Taco, carnitas, maistortillaer</li>
+                    <li>Pizza, surdeig, vedfyrt ovn</li>
+                    <li>Vegetarisk, linsegryte, naanbrød</li>
+                  </ul>
+                </>
+              }
             />
             <div
               className="capacity-tags"
