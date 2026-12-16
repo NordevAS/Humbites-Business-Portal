@@ -126,7 +126,7 @@
   font-size: 11px;
   border-radius: 5px;
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
   min-width: 21px;
   text-align: center;
   padding: 2px 5px;
@@ -145,7 +145,7 @@
 }
 .owner-sidebar-tip > span {
   display: block;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   font-size: 30px;
   line-height: 1;
   margin-bottom: 17px;
@@ -194,7 +194,7 @@
   gap: 16px;
 }
 .owner-topbar .owner-kicker {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-session {
   font-size: 12px;
@@ -313,7 +313,7 @@
 }
 .owner-loading-mark {
   font-size: 38px;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-shell .owner-welcome {
   display: grid;
@@ -339,7 +339,7 @@
 .owner-welcome .button {
   background: var(--owner-primary);
   border-color: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
   margin-top: 16px;
   font-size: 14px;
 }
@@ -352,7 +352,7 @@
 .owner-shell .owner-welcome-art {
   display: grid;
   place-items: center;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-welcome-art img {
   width: 104px;
@@ -437,7 +437,7 @@
   margin: 8px 0 0;
 }
 .owner-inline-link {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -491,7 +491,7 @@
   font-size: 13px;
 }
 .owner-empty > svg {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-date-tile {
   display: flex;
@@ -618,7 +618,7 @@
   flex: 1;
 }
 .owner-quick-actions button > svg:first-child {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-quick-actions strong {
   display: block;
@@ -1661,7 +1661,7 @@ form.capacity-form {
   font-weight: 600;
 }
 .faq-editor > .faq-actions button {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   background: var(--owner-highlight);
   border-color: transparent;
 }
@@ -1736,7 +1736,7 @@ form.capacity-form {
   height: 40px;
   border: none;
   background: transparent;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   cursor: pointer;
 }
 .faq-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
@@ -2020,7 +2020,7 @@ form.capacity-form {
   border: 0;
   border-radius: 8px;
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

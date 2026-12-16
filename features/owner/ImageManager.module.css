@@ -213,16 +213,16 @@
   padding: 0;
   border-radius: 10px;
   background: var(--owner-highlight);
-  color: var(--owner-primary-hover);
+  color: var(--owner-primary-text);
   touch-action: manipulation;
 }
 .editor .moves button:enabled:is(:hover, :active) {
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
   filter: none;
 }
 .moves button:focus-visible {
-  outline: 2px solid var(--owner-primary);
+  outline: 2px solid var(--hb-focus);
   outline-offset: 1px;
 }
 .moves button:disabled {

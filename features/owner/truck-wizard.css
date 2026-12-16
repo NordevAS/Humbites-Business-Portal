@@ -16,7 +16,7 @@
   margin: 0 0 clamp(24px, 4vw, 48px);
   background: none;
   border: none;
-  color: var(--forest);
+  color: var(--owner-primary-text);
   text-align: left;
   font-size: 24px;
   font-weight: 750;
@@ -102,7 +102,7 @@
 .wizard-actions button,
 .truck-wizard .wizard-position {
   background: var(--paper);
-  color: var(--forest);
+  color: var(--owner-primary-text);
   border: 0;
   border-radius: 10px;
   padding: 12px;
@@ -113,7 +113,7 @@
 }
 .wizard-actions .primary {
   background: var(--forest);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
 }
 .truck-wizard .wizard-position {
   color: var(--owner-danger-text);
@@ -153,7 +153,7 @@
   justify-content: center;
   height: 76px;
   font-size: 14px;
-  color: var(--forest);
+  color: var(--owner-primary-text);
 }
 .wizard-slot input {
   position: absolute;
@@ -162,7 +162,7 @@
   opacity: 0;
 }
 .wizard-slot:focus-within {
-  outline: 3px solid var(--forest);
+  outline: 3px solid var(--hb-focus);
   outline-offset: 2px;
 }
 .wizard-slot.cover {

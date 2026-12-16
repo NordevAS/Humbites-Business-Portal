@@ -7,12 +7,13 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
   --owner-nav-active: #414562;
   --owner-nav-line: #3c3e50;
 
-  --owner-primary: #4f46e5;
-  --owner-primary-hover: #4338ca;
-  --owner-highlight: #eef2ff;
-  --owner-secondary: #e8e9f5;
-  --owner-secondary-hover: #d9dbee;
-  --owner-secondary-text: #373a58;
+  --owner-primary: #f48941;
+  --owner-primary-hover: #e5762b;
+  --owner-primary-text: #963e08;
+  --owner-highlight: #fff4eb;
+  --owner-secondary: #ffe7d5;
+  --owner-secondary-hover: #ffd5b6;
+  --owner-secondary-text: #743310;
   --owner-neutral: #f1f2f5;
   --owner-neutral-hover: #e2e4ea;
   --owner-disabled: #e9ebf0;
@@ -39,7 +40,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
   --hb-line: #e4e6ec;
   --hb-cream: #f6f7f9;
   --hb-surface: #ffffff;
-  --hb-focus: #6366f1;
+  --hb-focus: #b94c09;
   --owner-border: var(--hb-line);
   --owner-muted: var(--hb-muted);
 
@@ -65,6 +66,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
 body .owner-portal.owner-entry,
 body .owner-portal .owner-sidebar {
   color-scheme: dark;
+  --owner-primary-text: var(--owner-primary);
   --owner-secondary: var(--owner-nav-hover);
   --owner-secondary-hover: var(--owner-nav-active);
   --owner-secondary-text: var(--owner-nav-text);
@@ -88,7 +90,7 @@ body .owner-portal {
   [data-tone='primary'] {
   --fill: var(--owner-primary);
   --hover: var(--owner-primary-hover);
-  --label: var(--hb-surface);
+  --label: var(--hb-ink);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='secondary'] {

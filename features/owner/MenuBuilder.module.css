@@ -106,7 +106,7 @@
 .builder button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
 }
 .builder button.primary:hover:enabled {
   background: var(--owner-primary-hover);
@@ -123,7 +123,7 @@
   border-color: var(--owner-danger-soft);
 }
 .builder :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--hb-focus);
   outline-offset: 3px;
 }
 .count {
@@ -340,7 +340,7 @@
 .builder details summary:hover,
 .builder details[open] summary {
   background: var(--owner-highlight);
-  color: var(--accent);
+  color: var(--owner-primary-text);
 }
 .builder details[open] summary {
   border-radius: 9px 9px 0 0;
@@ -397,7 +397,7 @@
     border-radius: 7px;
   }
   .builder option:is(:checked, :hover, :focus-visible) {
-    color: var(--accent);
+    color: var(--owner-primary-text);
     background: var(--owner-highlight);
   }
 }

@@ -4,7 +4,7 @@
   padding-bottom: 12px;
 }
 .schedule-editor .button-primary {
-  color: var(--hb-surface);
+  color: var(--hb-ink);
 }
 .schedule-editor .button-secondary {
   border-color: var(--owner-border);
@@ -12,7 +12,7 @@
 .schedule-editor .button-secondary:hover:enabled,
 .schedule-icon-button:hover:enabled,
 .schedule-editor summary:hover {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .schedule-editor .eyebrow {
   color: var(--owner-muted);
@@ -35,7 +35,7 @@
   flex-direction: column;
 }
 .schedule-next strong {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .schedule-status-card > span {
   display: block;
@@ -110,7 +110,7 @@
 .schedule-exception-summary > svg,
 .schedule-vacation-summary > svg {
   flex: 0 0 auto;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   transition: transform 160ms ease;
 }
 .schedule-disclosure[open] > .schedule-disclosure-heading > svg,
@@ -178,7 +178,7 @@
   flex: 0 0 29px;
   height: 29px;
   border-radius: 50%;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   border: 0;
   background: var(--owner-highlight);
   font-size: 12px;
@@ -223,7 +223,7 @@
 .schedule-field-warning { color:var(--owner-danger-text) !important; font-weight:700; min-height:14px; font-size:11px !important; line-height:14px !important; }
 .schedule-editor input[aria-invalid='true'] { border-color:var(--owner-danger-text); }
 .schedule-editor :focus-visible {
-  outline: 3px solid var(--owner-primary);
+  outline: 3px solid var(--hb-focus);
   outline-offset: 3px;
 }
 .schedule-editor .button {
@@ -342,7 +342,7 @@
   background: var(--owner-danger-soft);
 }
 .schedule-add {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   background: none;
   border: 0;
   padding: 8px 0;
@@ -488,7 +488,7 @@
 }
 .schedule-calendar-day[aria-pressed='true'] {
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--hb-ink);
   border-color: var(--owner-primary);
 }
 .schedule-calendar-day[aria-pressed='true'] i { box-shadow: 0 0 0 2px var(--hb-surface); }
