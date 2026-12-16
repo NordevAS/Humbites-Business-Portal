@@ -114,9 +114,10 @@ export function RoutePlanner({
     <section className="service-card service-form owner-settings-form">
       <h2>Fast lokasjon · {home || 'Se innstillinger'}</h2>
       <p>
-        Utenfor rutestoppene gjelder en radius på {settings.serviceRadiusKm} km
-        fra den faste lokasjonen. Hvert stopp har sin egen radius i luftlinje.
-        Åpningstidene gjelder som vanlig.
+        På dager uten rutestopp gjelder en radius på {settings.serviceRadiusKm}{' '}
+        km fra den faste lokasjonen. Hvert stopp har sin egen radius i
+        luftlinje. På stoppdager kan kunder bare bestille i de oppgitte
+        tidsrommene innenfor åpningstidene.
       </p>
       <div className="service-actions">
         <button
@@ -279,11 +280,7 @@ export function RoutePlanner({
                 className="button button-secondary"
                 disabled={busy}
                 onClick={() => {
-                  if (
-                    window.confirm(
-                      'Fjerne dette rutestoppet og bruke fast lokasjon i perioden?',
-                    )
-                  )
+                  if (window.confirm('Fjerne dette rutestoppet?'))
                     void save(remaining);
                 }}
               >

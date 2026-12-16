@@ -367,8 +367,9 @@ export function availabilityReasons(
       return window && window.start <= minute && minute < window.end;
     });
     if (
+      (!stop && settings.routeStops?.some((row) => stopWindow(row, date))) ||
       distanceKm(stop?.coordinates ?? origin, event.location.coordinates) >
-      (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)
+        (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)
     ) {
       reasons.push('OUTSIDE_SERVICE_AREA');
       break;
