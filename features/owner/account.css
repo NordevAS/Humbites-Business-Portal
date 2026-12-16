@@ -99,8 +99,12 @@
   cursor: pointer;
 }
 .account-page button.account-primary {
+  color: var(--hb-surface);
   background: var(--owner-primary);
   border-color: var(--owner-primary);
+}
+.account-page button.account-primary:enabled:hover {
+  background: var(--owner-primary-hover);
 }
 .account-page button:enabled:hover {
   background: var(--owner-highlight);

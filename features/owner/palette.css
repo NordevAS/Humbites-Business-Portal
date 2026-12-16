@@ -1,46 +1,46 @@
 /* Shared by the owner pages and their portalled dialogs and popovers. */
 body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration]) {
-  --owner-nav: #141523;
-  --owner-nav-text: #f6f6fb;
-  --owner-nav-muted: #d2d3e1;
-  --owner-nav-hover: #2c2e3d;
-  --owner-nav-active: #414562;
-  --owner-nav-line: #3c3e50;
+  --owner-nav: #293d32;
+  --owner-nav-text: #ffffff;
+  --owner-nav-muted: #dde5d5;
+  --owner-nav-hover: #3b5542;
+  --owner-nav-active: #52734d;
+  --owner-nav-line: #52734d;
 
-  --owner-primary: #f48941;
-  --owner-primary-hover: #e5762b;
-  --owner-primary-text: #963e08;
-  --owner-highlight: #fff4eb;
-  --owner-highlight-hover: #ffe4cf;
-  --owner-secondary: #f3f4f6;
-  --owner-secondary-hover: #e7e9ed;
-  --owner-secondary-text: #393e4a;
-  --owner-neutral: #f9f9fa;
-  --owner-neutral-hover: #eeeeef;
-  --owner-disabled: #e9ebf0;
+  --owner-primary: #52734d;
+  --owner-primary-hover: #293d32;
+  --owner-primary-text: #293d32;
+  --owner-highlight: #dde5d5;
+  --owner-highlight-hover: #cad9c1;
+  --owner-secondary: #dde5d5;
+  --owner-secondary-hover: #cad9c1;
+  --owner-secondary-text: #293d32;
+  --owner-neutral: #f7f6f0;
+  --owner-neutral-hover: #dde5d5;
+  --owner-disabled: #e6eae1;
 
   --owner-danger: #e5484d;
   --owner-danger-hover: #ffdbdc;
   --owner-danger-soft: #feecee;
   --owner-danger-text: #991b1b;
-  --owner-success: #10b981;
-  --owner-success-hover: #d4f7e6;
-  --owner-success-soft: #ecfdf5;
-  --owner-success-text: #065f46;
+  --owner-success: #52734d;
+  --owner-success-hover: #cad9c1;
+  --owner-success-soft: #dde5d5;
+  --owner-success-text: #293d32;
   --owner-warning: #f5b731;
   --owner-warning-hover: #ffedbe;
   --owner-warning-soft: #fff7e1;
   --owner-warning-text: #854d0e;
 
-  --owner-text: #454856;
-  --owner-shadow: #1322371c;
-  --hb-ink: #1f202b;
-  --hb-muted: #686d7d;
-  --hb-control: #777d90;
-  --hb-line: #e4e6ec;
-  --hb-cream: #f6f7f9;
+  --owner-text: #354d3e;
+  --owner-shadow: #293d321c;
+  --hb-ink: #293d32;
+  --hb-muted: #58695c;
+  --hb-control: #74866f;
+  --hb-line: #dde5d5;
+  --hb-cream: #f7f6f0;
   --hb-surface: #ffffff;
-  --hb-focus: #b94c09;
+  --hb-focus: #52734d;
   --owner-border: var(--hb-line);
   --owner-muted: var(--hb-muted);
 
@@ -77,7 +77,7 @@ body .owner-portal .owner-sidebar {
 }
 
 body .owner-portal .owner-sidebar {
-  --owner-primary-text: var(--owner-primary);
+  --owner-primary-text: var(--owner-nav-muted);
 }
 
 body .owner-portal {
@@ -91,9 +91,9 @@ body .owner-portal {
 
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='primary'] {
-  --fill: var(--owner-highlight);
-  --hover: var(--owner-highlight-hover);
-  --label: var(--owner-primary-text);
+  --fill: var(--owner-primary);
+  --hover: var(--owner-primary-hover);
+  --label: var(--hb-surface);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='secondary'] {

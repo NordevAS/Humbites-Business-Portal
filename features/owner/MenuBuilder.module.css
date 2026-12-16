@@ -106,7 +106,7 @@
 .builder button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
 }
 .builder button.primary:hover:enabled {
   background: var(--owner-primary-hover);

@@ -88,6 +88,6 @@ button.trigger {
 }
 .actions button:last-child {
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
   font-weight: 600;
 }

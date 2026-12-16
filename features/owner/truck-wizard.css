@@ -113,7 +113,7 @@
 }
 .wizard-actions .primary {
   background: var(--forest);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
 }
 .truck-wizard .wizard-position {
   color: var(--owner-danger-text);

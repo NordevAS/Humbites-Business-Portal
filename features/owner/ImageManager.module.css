@@ -136,6 +136,7 @@
   text-align: left;
 }
 .actions button:first-child {
+  color: var(--hb-surface);
   background: var(--owner-primary);
   border-color: var(--owner-primary);
   min-width: min(220px, 60%);
@@ -218,7 +219,7 @@
 }
 .editor .moves button:enabled:is(:hover, :active) {
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
   filter: none;
 }
 .moves button:focus-visible {
