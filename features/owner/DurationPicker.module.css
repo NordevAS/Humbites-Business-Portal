@@ -57,12 +57,17 @@ button.trigger {
   color: var(--owner-muted);
   mask-image: linear-gradient(transparent, black 34% 66%, transparent);
   user-select: none;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.wheel[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
 }
 .wheel > div {
   height: var(--row);
   line-height: var(--row);
   scroll-snap-align: center;
-  cursor: pointer;
 }
 .wheel > [data-selected='true'] {
   color: var(--owner-primary-text);

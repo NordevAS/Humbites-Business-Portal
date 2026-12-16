@@ -22,6 +22,8 @@ function Wheel({
 }) {
   const wheel = useRef<HTMLDivElement>(null);
   const initial = useRef(value);
+  const drag = useRef<{ id: number; y: number; top: number } | null>(null);
+  const moved = useRef(false);
   useLayoutEffect(() => {
     const list = wheel.current!;
     list.scrollTop = initial.current * list.children[0].clientHeight;
@@ -46,6 +48,41 @@ function Wheel({
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={value}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          moved.current = false;
+          // Touchscreens already support momentum scrolling and snapping.
+          if (event.pointerType !== 'mouse' || !max) return;
+          const list = event.currentTarget;
+          drag.current = {
+            id: event.pointerId,
+            y: event.clientY,
+            top: list.scrollTop,
+          };
+          // Capture on the row so a stationary click still selects that row.
+          (event.target as Element).setPointerCapture(event.pointerId);
+        }}
+        onPointerMove={(event) => {
+          const start = drag.current;
+          if (!start || start.id !== event.pointerId) return;
+          const distance = start.y - event.clientY;
+          if (!moved.current && Math.abs(distance) < 4) return;
+          moved.current = true;
+          const list = event.currentTarget;
+          list.dataset.dragging = 'true';
+          list.scrollTop = start.top + distance;
+        }}
+        onLostPointerCapture={(event) => {
+          if (drag.current?.id !== event.pointerId) return;
+          drag.current = null;
+          if (!moved.current) return;
+          const list = event.currentTarget;
+          const nearest = Math.round(
+            list.scrollTop / list.children[0].clientHeight,
+          );
+          delete list.dataset.dragging;
+          select(nearest);
+        }}
         onKeyDown={(event) => {
           const keys: Record<string, number> = {
             ArrowUp: value + 1,
@@ -72,7 +109,9 @@ function Wheel({
             key={index}
             aria-hidden
             data-selected={index === value}
-            onClick={() => select(index)}
+            onClick={() => {
+              if (!moved.current) select(index);
+            }}
           >
             {String(index).padStart(2, '0')}
           </div>
