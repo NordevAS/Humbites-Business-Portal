@@ -48,6 +48,7 @@ button.trigger {
   position: relative;
   height: calc(5 * var(--row));
   padding-block: calc(2 * var(--row));
+  overflow-x: hidden;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   overscroll-behavior: contain;
@@ -73,7 +74,12 @@ button.trigger {
 .wheel > [data-selected='true'] {
   color: var(--owner-primary-text);
   font-weight: 700;
-  font-size: 23px;
+  transform: scale(1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wheel > div {
+    transition: transform 120ms ease-out, color 120ms ease-out;
+  }
 }
 .actions {
   display: flex;

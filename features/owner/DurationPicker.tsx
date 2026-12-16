@@ -26,36 +26,7 @@ function Wheel({
   const moved = useRef(false);
   useLayoutEffect(() => {
     const list = wheel.current!;
-    const row = list.children[0].clientHeight;
-    list.scrollTop = initial.current * row;
-
-    // A light gesture moves one row. Require more travel for repeated steps
-    // so the momentum at the end of a trackpad gesture rarely changes the value.
-    let previous = -Infinity;
-    let lastStep = -Infinity;
-    let direction = 0;
-    let distance = 0;
-    function scroll(event: WheelEvent) {
-      if (event.ctrlKey || !event.deltaY) return;
-      event.preventDefault();
-      if (drag.current) return;
-      const sign = Math.sign(event.deltaY);
-      if (event.timeStamp - previous > 140 || sign !== direction) {
-        distance = 0;
-        lastStep = -Infinity;
-      }
-      previous = event.timeStamp;
-      direction = sign;
-      if (previous - lastStep < 100) return;
-      const delta = event.deltaMode === 0 ? Math.abs(event.deltaY) : 100;
-      distance += Math.min(delta, 100);
-      if (distance < (lastStep === -Infinity ? 12 : 100)) return;
-      list.scrollTop = (Math.round(list.scrollTop / row) + sign) * row;
-      lastStep = previous;
-      distance = 0;
-    }
-    list.addEventListener('wheel', scroll, { passive: false });
-    return () => list.removeEventListener('wheel', scroll);
+    list.scrollTop = initial.current * list.children[0].clientHeight;
   }, []);
 
   function select(next: number) {
