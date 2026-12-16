@@ -87,9 +87,11 @@
   align-items: center;
   overflow-wrap: anywhere;
 }
+.accept label,
 .team label:has(input[type='email']) {
   display: grid;
 }
+.accept input,
 .team input[type='email'] {
   width: 100%;
   min-width: 0;

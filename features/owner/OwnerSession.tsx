@@ -26,6 +26,8 @@ export type BusinessOption = Option & {
   phoneNumber?: string;
   foodtruckCount?: number;
   canManage?: boolean;
+  delegated?: boolean;
+  limitedTrucks?: boolean;
 };
 
 export type Option = {

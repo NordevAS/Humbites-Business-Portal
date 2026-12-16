@@ -65,11 +65,14 @@ The customer frontend also calls:
 
 ## Business members and ownership
 
-Dashboard uses the owner proxy for `/v1/me/businesses/:businessId/members`.
-Until GET succeeds, the roster is unavailable and writes are disabled.
+The matching BED branch implements membership management under
+`/v1/me/businesses/:businessId/members`. GET includes active members and, for
+owners, pending invitations. Only owners receive `canEditAccess: true`.
+POST sends an invitation. PATCH and DELETE use the user ID for a membership
+or an ID prefixed with `i` for a pending invitation. A null `foodtruckIds`
+includes future trucks. A nonempty list limits access to those trucks.
 
-- GET returns `{data: Member[], canEditAccess: false}` with owners and all active members. Owners can POST `{userId, email, role}` to the sibling route `transfer-ownership` to swap roles with an active employee or manager.
-- The following operations are pending. Enable canEditAccess only once they are available. Pending invitations should have a unique ID and a null userId.
-- POST accepts `{email, foodtruckIds}`. BED must send an invitation and verify acceptance by the intended email address before granting access. Return 409 for duplicate addresses.
-- PATCH `/:memberId` accepts `{foodtruckIds}`. DELETE `/:memberId` revokes access or cancels a pending invitation. Successful mutations return 204 or JSON and trigger a fresh GET.
-- A null foodtruckIds grants business-wide access including future trucks. A nonempty list limits access to those trucks. BED must validate truck ownership, enforce scope on every resource, restrict membership management to owners and protect owners and self from changes.
+The recipient signs in with the invited address and submits the emailed code
+under “Velg bedrift” within seven days. Dashboard forwards the code to
+`POST /v1/me/invitations/accept`. Configure SMTP and optionally
+`BUSINESS_PORTAL_URL` in BED. Deploy BED before Dashboard.

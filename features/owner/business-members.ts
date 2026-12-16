@@ -5,7 +5,7 @@ export const roster = z.object({
   canEditAccess: z.boolean().default(false),
   data: z.array(
     z.object({
-      id,
+      id: z.union([id, z.string().regex(/^i[1-9]\d*$/)]),
       userId: id.nullable(),
       name: z.string().nullish(),
       email: z.string().email(),

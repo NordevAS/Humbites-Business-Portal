@@ -2,6 +2,7 @@
 import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { publishTruck } from './publish-truck';
 import { OwnerContext } from './OwnerContext';
+import { AcceptInvitation } from './AcceptInvitation';
 import { BusinessMembers } from './BusinessMembers';
 import { EditBusiness } from './EditBusiness';
 import { BusinessFields } from './BusinessFields';
@@ -235,6 +236,8 @@ function Dashboard({
   const businessDialog = useRef<HTMLDialogElement>(null);
 
   const selectedBusiness = permittedByUuid(businesses, route.business);
+  const delegated = selectedBusiness?.delegated === true;
+  const limited = selectedBusiness?.limitedTrucks === true;
   const pendingApproval = selectedBusiness?.approvedAt === null;
   const approvalNotice = pendingApproval && (
     <div className="business-approval" role="status">
@@ -264,7 +267,7 @@ function Dashboard({
   const [overview, setOverview] = useState<OwnerOverview | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [tab, setTab] = useState<Tab>(
-    params.get('tab') === 'messages' ? 'messages' : 'overview',
+    !limited && params.get('tab') === 'messages' ? 'messages' : 'overview',
   );
   const [messageRefresh, setMessageRefresh] = useState(0);
   const [waiting, setWaiting] = useState(0);
@@ -1069,6 +1072,7 @@ function Dashboard({
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
               ))}
+              <AcceptInvitation email={user.email} />
               <button data-tone="primary" className="business-add" onClick={openBusinessForm}>
                 <Plus size={22} aria-hidden="true" /> Opprett Bedrift
               </button>
@@ -1177,22 +1181,24 @@ function Dashboard({
                 selectedBusiness.businessName ??
                 `Bedrift ${business}`}
             </h1>
-            <EditBusiness
-              key={business}
-              business={selectedBusiness}
-              disabled={busy || loading}
-              onSaved={(updated) => {
-                setBusinesses((current) =>
-                  current.map((item) =>
-                    String(item.id) === business
-                      ? { ...item, ...updated }
-                      : item,
-                  ),
-                );
-                setNotice('Bedriftsopplysningene er oppdatert.');
-                reloadCatalogue();
-              }}
-            />
+            {!delegated && (
+              <EditBusiness
+                key={business}
+                business={selectedBusiness}
+                disabled={busy || loading}
+                onSaved={(updated) => {
+                  setBusinesses((current) =>
+                    current.map((item) =>
+                      String(item.id) === business
+                        ? { ...item, ...updated }
+                        : item,
+                    ),
+                  );
+                  setNotice('Bedriftsopplysningene er oppdatert.');
+                  reloadCatalogue();
+                }}
+              />
+            )}
           </div>
           {approvalNotice}
           {notices}
@@ -1209,7 +1215,7 @@ function Dashboard({
                 <h2 className="truck-grid-title">
                   {trucks.length
                     ? 'Velg matvogn'
-                    : 'Opprett din første matvogn'}
+                    : delegated ? 'Ingen tilgjengelige matvogner' : 'Opprett din første matvogn'}
                 </h2>
                 <div className="business-grid truck-grid">
                   {trucks.map((item) => (
@@ -1232,28 +1238,32 @@ function Dashboard({
                       <ArrowRight size={20} aria-hidden="true" />
                     </button>
                   ))}
-                  <button
-                    data-tone="primary"
-                    className="business-add"
-                    onClick={() => {
-                      setNotice('');
-                      setCreatingTruck(true);
-                    }}
-                  >
-                    <Plus size={22} aria-hidden="true" /> Opprett matvogn
-                  </button>
+                  {!delegated && (
+                    <button
+                      data-tone="primary"
+                      className="business-add"
+                      onClick={() => {
+                        setNotice('');
+                        setCreatingTruck(true);
+                      }}
+                    >
+                      <Plus size={22} aria-hidden="true" /> Opprett matvogn
+                    </button>
+                  )}
                 </div>
-                <BusinessMembers
-                  key={business}
-                  business={business}
-                  businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
-                  trucks={trucks}
-                  user={user}
-                />
+                {!delegated && (
+                  <BusinessMembers
+                    key={business}
+                    business={business}
+                    businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
+                    trucks={trucks}
+                    user={user}
+                  />
+                )}
               </>
             )
           )}
-          {!loading && (
+          {!delegated && !loading && (
             <footer className="business-delete">
               <button
                 data-tone="danger"
@@ -1322,7 +1332,7 @@ function Dashboard({
           {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav id="owner-navigation" aria-label="Bedriftsmeny">
-          {navigation.map(({ id, label, icon: NavIcon }) => (
+          {navigation.filter(item => !limited || item.id !== 'messages').map(({ id, label, icon: NavIcon }) => (
             <button
               key={id}
               disabled={busy || anyEditorBusy}
@@ -1974,26 +1984,28 @@ function Dashboard({
                     </p>
                   </section>
                 )}
-                <SellerInbox
-                  ref={inboxHandle}
-                  key={base}
-                  path={base + '/messages'}
-                  refresh={messageRefresh}
-                  visible={tab === 'messages'}
-                  onWaiting={setWaiting}
-                  openMessages={(select) => {
-                    if (tab === 'messages') return select();
-                    void guard(() => {
-                      setTab('messages');
-                      setMobileMenuOpen(false);
-                      setNotice('');
-                      setPayment(null);
-                      select();
-                    });
-                  }}
-                  onDirty={setDirty}
-                  onBusy={setEditorBusy}
-                />
+                {!limited && (
+                  <SellerInbox
+                    ref={inboxHandle}
+                    key={base}
+                    path={base + '/messages'}
+                    refresh={messageRefresh}
+                    visible={tab === 'messages'}
+                    onWaiting={setWaiting}
+                    openMessages={(select) => {
+                      if (tab === 'messages') return select();
+                      void guard(() => {
+                        setTab('messages');
+                        setMobileMenuOpen(false);
+                        setNotice('');
+                        setPayment(null);
+                        select();
+                      });
+                    }}
+                    onDirty={setDirty}
+                    onBusy={setEditorBusy}
+                  />
+                )}
                 {tab === 'calendar' && (
                   <BookingAgenda
                     key={base + '/bookings'}
@@ -2099,20 +2111,22 @@ function Dashboard({
                           </button>
                         </div>
                       )}
-                      <div className="business-delete">
-                        <p>
-                          Fjern matvognen fra portalen nå og slett den permanent
-                          etter 30 dager.
-                        </p>
-                        <button
-                          data-tone="danger"
-                          type="button"
-                          disabled={truckActionDisabled}
-                          onClick={() => void changeTruckState('delete')}
-                        >
-                          <Trash2 size={17} aria-hidden="true" /> Slett matvogn
-                        </button>
-                      </div>
+                      {!delegated && (
+                        <div className="business-delete">
+                          <p>
+                            Fjern matvognen fra portalen nå og slett den permanent
+                            etter 30 dager.
+                          </p>
+                          <button
+                            data-tone="danger"
+                            type="button"
+                            disabled={truckActionDisabled}
+                            onClick={() => void changeTruckState('delete')}
+                          >
+                            <Trash2 size={17} aria-hidden="true" /> Slett matvogn
+                          </button>
+                        </div>
+                      )}
                     </section>
                   </>
                 )}

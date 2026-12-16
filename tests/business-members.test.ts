@@ -76,3 +76,33 @@ test('ownership transfer only accepts an authenticated POST for one business', (
     assert.equal(resolveTarget(method, path), null);
   assert.equal(resolveTarget('POST', path + '/4'), null);
 });
+
+test('pending invitations are distinct from active users and may be edited or withdrawn', () => {
+  const invite = {
+    id: 'i7',
+    userId: null,
+    email: 'guest@example.org',
+    status: 'invited',
+    foodtruckIds: [4],
+  };
+  assert.deepEqual(roster.parse({ canEditAccess: true, data: [invite] }).data, [
+    invite,
+  ]);
+  for (const method of ['PATCH', 'DELETE']) {
+    assert.deepEqual(resolveTarget(method, 'owner/businesses/2/members/i7'), {
+      auth: 'owner',
+      path: 'me/businesses/2/members/i7',
+    });
+    assert.equal(resolveTarget(method, 'owner/businesses/2/members/i0'), null);
+  }
+});
+
+test('invitation acceptance is an authenticated POST without a token in the URL', () => {
+  const path = 'owner/invitations/accept';
+  assert.deepEqual(resolveTarget('POST', path), {
+    auth: 'owner',
+    path: 'me/invitations/accept',
+  });
+  assert.equal(resolveTarget('GET', path), null);
+  assert.equal(resolveTarget('POST', path + '/code'), null);
+});

@@ -108,7 +108,15 @@ export function BusinessMembers({
   function open(member?: Member) {
     dialog.current?.querySelector('form')?.reset();
     setEditing(member);
-    setIds(member ? member.foodtruckIds : trucks.length ? [] : null);
+    setIds(
+      member
+        ? (member.foodtruckIds?.filter((id) =>
+            trucks.some((t) => Number(t.id) === id),
+          ) ?? null)
+        : trucks.length
+          ? []
+          : null,
+    );
     setRemove(false);
     setError('');
     setNotice('');
@@ -137,7 +145,7 @@ export function BusinessMembers({
       await api(editing ? path + '/' + editing.id : path, {
         method: remove ? 'DELETE' : editing ? 'PATCH' : 'POST',
         body: remove
-          ? undefined
+          ? '{}'
           : JSON.stringify({ foodtruckIds: ids, ...(!editing && { email }) }),
       });
       dialog.current?.close();
@@ -154,9 +162,13 @@ export function BusinessMembers({
       retry((n) => n + 1);
     } catch (cause) {
       setError(
-        cause instanceof ApiError && cause.status === 409
-          ? 'Adressen er allerede registrert eller invitert.'
-          : errorMessage(cause),
+        cause instanceof ApiError && cause.status === 429
+          ? 'For mange invitasjoner. Prøv igjen om en time.'
+          : cause instanceof ApiError && cause.status === 409
+            ? 'Adressen er allerede registrert eller invitert.'
+            : cause instanceof ApiError && cause.status === 502 && !editing
+              ? 'Kunne ikke sende invitasjonen. Prøv igjen senere.'
+              : errorMessage(cause),
       );
     } finally {
       setBusy(false);
@@ -277,7 +289,9 @@ export function BusinessMembers({
             </strong>{' '}
             eierskapet til <strong>{businessName}</strong> og alle matvognene.
             Du blir {recipient?.role === 'MANAGER' ? 'leder' : 'ansatt'} og
-            mister eiertilgangen. Bare en eier kan overføre eierskapet tilbake.
+            mister eiertilgangen. Du overtar tilgangen til{' '}
+            {recipient && accessLabel(recipient.foodtruckIds, trucks)}. Bare en
+            eier kan overføre eierskapet tilbake.
           </p>
           <label>
             {' '}
@@ -362,6 +376,11 @@ export function BusinessMembers({
                 />
                 Kun valgte matvogner
               </label>
+              <small>
+                Medlemmer kan administrere valgte matvogner. Bare tilgang til
+                hele bedriften inkluderer felles meldinger. Kun eiere kan endre
+                medlemskap.
+              </small>
               {ids && (
                 <div className={styles.trucks}>
                   {trucks.map((t) => {
