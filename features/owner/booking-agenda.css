@@ -135,7 +135,7 @@
 }
 .agenda-day[aria-current='date'] strong {
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
 }
 .agenda-ruler {
   left: 0;
@@ -240,7 +240,7 @@
 }
 .booking-agenda .agenda-switch button[aria-pressed='true'] {
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
 }
 @container (width < 480px) {
   .booking-agenda header label {
@@ -376,8 +376,8 @@
   margin-top: 3px;
 }
 .agenda-panel-actions button.agenda-primary {
-  background: var(--owner-primary);
-  color: var(--hb-ink);
+  background: var(--owner-primary-button);
+  color: var(--hb-surface);
   border-color: transparent;
 }
 .agenda-panel-actions button.agenda-cancel {

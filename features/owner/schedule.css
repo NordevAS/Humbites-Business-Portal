@@ -488,7 +488,7 @@
 }
 .schedule-calendar-day[aria-pressed='true'] {
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
   border-color: var(--owner-primary);
 }
 .schedule-calendar-day[aria-pressed='true'] i { box-shadow: 0 0 0 2px var(--hb-surface); }

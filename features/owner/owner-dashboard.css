@@ -126,7 +126,7 @@
   font-size: 11px;
   border-radius: 5px;
   background: var(--owner-primary);
-  color: var(--hb-ink);
+  color: var(--hb-surface);
   min-width: 21px;
   text-align: center;
   padding: 2px 5px;
@@ -178,7 +178,7 @@
 .owner-workspace {
   min-width: 0;
   padding: 0 clamp(60px, 5.2vw, 80px) 32px;
-  background: var(--hb-cream);
+  background: var(--owner-dashboard);
 }
 .owner-topbar {
   display: flex;
@@ -322,7 +322,7 @@
   align-items: center;
   border: 1px solid var(--owner-border);
   border-radius: 10px;
-  background: var(--hb-surface);
+  background: var(--owner-highlight);
   color: var(--hb-ink);
   padding: 24px;
 }
@@ -337,9 +337,9 @@
   color: var(--owner-muted);
 }
 .owner-welcome .button {
-  background: var(--owner-primary);
-  border-color: var(--owner-primary);
-  color: var(--hb-ink);
+  background: var(--owner-primary-button);
+  border-color: var(--owner-primary-button);
+  color: var(--hb-surface);
   margin-top: 16px;
   font-size: 14px;
 }
@@ -383,6 +383,7 @@
   border-color: var(--owner-border);
 }
 .owner-metrics > * > span {
+  color: var(--owner-muted);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -390,7 +391,11 @@
   font-weight: 700;
   line-height: 1.5;
 }
+.owner-metrics > * > span svg {
+  color: var(--owner-primary);
+}
 .owner-metrics strong {
+  color: var(--owner-heading);
   display: block;
   font-weight: 600;
   font-size: 32px;
@@ -575,7 +580,7 @@
   font-weight: 700;
   line-height: 1.5;
   padding: 4px 8px;
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -890,7 +895,7 @@
   place-items: center;
   min-height: 100dvh;
   padding: 32px 24px;
-  background: var(--owner-nav);
+  background: var(--hb-ink);
   color: var(--owner-nav-text);
   font-family: Arial, sans-serif;
 }
@@ -1595,12 +1600,17 @@ span.truck-badge {
 .owner-switcher { flex-wrap:wrap; gap:12px; }
 form.capacity-form {
   container-type: inline-size;
-  background: var(--hb-surface);
-  border-radius: 12px;
-  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.capacity-form > .service-card {
+  margin: 0;
+  min-width: 0;
 }
 .capacity-form h2 {
-  margin: 0 0 14px;
+  margin: 0 0 24px;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1612,29 +1622,138 @@ form.capacity-form {
   border: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 20px;
 }
 .capacity-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
+  gap: 20px 28px;
+  align-items: start;
+}
+.capacity-grid:first-of-type {
+  align-items: end;
 }
 .capacity-form .field {
   margin: 0;
-  gap: 5px;
-  justify-content: flex-end;
+  gap: 7px;
 }
 .capacity-form .field > span:first-child {
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--owner-muted);
+}
+.capacity-form .capacity-info-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--owner-primary);
+  cursor: pointer;
+}
+.capacity-form .capacity-info-trigger svg {
+  stroke-width: 2.5;
+}
+.capacity-form .capacity-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--owner-primary-text);
+  background: transparent;
+}
+.capacity-form .capacity-info-trigger:focus-visible {
+  outline: 2px solid var(--hb-focus);
+}
+/* Radix copies the panel's stacking level to its portal wrapper. */
+[data-slot='popover-content']:is([data-owner-duration], .capacity-info-panel) {
+  z-index: 50;
+}
+.capacity-info-panel[data-slot='popover-content'] {
+  display: grid;
+  gap: 10px;
+  width: min(320px, calc(100vw - 32px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  background: var(--hb-surface);
+  color: var(--hb-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 8px 30px var(--owner-shadow);
+}
+.capacity-info-example {
+  border-left: 3px solid var(--hb-control);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--hb-cream);
   color: var(--hb-ink);
 }
-.capacity-form .field :is(input, textarea) {
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid var(--hb-control);
+.capacity-form .field > :is(input, textarea, button, .capacity-tags) {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
   color: var(--hb-ink);
-  background: var(--hb-surface);
-  line-height: 1.4;
+  background: var(--hb-cream);
+  line-height: 1.5;
+}
+.capacity-form .field > :is(input, textarea, button, .capacity-tags):focus-within {
+  outline: 2px solid var(--hb-focus);
+  outline-offset: 2px;
+}
+.capacity-form .field > .capacity-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  cursor: text;
+}
+.capacity-form .field .capacity-tags input {
+  flex: 1 1 110px;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 3px;
+  background: transparent;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+.capacity-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 2px 2px 2px 10px;
+  border-radius: 8px;
+  background: var(--owner-highlight);
+  color: var(--hb-ink);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.capacity-tag button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.capacity-tag button:hover {
+  background: var(--owner-highlight-hover);
 }
 .capacity-form fieldset p,
 .capacity-form .service-actions span {
@@ -1643,7 +1762,7 @@ form.capacity-form {
   margin: 0;
 }
 .capacity-form .service-actions {
-  margin: 16px 0 0;
+  margin: 0;
   gap: 8px;
 }
 .capacity-form .service-actions span {
@@ -1656,9 +1775,25 @@ form.capacity-form {
 .capacity-form .button-secondary {
   border-color: var(--owner-border);
 }
-.capacity-form .faq-editor h3 {
-  font-size: 17px;
-  font-weight: 600;
+.faq-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.capacity-form .faq-heading h2 {
+  margin: 0;
+}
+.faq-tips {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.faq-tips li + li {
+  margin-top: 8px;
+}
+.capacity-form .faq-editor {
+  gap: 12px;
 }
 .faq-editor > .faq-actions button {
   color: var(--owner-primary-text);
@@ -1669,13 +1804,13 @@ form.capacity-form {
   color: var(--owner-danger-text);
   margin-left: auto;
 }
-@container (min-width: 740px) {
-  .capacity-grid:first-of-type {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.capacity-form .field > small {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
 }
-@container (max-width: 480px) {
-  .capacity-grid:not(:first-of-type) {
+@container (max-width: 520px) {
+  .capacity-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .capacity-form .service-actions span {
@@ -1697,20 +1832,23 @@ form.capacity-form {
 }
 .request-toggle:enabled:hover, .faq-actions button:enabled:hover {background:var(--owner-highlight);}
 .request-toggle:disabled, .faq-actions button:disabled {opacity:.5;cursor:default;}
-.faq-editor {padding-top:16px; border-top:1px solid var(--owner-border); display:grid;gap:10px;}
-.faq-editor :is(h3,p){margin:0;}
-.faq-editor, .faq-entry, .faq-details { min-width: 0; }
-.faq-editor { grid-template-columns: minmax(0, 1fr); }
+.faq-entry, .faq-details { min-width: 0; }
 .faq-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px;
   align-items: center;
   padding: 8px 12px;
   border: 1px solid var(--owner-border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--hb-cream);
 }
-.faq-entry :is(input, textarea) {
+.faq-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+.capacity-form .faq-entry :is(input, textarea) {
   width: 100%;
   padding: 5px;
   border: 0;
@@ -1760,7 +1898,7 @@ form.capacity-form {
   background: var(--hb-surface);
 }
 .business-phone-row {position: relative;}
-.business-dialog .field input::placeholder {color:var(--hb-control);opacity:1;}
+.business-dialog .field input::placeholder {color:var(--owner-muted);opacity:1;}
 .business-dialog label.field > input:focus,
 .business-phone-row:focus-within {
   outline: none;
@@ -1990,7 +2128,7 @@ form.capacity-form {
   gap: 16px;
   margin: 24px 0 32px;
   padding: 18px 20px;
-  background: color-mix(in srgb, var(--owner-warning) 18%, transparent);
+  background: var(--owner-warning-soft);
   border: 1px solid color-mix(in srgb, var(--owner-warning) 32%, transparent);
   border-radius: 12px;
 }
@@ -2019,8 +2157,8 @@ form.capacity-form {
   padding: 10px 16px;
   border: 0;
   border-radius: 8px;
-  background: var(--owner-primary);
-  color: var(--hb-ink);
+  background: var(--owner-primary-button);
+  color: var(--hb-surface);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

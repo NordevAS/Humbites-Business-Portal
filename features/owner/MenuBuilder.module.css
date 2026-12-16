@@ -9,8 +9,7 @@
 .builder fieldset.panel {
   padding: clamp(16px, 3cqw, 30px);
   border: 1px solid var(--owner-border);
-  border-radius: 12px;
-  box-shadow: 0 2px 4px color-mix(in srgb, var(--hb-ink) 4%, transparent);
+  border-radius: 24px;
   background: var(--hb-surface);
   display: grid;
   gap: 16px;
@@ -104,9 +103,9 @@
   border-color: var(--hb-control);
 }
 .builder button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--hb-ink);
+  background: var(--owner-primary-button);
+  border-color: var(--owner-primary-button);
+  color: var(--hb-surface);
 }
 .builder button.primary:hover:enabled {
   background: var(--owner-primary-hover);
@@ -280,7 +279,7 @@
   border-color: var(--hb-control);
 }
 .hiddenBadge {
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   color: var(--owner-text);
   padding: 4px 10px;
   border-radius: 20px;

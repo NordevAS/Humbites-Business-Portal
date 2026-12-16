@@ -1,3 +1,5 @@
+export const MAX_TAGS = 10;
+
 import type { ContactDetails, EventDetails, FoodTruck, Quote } from '@/domain';
 export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
 export interface BookingRecord {
@@ -96,7 +98,7 @@ export interface Settings {
   menuBuilder?: import('../../features/owner/menu-builder').MenuPlan;
   enabled: boolean;
   fixedFeeMinor: number;
-  maxGuests: number;
+  maxGuests: number | null;
   maxPortions: number;
   serviceRadiusKm: number;
   bufferBeforeMinutes: number;

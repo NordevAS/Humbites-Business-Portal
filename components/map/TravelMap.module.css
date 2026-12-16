@@ -40,6 +40,7 @@
 }
 .mapFrame {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   height: 340px;
   background: #f5f1e9;

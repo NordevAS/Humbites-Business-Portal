@@ -125,7 +125,7 @@ li.row {
 }
 .trucks {
   padding: 8px 16px;
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   border-radius: 10px;
   max-height: 32vh;
   overflow: auto;

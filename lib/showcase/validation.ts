@@ -1,6 +1,6 @@
 import { validStops, stopWindow } from '../booking/route-time';
 import { z } from 'zod';
-import type { Settings } from '@/lib/booking/types';
+import { MAX_TAGS, type Settings } from '@/lib/booking/types';
 import {
   scheduleShape,
   validateScheduleRules,
@@ -101,14 +101,14 @@ export const quantitiesSchema = z
 export const generalSettingsShape = {
   enabled: z.boolean(),
   fixedFeeMinor: z.number().int().min(0).max(100000000),
-  maxGuests: z.number().int().min(1).max(100000),
+  maxGuests: z.number().int().min(1).max(100000).nullable().default(null),
   maxPortions: z.number().int().min(1).max(100000),
   routeStops: routeStopsSchema.optional(),
   serviceRadiusKm: z.number().positive().max(3000),
   bufferBeforeMinutes: z.number().int().min(0).max(1440),
   bufferAfterMinutes: z.number().int().min(0).max(1440),
   cuisine: z.string().trim().max(100),
-  tags: z.array(z.string().trim().min(1).max(50)).max(20),
+  tags: z.array(z.string().trim().min(1).max(50)).max(MAX_TAGS),
   practicalInfo: z.array(z.string().trim().min(1).max(500)).max(20),
 };
 export const settingsSchema = z
@@ -347,7 +347,7 @@ export function availabilityReasons(
   if (!settings) return ['BOOKING_NOT_CONFIGURED'];
   const reasons: string[] = [];
   if (!settings.enabled) reasons.push('BOOKING_DISABLED');
-  if (event.guestCount > settings.maxGuests)
+  if (settings.maxGuests != null && event.guestCount > settings.maxGuests)
     reasons.push('GUEST_CAPACITY_EXCEEDED');
 
   const { reservedStartsAt, reservedEndsAt } = reservationRange(
