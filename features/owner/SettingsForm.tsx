@@ -22,7 +22,15 @@ const formFor = (initial: Settings | null) => ({
   tags: initial?.tags.join(', ') ?? '',
   practical: initial?.practicalInfo.join('\n') ?? '',
 });
-function BufferInfo({ label, text }: { label: string; text: string }) {
+function BufferInfo({
+  label,
+  text,
+  example,
+}: {
+  label: string;
+  text: string;
+  example: string;
+}) {
   return (
     <Popover>
       <PopoverTrigger
@@ -40,10 +48,7 @@ function BufferInfo({ label, text }: { label: string; text: string }) {
       >
         <strong>{label}</strong>
         <div>{text}</div>
-        <div className="buffer-info-example">
-          Med 60 minutter til rydding og 60 minutter til rigg må det gå minst to
-          timer mellom serveringene.
-        </div>
+        <div className="buffer-info-example">{example}</div>
       </PopoverContent>
     </Popover>
   );
@@ -224,12 +229,16 @@ export function SettingsForm({
               },
               {
                 key: 'before',
-                help: 'Vi holder av tid til å reise til arrangementet og rigge opp. Starter serveringen kl. 12 og du velger 60 minutter, er matvognen opptatt fra kl. 11.',
+                help: 'Velg hvor mye tid du trenger før serveringen starter. Ta med alt du trenger tid til, som kjøring, rigging og forberedelser.',
+                example:
+                  'Velger du 1 time og serveringen starter kl. 12, kan ingen andre booke matvognen mellom kl. 11 og 12.',
                 label: 'Riggtid før',
               },
               {
                 key: 'after',
-                help: 'Vi holder av tid til å rydde, pakke ned og kjøre videre. Slutter serveringen kl. 15 og du velger 60 minutter, er matvognen opptatt til kl. 16.',
+                help: 'Velg hvor mye tid du trenger etter at serveringen er ferdig. Ta med alt du trenger tid til, som rydding, nedpakking og kjøring.',
+                example:
+                  'Velger du 1 time og serveringen slutter kl. 15, kan ingen andre booke matvognen mellom kl. 15 og 16.',
                 label: 'Ryddetid etter',
               },
             ] as const
@@ -238,7 +247,11 @@ export function SettingsForm({
               <span className="flex items-center gap-1">
                 <label htmlFor={`capacity-${item.key}`}>{item.label}</label>
                 {'help' in item && (
-                  <BufferInfo label={item.label} text={item.help} />
+                  <BufferInfo
+                    label={item.label}
+                    text={item.help}
+                    example={item.example}
+                  />
                 )}
               </span>
               {'help' in item ? (
