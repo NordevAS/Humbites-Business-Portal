@@ -20,7 +20,8 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
   --owner-disabled: #e9ebf0;
 
   --owner-danger: #e5484d;
-  --owner-danger-hover: #ffdbdc;
+  --owner-danger-button: #d92d20;
+  --owner-danger-hover: #b42318;
   --owner-danger-soft: #feecee;
   --owner-danger-text: #991b1b;
   --owner-success: #10b981;
@@ -108,9 +109,9 @@ body .owner-portal {
   --label: var(--owner-text);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone]) [data-tone='danger'] {
-  --fill: var(--owner-danger-soft);
+  --fill: var(--owner-danger-button);
   --hover: var(--owner-danger-hover);
-  --label: var(--owner-danger-text);
+  --label: var(--hb-surface);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='success'] {
