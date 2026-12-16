@@ -1675,6 +1675,61 @@ form.capacity-form {
   background: var(--hb-surface);
   line-height: 1.4;
 }
+.capacity-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--hb-control);
+  border-radius: 10px;
+  background: var(--hb-surface);
+  cursor: text;
+}
+.capacity-tags:focus-within {
+  outline: 2px solid var(--hb-focus);
+  outline-offset: 2px;
+}
+.capacity-form .field .capacity-tags input {
+  flex: 1 1 110px;
+  min-width: 0;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 3px;
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+.capacity-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 2px 2px 2px 10px;
+  border-radius: 8px;
+  background: var(--owner-highlight);
+  color: var(--owner-primary-text);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.capacity-tag button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.capacity-tag button:hover {
+  background: var(--owner-highlight-hover);
+}
 .capacity-form fieldset p,
 .capacity-form .service-actions span {
   font-size: 13px;

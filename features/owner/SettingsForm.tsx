@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { ChevronDown, Info } from 'lucide-react';
+import { ChevronDown, Info, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
@@ -19,7 +19,7 @@ const formFor = (initial: Settings | null) => ({
   before: String(initial?.bufferBeforeMinutes ?? 0),
   after: String(initial?.bufferAfterMinutes ?? 0),
   cuisine: initial?.cuisine ?? '',
-  tags: initial?.tags.join(', ') ?? '',
+  tags: { items: initial?.tags ?? [], draft: '' },
   practical: initial?.practicalInfo.join('\n') ?? '',
 });
 function BufferInfo({
@@ -109,6 +109,13 @@ export function SettingsForm({
     setSaved(false);
     setForm((current) => ({ ...current, [key]: value }));
   };
+  const tagInput = useRef<HTMLInputElement>(null);
+  function updateTags(text: string) {
+    const parts = text.split(',');
+    const draft = parts.pop()!.trimStart();
+    const added = parts.map((tag) => tag.trim()).filter(Boolean);
+    field('tags', { items: [...form.tags.items, ...added], draft });
+  }
   function moveCategory(index: number, offset: number) {
     const next = form.faq.slice();
     [next[index], next[index + offset]] = [next[index + offset], next[index]];
@@ -167,10 +174,7 @@ export function SettingsForm({
         bufferBeforeMinutes: Number(form.before),
         bufferAfterMinutes: Number(form.after),
         cuisine: form.cuisine.trim(),
-        tags: form.tags
-          .split(',')
-          .map((x) => x.trim())
-          .filter(Boolean),
+        tags: [...form.tags.items, form.tags.draft.trim()].filter(Boolean),
         faq: form.faq.map(({ category, text }) => ({
           category: category.trim(),
           text: text.trim(),
@@ -289,13 +293,54 @@ export function SettingsForm({
               onChange={(e) => field('cuisine', e.target.value)}
             />
           </label>
-          <label className="field">
-            <span>Stikkord, skilt med komma</span>
-            <input
-              value={form.tags}
-              onChange={(e) => field('tags', e.target.value)}
-            />
-          </label>
+          <div className="field">
+            <span>
+              <label htmlFor="capacity-tags">Stikkord, skilt med komma</label>
+            </span>
+            <div
+              className="capacity-tags"
+              onClick={() => tagInput.current?.focus()}
+            >
+              {form.tags.items.map((tag, index) => (
+                <span className="capacity-tag" key={index}>
+                  <span>{tag}</span>
+                  <button
+                    type="button"
+                    aria-label={`Fjern ${tag}`}
+                    onClick={() =>
+                      field('tags', {
+                        ...form.tags,
+                        items: form.tags.items.filter((_, i) => i !== index),
+                      })
+                    }
+                  >
+                    <X size={14} aria-hidden />
+                  </button>
+                </span>
+              ))}
+              <input
+                id="capacity-tags"
+                ref={tagInput}
+                placeholder={
+                  form.tags.items.length
+                    ? 'Legg til flere'
+                    : 'F.eks. sunt, vegetarisk'
+                }
+                value={form.tags.draft}
+                onChange={(e) => updateTags(e.target.value)}
+                onBlur={() => {
+                  if (form.tags.draft) updateTags(form.tags.draft + ',');
+                }}
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (form.tags.draft) updateTags(form.tags.draft + ',');
+                  }
+                }}
+              />
+            </div>
+          </div>
         </div>
         <label className="field">
           <span>Praktisk informasjon (ett punkt per linje)</span>
