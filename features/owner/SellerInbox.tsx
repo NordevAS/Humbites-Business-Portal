@@ -298,6 +298,7 @@ export function SellerInbox({
               {result && result.pages > 1 && (
                 <footer>
                   <button
+                    data-tone="neutral"
                     className="button"
                     disabled={page === 1}
                     onClick={() => setPage(page - 1)}
@@ -306,6 +307,7 @@ export function SellerInbox({
                   </button>
                   Side {page} av {result.pages}
                   <button
+                    data-tone="neutral"
                     className="button"
                     disabled={page >= result.pages}
                     onClick={() => setPage(page + 1)}
@@ -372,6 +374,7 @@ function Conversation({
     <>
       <header>
         <button
+          data-tone="neutral"
           className="button"
           disabled={busy}
           onClick={() => back(!!history?.closedAt || removed)}
@@ -399,6 +402,7 @@ function Conversation({
           >
             {history.more && (
               <button
+                data-tone="secondary"
                 className="button"
                 disabled={loadingOlder}
                 onClick={older}
@@ -461,18 +465,19 @@ function Conversation({
                     historikk.
                   </p>
                   <button
+                    data-tone="neutral"
                     className="button"
                     disabled={busy}
                     onClick={() => setConfirmHide(false)}
                   >
                     Avbryt
                   </button>
-                  <button className="button" disabled={busy} onClick={hide}>
+                  <button data-tone="danger" className="button" disabled={busy} onClick={hide}>
                     Slett for bedriften
                   </button>
                 </>
               ) : (
-                <button className="button" onClick={() => setConfirmHide(true)}>
+                <button data-tone="danger" className="button" onClick={() => setConfirmHide(true)}>
                   Slett fra innboksen
                 </button>
               )}
@@ -512,6 +517,7 @@ function Conversation({
               />
               {error && <p role="alert">{error}</p>}
               <button
+                data-tone="primary"
                 className="button button-primary"
                 disabled={busy || !text.trim()}
               >

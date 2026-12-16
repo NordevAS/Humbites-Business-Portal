@@ -28,8 +28,8 @@
 .account-page > :is(form, section) {
   margin-top: 20px;
   padding: clamp(16px, 4vw, 30px);
-  border: 1px solid #e4ddd6;
-  background: white;
+  border: 1px solid var(--owner-border);
+  background: var(--hb-surface);
   border-radius: 18px;
 }
 .account-page fieldset {
@@ -55,7 +55,7 @@
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: #ffe589 center/cover;
+  background: var(--owner-highlight) center/cover;
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -80,17 +80,17 @@
 .account-page input:not([hidden]) {
   width: 100%;
   min-width: 0;
-  border: 1px solid #b9aea5;
+  border: 1px solid var(--hb-control);
   border-radius: 9px;
   padding: 12px;
   font-weight: 400;
-  background: white;
+  background: var(--hb-surface);
   color: inherit;
 }
 .account-page button {
   justify-self: start;
-  border: 1px solid #c5b9ad;
-  background: white;
+  border: 1px solid var(--hb-control);
+  background: var(--hb-surface);
   border-radius: 10px;
   font-weight: 600;
   color: inherit;
@@ -99,11 +99,11 @@
   cursor: pointer;
 }
 .account-page button.account-primary {
-  background: #ffdc63;
-  border-color: #ffdc63;
+  background: var(--owner-primary);
+  border-color: var(--owner-primary);
 }
 .account-page button:enabled:hover {
-  background: #fff1bc;
+  background: var(--owner-highlight);
 }
 .account-page button:disabled {
   opacity: 0.55;
@@ -111,14 +111,14 @@
 }
 .account-page p[role] {
   margin: 12px 0 0;
-  color: #22653d;
+  color: var(--owner-success-text);
 }
 .account-page p[role='alert'] {
-  color: #a42e20;
+  color: var(--owner-danger-text);
 }
 .account-provider {
   justify-content: space-between;
-  border-top: 1px solid #ebe4dc;
+  border-top: 1px solid var(--owner-border);
   padding: 16px 0;
 }
 .account-provider:last-child {

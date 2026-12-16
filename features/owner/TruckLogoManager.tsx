@@ -31,10 +31,10 @@ export function TruckLogoManager({ path, logoUrl, onSaved }: { path: string; log
     <p>Logoen vises separat fra hovedbildet og bildegalleriet.</p>
     {error && <p className="service-banner error" role="alert">{error}</p>}
     {notice && <p className="service-banner" role="status">{notice}</p>}
-    {logoUrl ? <div><img src={logoUrl} alt="Bedriftens logo" width="180" height="180" style={{ objectFit: 'contain', borderRadius: 12 }} /><button type="button" className="text-link" disabled={busy} onClick={() => void remove()}>Fjern logo</button></div> : <p>Ingen logo er lastet opp.</p>}
+    {logoUrl ? <div><img src={logoUrl} alt="Bedriftens logo" width="180" height="180" style={{ objectFit: 'contain', borderRadius: 12 }} /><button data-tone="danger" type="button" className="text-link" disabled={busy} onClick={() => void remove()}>Fjern logo</button></div> : <p>Ingen logo er lastet opp.</p>}
     <form className="service-form" onSubmit={(event) => void save(event)}>
       <label className="field"><span>{logoUrl ? 'Bytt logo' : 'Last opp logo'}</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label>
-      <button className="button button-primary" disabled={busy || !file}>{busy ? 'Laster opp …' : 'Lagre logo'}</button>
+      <button data-tone="primary" className="button button-primary" disabled={busy || !file}>{busy ? 'Laster opp …' : 'Lagre logo'}</button>
     </form>
   </section>;
 }

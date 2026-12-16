@@ -418,6 +418,7 @@ function Dashboard({
         title: 'Forkaste endringene?',
         message:
           'Du har endringer som ikke er lagret. Bli her for å lagre, eller forkast dem og gå videre.',
+        tone: 'danger',
         confirmLabel: 'Forkast og gå videre',
       }))
     )
@@ -526,6 +527,7 @@ function Dashboard({
       !(await confirm({
         title: `${verb} «${truckName}»?`,
         message,
+        tone: deleting ? 'danger' : disabling ? 'warning' : 'success',
         confirmLabel: `${verb} matvogn`,
       }))
     )
@@ -564,6 +566,7 @@ function Dashboard({
         title: `Slette «${name}»?`,
         message:
           'Alle matvognene deaktiveres med én gang. Bedriften og matvognene forsvinner fra portalen og slettes permanent etter 30 dager.',
+        tone: 'danger',
         confirmLabel: 'Slett bedrift',
       }))
     )
@@ -630,15 +633,22 @@ function Dashboard({
     if (busy) return;
     const approved = await confirm(
       decision === 'cancel'
-        ? bookingCancellation(
-            document.documentElement.lang,
-            booking.contact.companyName || booking.contact.name,
-            booking.event.date,
-            booking.event.startTime,
-          )
+        ? {
+            tone: 'danger',
+            ...bookingCancellation(
+              document.documentElement.lang,
+              booking.contact.companyName || booking.contact.name,
+              booking.event.date,
+              booking.event.startTime,
+            ),
+          }
         : {
-            title: decision === 'accept' ? 'Godkjenne denne forespørselen?' : 'Avslå denne forespørselen?',
+            title:
+              decision === 'accept'
+                ? 'Godkjenne denne forespørselen?'
+                : 'Avslå denne forespørselen?',
             message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
+            tone: decision === 'accept' ? 'success' : 'danger',
             confirmLabel: decision === 'accept' ? 'Ja, godkjenn' : 'Ja, avslå',
           },
     );
@@ -684,6 +694,7 @@ function Dashboard({
       !(await confirm({
         title: 'Bekreft betalingshandling',
         message: `${labels[kind]} for denne forespørselen.`,
+        tone: kind === 'capture' ? 'success' : 'danger',
         confirmLabel: {
           capture: 'Belast beløpet',
           cancel: 'Frigi beløpet',
@@ -706,6 +717,7 @@ function Dashboard({
   }
   const requestToggle = settings && !routedTruck?.isDraft && (
     <button
+      data-tone={settings.enabled ? 'warning' : 'success'}
       type="button"
       className="request-toggle"
       disabled={
@@ -848,7 +860,7 @@ function Dashboard({
                   </label>
                 </>
               )}
-              <button className="button" disabled={busy}>
+              <button data-tone="primary" className="button" disabled={busy}>
                 {busy
                   ? 'Vent litt …'
                   : resetStep === 'request'
@@ -857,6 +869,7 @@ function Dashboard({
               </button>
               {resetStep === 'confirm' && (
                 <button
+                  data-tone="secondary"
                   type="button"
                   className="partner-reset"
                   disabled={busy}
@@ -952,7 +965,7 @@ function Dashboard({
                     Glemt passord?
                   </Link>
                 )}
-                <button disabled={busy} className="button">
+                <button data-tone="primary" disabled={busy} className="button">
                   {registering
                     ? busy
                       ? 'Oppretter konto …'
@@ -985,6 +998,7 @@ function Dashboard({
     return <AccountSettings appleEnabled={appleEnabled} />;
   const accountButton = (
     <button
+      data-tone="secondary"
       type="button"
       disabled={busy || anyEditorBusy}
       onClick={() => void guard(() => router.push('/account'))}
@@ -1001,7 +1015,7 @@ function Dashboard({
               Humbites
             </Link>
             {accountButton}
-            <button disabled={busy} onClick={() => void logout()}>
+            <button data-tone="neutral" disabled={busy} onClick={() => void logout()}>
               <LogOut size={17} /> Logg ut
             </button>
           </header>
@@ -1042,7 +1056,7 @@ function Dashboard({
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
               ))}
-              <button className="business-add" onClick={openBusinessForm}>
+              <button data-tone="primary" className="business-add" onClick={openBusinessForm}>
                 <Plus size={22} aria-hidden="true" /> Opprett Bedrift
               </button>
             </div>
@@ -1073,6 +1087,7 @@ function Dashboard({
             <BusinessFields key={businessFormKey} error={error} />
             <div className="business-dialog-actions">
               <button
+                data-tone="neutral"
                 className="button"
                 type="button"
                 disabled={busy}
@@ -1084,6 +1099,7 @@ function Dashboard({
                 Avbryt
               </button>
               <button
+                data-tone="primary"
                 type="submit"
                 className="button button-primary"
                 disabled={busy}
@@ -1125,6 +1141,7 @@ function Dashboard({
         <div className="business-home-inner">
           <header className="business-home-header">
             <button
+              data-tone="neutral"
               disabled={busy || anyEditorBusy}
               onClick={() =>
                 void guard(() => {
@@ -1136,6 +1153,7 @@ function Dashboard({
             </button>
             {accountButton}
             <button
+              data-tone="neutral"
               disabled={busy || anyEditorBusy}
               onClick={() => void guard(() => void logout())}
             >
@@ -1204,6 +1222,7 @@ function Dashboard({
                     </button>
                   ))}
                   <button
+                    data-tone="primary"
                     className="business-add"
                     onClick={() => {
                       setNotice('');
@@ -1219,6 +1238,7 @@ function Dashboard({
           {!loading && (
             <footer className="business-delete">
               <button
+                data-tone="danger"
                 type="button"
                 disabled={busy}
                 onClick={() => void deleteBusiness()}
@@ -1347,6 +1367,7 @@ function Dashboard({
                 </div>
                 {!suspended && !deactivated && (
                   <button
+                    data-tone="success"
                     type="button"
                     disabled={truckActionDisabled}
                     onClick={() =>
@@ -1411,6 +1432,7 @@ function Dashboard({
                 <p>{tabTitles[tab].description}</p>
               </div>
               <button
+                data-tone="secondary"
                 className="owner-refresh"
                 disabled={
                   busy || anyEditorBusy || loading || inboxLoading || !base
@@ -1453,6 +1475,7 @@ function Dashboard({
                             : 'Oppdater kalenderen og menyen, så er trucken klar når neste forespørsel kommer.'}
                         </p>
                         <button
+                          data-tone="primary"
                           className="button"
                           onClick={() =>
                             overview.counts.PENDING > 0
@@ -1672,7 +1695,7 @@ function Dashboard({
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
-                        <button type="submit" disabled={busy}>
+                        <button data-tone="primary" type="submit" disabled={busy}>
                           Søk
                         </button>
                       </form>
@@ -1696,6 +1719,7 @@ function Dashboard({
                       </label>
                       {(query || status) && (
                         <button
+                          data-tone="neutral"
                           className="owner-inline-link"
                           disabled={busy}
                           onClick={() => {
@@ -1723,6 +1747,7 @@ function Dashboard({
                       <div role="alert" className="service-banner error">
                         {inboxError}
                         <button
+                          data-tone="secondary"
                           className="owner-inline-link"
                           disabled={busy}
                           onClick={() => void action(refresh)}
@@ -1855,6 +1880,7 @@ function Dashboard({
                               {booking.status === 'PENDING' && (
                                 <>
                                   <button
+                                    data-tone="success"
                                     disabled={busy}
                                     className="button button-primary"
                                     onClick={() =>
@@ -1864,6 +1890,7 @@ function Dashboard({
                                     <Check size={18} /> Godkjenn
                                   </button>
                                   <button
+                                    data-tone="danger"
                                     disabled={busy}
                                     className="button button-secondary"
                                     onClick={() =>
@@ -1878,6 +1905,7 @@ function Dashboard({
                                 booking.status,
                               ) && (
                                 <button
+                                  data-tone="danger"
                                   disabled={busy}
                                   className="owner-inline-link"
                                   onClick={() => void decide(booking, 'cancel')}
@@ -1886,6 +1914,7 @@ function Dashboard({
                                 </button>
                               )}
                               <button
+                                data-tone="secondary"
                                 disabled={busy}
                                 className="owner-payment-link"
                                 onClick={() => void inspectPayment(booking)}
@@ -1899,6 +1928,7 @@ function Dashboard({
                     )}
                     <div className="owner-pagination">
                       <button
+                        data-tone="neutral"
                         aria-label="Forrige side"
                         disabled={busy || inboxLoading || page <= 1}
                         onClick={() => setPage((current) => current - 1)}
@@ -1909,6 +1939,7 @@ function Dashboard({
                         Side {page} av {Math.max(1, totalPages)}
                       </span>
                       <button
+                        data-tone="neutral"
                         disabled={busy || inboxLoading || page >= totalPages}
                         onClick={() => setPage((current) => current + 1)}
                       >
@@ -2015,6 +2046,7 @@ function Dashboard({
                               : 'Skjul matvognen for kundene til du aktiverer den igjen.'}
                           </p>
                           <button
+                            data-tone={deactivated ? 'success' : 'warning'}
                             type="button"
                             className="button"
                             disabled={truckActionDisabled}
@@ -2036,6 +2068,7 @@ function Dashboard({
                           etter 30 dager.
                         </p>
                         <button
+                          data-tone="danger"
                           type="button"
                           disabled={truckActionDisabled}
                           onClick={() => void changeTruckState('delete')}
@@ -2082,6 +2115,7 @@ function Dashboard({
                 </h2>
               </div>
               <button
+                data-tone="neutral"
                 className="owner-inline-link"
                 disabled={busy}
                 onClick={() => setPayment(null)}
@@ -2112,6 +2146,7 @@ function Dashboard({
                 <div className="service-actions">
                   {canCapture(payment.value) && (
                     <button
+                      data-tone="success"
                       disabled={busy}
                       className="button button-primary"
                       onClick={() => void paymentAction('capture')}
@@ -2121,6 +2156,7 @@ function Dashboard({
                   )}
                   {canRelease(payment.value) && (
                     <button
+                      data-tone="danger"
                       disabled={busy}
                       className="button button-secondary"
                       onClick={() => void paymentAction('cancel')}
@@ -2133,6 +2169,7 @@ function Dashboard({
                   {payment.value.capturedMinor >
                     payment.value.refundedMinor && (
                     <button
+                      data-tone="danger"
                       disabled={busy}
                       className="button button-secondary"
                       onClick={() => void paymentAction('refund')}

@@ -316,6 +316,7 @@ export function TruckLocationForm({
               : 'Ingen ulagrede endringer'}
         </span>
         <button
+          data-tone="danger"
           type="button"
           disabled={busy || resolvingLocation || !dirty}
           className="button button-secondary"
@@ -327,6 +328,7 @@ export function TruckLocationForm({
           Forkast
         </button>
         <button
+          data-tone="primary"
           disabled={busy || resolvingLocation || !dirty || !point}
           className="button button-primary"
         >

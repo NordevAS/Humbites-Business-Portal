@@ -92,6 +92,7 @@ export function SettingsForm({
         title: 'Forkaste ulagrede innstillinger?',
         message:
           'Innstillingene går tilbake til sist lagrede verdier. Åpningstidene påvirkes ikke.',
+        tone: 'danger',
         confirmLabel: 'Ja, forkast endringene',
       })
     ) {
@@ -110,6 +111,7 @@ export function SettingsForm({
         title: 'Erstatte nyere innstillinger?',
         message:
           'Innstillingene ble endret mens du redigerte. Vil du lagre dette utkastet? Åpningstider beholdes.',
+        tone: 'warning',
         confirmLabel: 'Ja, lagre utkastet',
       }))
     )
@@ -306,6 +308,7 @@ export function SettingsForm({
                   />
                   <div className="faq-actions">
                     <button
+                      data-tone="neutral"
                       type="button"
                       disabled={!i}
                       onClick={() => moveCategory(i, -1)}
@@ -313,6 +316,7 @@ export function SettingsForm({
                       ↑ Flytt opp
                     </button>
                     <button
+                      data-tone="neutral"
                       type="button"
                       disabled={i === form.faq.length - 1}
                       onClick={() => moveCategory(i, 1)}
@@ -320,6 +324,7 @@ export function SettingsForm({
                       ↓ Flytt ned
                     </button>
                     <button
+                      data-tone="danger"
                       type="button"
                       onClick={() => {
                         setCollapsed((indices) =>
@@ -342,6 +347,7 @@ export function SettingsForm({
           })}
           <div className="faq-actions">
             <button
+              data-tone="secondary"
               type="button"
               onClick={() =>
                 field('faq', [...form.faq, { category: '', text: '' }])
@@ -357,6 +363,7 @@ export function SettingsForm({
           {dirty ? 'Ulagrede endringer' : 'Ingen ulagrede endringer'}
         </span>
         <button
+          data-tone="danger"
           type="button"
           disabled={busy || !dirty}
           className="button button-secondary"
@@ -364,7 +371,7 @@ export function SettingsForm({
         >
           Forkast
         </button>
-        <button disabled={busy || !dirty} className="button button-primary">
+        <button data-tone="primary" disabled={busy || !dirty} className="button button-primary">
           {busy ? 'Lagrer …' : 'Lagre innstillinger'}
         </button>
       </div>

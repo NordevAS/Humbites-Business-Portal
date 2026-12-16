@@ -140,6 +140,7 @@ export function BookingAgenda({
           ))}
         </div>
         <button
+          data-tone="neutral"
           type="button"
           aria-label={'Forrige ' + periodName}
           onClick={() => select(previous)}
@@ -147,6 +148,7 @@ export function BookingAgenda({
           <ChevronLeft size={18} />
         </button>
         <button
+          data-tone="neutral"
           type="button"
           onClick={() => {
             if (selected === today) revealToday(scroll.current);
@@ -156,6 +158,7 @@ export function BookingAgenda({
           I dag
         </button>
         <button
+          data-tone="neutral"
           type="button"
           aria-label={'Neste ' + periodName}
           onClick={() => select(next)}
@@ -166,7 +169,7 @@ export function BookingAgenda({
       {failed ? (
         <p role="alert">
           Kunne ikke hente bookinger.{' '}
-          <button type="button" onClick={reload}>
+          <button data-tone="secondary" type="button" onClick={reload}>
             Prøv igjen
           </button>
         </p>

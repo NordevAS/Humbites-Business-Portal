@@ -34,7 +34,7 @@ export function SocialLogin({
             method="post"
             action={'/api/booking/owner/social/' + provider + '/start'}
           >
-            <button disabled={busy} className="button">
+            <button data-tone="secondary" disabled={busy} className="button">
               <svg
                 width="19"
                 height="19"
@@ -79,7 +79,7 @@ export function ConfirmLink({ provider }: { provider: 'google' | 'apple' }) {
             autoComplete="current-password"
           />
         </label>
-        <button className="button">Koble konto og logg inn</button>
+        <button data-tone="primary" className="button">Koble konto og logg inn</button>
       </form>
       <p className="partner-switch">
         <Link href="/login">Avbryt</Link>

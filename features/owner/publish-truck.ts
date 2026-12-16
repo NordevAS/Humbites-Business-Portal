@@ -9,6 +9,7 @@ export async function publishTruck(
     title: string;
     message: string;
     confirmLabel: string;
+    tone: 'success';
   }) => Promise<boolean>,
 ) {
   const accepted = await confirm({
@@ -17,6 +18,7 @@ export async function publishTruck(
       ? 'Forespørsler slås på nå. Så snart bedriften er godkjent, blir matvognen synlig og kunder kan sende bookingforespørsler. Sjekk priser, meny og åpningstider før du fortsetter.'
       : 'Matvognen blir synlig med én gang, og kunder kan sende bookingforespørsler. Sjekk priser, meny og åpningstider før du fortsetter.',
     confirmLabel: 'Ja, publiser',
+    tone: 'success',
   });
   if (!accepted) return null;
 
