@@ -1819,110 +1819,107 @@ function Dashboard({
                             className="owner-booking-card"
                             key={booking.id}
                           >
-                            <div className="owner-booking-header">
-                              <DateTile date={booking.event.date} />
-                              <div>
-                                <Status value={booking.status} />
-                                <h2>{booking.contact.name}</h2>
-                                <p>
-                                  {dateLabel(booking.event.date)} · kl.{' '}
-                                  {booking.event.startTime}
-                                </p>
-                              </div>
-                              <div className="owner-booking-price">
-                                <strong>
+                            <details className="owner-request">
+                              <summary className="owner-booking-header">
+                                <span className="owner-request-info">
+                                  <strong>{booking.contact.name}</strong>
+                                  <Status value={booking.status} />
+                                  <span>
+                                    {dateLabel(booking.event.date)} · kl.{' '}
+                                    {booking.event.startTime} ·{' '}
+                                    {booking.event.guestCount} gjester
+                                  </span>
+                                </span>
+                                <strong className="owner-booking-price">
                                   {formatNok(booking.quote.totalMinor)}
                                 </strong>
+                                <ChevronRight size={20} />
+                              </summary>
+                              <div className="owner-booking-facts">
+                                <span>
+                                  <MapPin size={18} />
+                                  {booking.event.location.label}
+                                </span>
+                                <span>
+                                  <Users size={18} />
+                                  {booking.event.guestCount} gjester ·{' '}
+                                  {booking.quote.pricingModel === 'rental-v1'
+                                    ? booking.quote.lines.length
+                                    : booking.quote.portionCount}{' '}
+                                  {booking.quote.pricingModel === 'rental-v1'
+                                    ? 'retter valgt'
+                                    : 'porsjoner (tidligere modell)'}
+                                </span>
+                                <span>
+                                  <Clock3 size={18} />
+                                  {booking.event.durationHours} timers servering
+                                </span>
                                 <span>
                                   {booking.quote.pricingModel === 'rental-v1'
                                     ? 'Leiepris inkl. transport/rigg'
                                     : 'Prisgrunnlag (tidligere modell)'}
                                 </span>
                               </div>
-                            </div>
-                            <div className="owner-booking-facts">
-                              <span>
-                                <MapPin size={18} />
-                                {booking.event.location.label}
-                              </span>
-                              <span>
-                                <Users size={18} />
-                                {booking.event.guestCount} gjester ·{' '}
-                                {booking.quote.pricingModel === 'rental-v1'
-                                  ? booking.quote.lines.length
-                                  : booking.quote.portionCount}{' '}
-                                {booking.quote.pricingModel === 'rental-v1'
-                                  ? 'retter valgt'
-                                  : 'porsjoner (tidligere modell)'}
-                              </span>
-                              <span>
-                                <Clock3 size={18} />
-                                {booking.event.durationHours} timers servering
-                              </span>
-                            </div>
-                            <BookingTravelDetails
-                              booking={booking}
-                              home={initialLocation(
-                                trucks.find(
-                                  (item) => String(item.id) === truck,
-                                ),
-                              )}
-                              path={base + '/bookings'}
-                              revision={calendarRevision}
-                            />
-                            <details className="owner-booking-details">
-                              <summary>
-                                Kontakt, meny og referanse{' '}
-                                <ChevronRight size={16} />
-                              </summary>
-                              <div>
-                                <dl>
-                                  <dt>E-post</dt>
-                                  <dd>
-                                    <a href={`mailto:${booking.contact.email}`}>
-                                      {booking.contact.email}
-                                    </a>
-                                  </dd>
-                                  <dt>Telefon</dt>
-                                  <dd>
-                                    <a href={`tel:${booking.contact.phone}`}>
-                                      {booking.contact.phone}
-                                    </a>
-                                  </dd>
-                                  {booking.contact.companyName && (
-                                    <>
-                                      <dt>Bedrift</dt>
-                                      <dd>{booking.contact.companyName}</dd>
-                                    </>
-                                  )}
-                                  <dt>Referanse</dt>
-                                  <dd className="owner-reference">
-                                    {booking.id}
-                                  </dd>
-                                </dl>
-                                <ul>
-                                  {booking.quote.lines.map((line) => (
-                                    <li key={line.itemId}>
-                                      <span>
-                                        {booking.quote.pricingModel ===
-                                        'rental-v1'
-                                          ? line.name
-                                          : `${line.quantity} × ${line.name}`}
-                                      </span>
-                                      {booking.quote.pricingModel !==
-                                        'rental-v1' && (
-                                        <strong>
-                                          {formatNok(line.lineTotalMinor)}
-                                        </strong>
-                                      )}
-                                    </li>
-                                  ))}
-                                </ul>
-                                {booking.event.notes && (
-                                  <p className="owner-booking-note">
-                                    {booking.event.notes}
-                                  </p>
+                              <BookingTravelDetails
+                                booking={booking}
+                                home={initialLocation(
+                                  trucks.find(
+                                    (item) => String(item.id) === truck,
+                                  ),
                                 )}
+                                path={base + '/bookings'}
+                                revision={calendarRevision}
+                              />
+                              <div className="owner-booking-details">
+                                <div>
+                                  <dl>
+                                    <dt>E-post</dt>
+                                    <dd>
+                                      <a href={`mailto:${booking.contact.email}`}>
+                                        {booking.contact.email}
+                                      </a>
+                                    </dd>
+                                    <dt>Telefon</dt>
+                                    <dd>
+                                      <a href={`tel:${booking.contact.phone}`}>
+                                        {booking.contact.phone}
+                                      </a>
+                                    </dd>
+                                    {booking.contact.companyName && (
+                                      <>
+                                        <dt>Bedrift</dt>
+                                        <dd>{booking.contact.companyName}</dd>
+                                      </>
+                                    )}
+                                    <dt>Referanse</dt>
+                                    <dd className="owner-reference">
+                                      {booking.id}
+                                    </dd>
+                                  </dl>
+                                  <ul>
+                                    {booking.quote.lines.map((line) => (
+                                      <li key={line.itemId}>
+                                        <span>
+                                          {booking.quote.pricingModel ===
+                                          'rental-v1'
+                                            ? line.name
+                                            : `${line.quantity} × ${line.name}`}
+                                        </span>
+                                        {booking.quote.pricingModel !==
+                                          'rental-v1' && (
+                                          <strong>
+                                            {formatNok(line.lineTotalMinor)}
+                                          </strong>
+                                        )}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                  {booking.event.notes && (
+                                    <p className="owner-booking-note">
+                                      {booking.event.notes}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                             </details>
                             <div className="owner-booking-actions">

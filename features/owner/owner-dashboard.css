@@ -709,54 +709,53 @@
 }
 .owner-booking-list {
   display: grid;
-  gap: 22px;
+  gap: 12px;
 }
 .owner-booking-card {
+  min-width: 0;
   border: 1px solid var(--hb-control);
   border-radius: 13px;
   background: var(--hb-surface);
-  padding: 24px;
+  padding: 0 18px 14px;
 }
 .owner-booking-header {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
 }
-.owner-booking-header > div:nth-child(2) {
+.owner-booking-header::-webkit-details-marker {
+  display: none;
+}
+.owner-request[open] > summary > svg {
+  transform: rotate(90deg);
+}
+.owner-request-info {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
   min-width: 0;
-}
-.owner-booking-header h2 {
-  font-size: 25px;
-  letter-spacing: -0.04em;
-  margin: 8px 0 5px;
   overflow-wrap: anywhere;
 }
-.owner-booking-header p {
+.owner-request-info strong,
+.owner-booking-price {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.owner-request-info > span:last-child {
+  flex-basis: 100%;
   font-size: 13px;
   color: var(--owner-muted);
-  margin: 0;
-}
-.owner-booking-price {
-  text-align: right;
-}
-.owner-booking-price strong {
-  display: block;
-  font-family: 'Arial Black', Arial, sans-serif;
-  font-size: 25px;
-  letter-spacing: -0.055em;
-}
-.owner-booking-price span {
-  display: block;
-  font-size: 10px;
-  color: var(--owner-muted);
-  margin-top: 3px;
 }
 .owner-booking-facts {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 23px;
-  margin-block: 23px 20px;
+  margin: 0 0 16px;
   border-top: 1px solid var(--owner-border);
   padding-top: 17px;
 }
@@ -841,7 +840,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
-  padding-top: 18px;
+}
+.owner-request[open] + .owner-booking-actions {
+  padding-top: 14px;
 }
 .owner-booking-actions .button {
   min-height: 42px;
@@ -1206,30 +1207,19 @@
     font-size: 11px;
   }
   .owner-booking-card {
-    padding: 18px;
+    padding: 0 14px 12px;
   }
   .owner-booking-header {
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
   }
-  .owner-booking-header h2 {
-    font-size: 23px;
+  .owner-booking-header > svg {
+    grid-column: 2;
+    grid-row: 1 / 3;
   }
   .owner-booking-price {
-    flex-basis: 100%;
-    text-align: left;
-    margin-top: 6px;
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .owner-booking-price strong {
-    font-size: 24px;
-    white-space: nowrap;
-  }
-  .owner-booking-price span {
-    font-size: 10px;
-    max-width: 135px;
+    font-size: 16px;
   }
   .owner-booking-facts {
     display: grid;
