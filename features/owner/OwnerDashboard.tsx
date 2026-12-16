@@ -924,6 +924,8 @@ function Dashboard({
         : truck
           ? translate('Henter truckens opplysninger …')
           : translate('Henter matvogner …'),
+    // Play the exit on entry even when the session already has the business list.
+    pathname === businessUrl(),
   );
   if (checking || (loader && !user))
     return (
@@ -1184,7 +1186,8 @@ function Dashboard({
   if (!selectedBusiness) {
     return (
       <main id="main" className="owner-portal business-home">
-        <div className="business-home-inner">
+        {loader}
+        <div className="business-home-inner" hidden={!!loader}>
           <header className="business-home-header">
             <Link href={businessUrl()} className="owner-wordmark">
               Humbites
@@ -1203,51 +1206,46 @@ function Dashboard({
             </p>
           )}
           {notices}
-          {loader ?? (
-            <div className="business-grid">
-              {businesses.map((item) => (
-                <button key={item.id} onClick={() => selectBusiness(item)}>
-                  <Building2 size={24} aria-hidden="true" />
-                  <span className="business-details">
-                    <strong>
-                      {item.name ??
-                        item.businessName ??
-                        translate('Bedrift {0}', item.id)}
-                    </strong>
-                    <span>
-                      {translate('Org.nr.')}{' '}
-                      {item.organizationNumber?.replace(
-                        /^(\d{3})(\d{3})(\d{3})$/,
-                        '$1 $2 $3',
-                      ) ?? '–'}
-                    </span>
-                    <span>
-                      {item.foodtruckCount === 1
-                        ? translate('1 matvogn')
-                        : translate(
-                            '{0} matvogner',
-                            item.foodtruckCount ?? '–',
-                          )}
-                    </span>
-                    {item.approvedAt === null && (
-                      <span className="business-approval">
-                        {translate('Venter på godkjenning')}
-                      </span>
-                    )}
+          <div className="business-grid">
+            {businesses.map((item) => (
+              <button key={item.id} onClick={() => selectBusiness(item)}>
+                <Building2 size={24} aria-hidden="true" />
+                <span className="business-details">
+                  <strong>
+                    {item.name ??
+                      item.businessName ??
+                      translate('Bedrift {0}', item.id)}
+                  </strong>
+                  <span>
+                    {translate('Org.nr.')}{' '}
+                    {item.organizationNumber?.replace(
+                      /^(\d{3})(\d{3})(\d{3})$/,
+                      '$1 $2 $3',
+                    ) ?? '–'}
                   </span>
-                  <ArrowRight size={20} aria-hidden="true" />
-                </button>
-              ))}
-              <button
-                data-tone="primary"
-                className="business-add"
-                onClick={openBusinessForm}
-              >
-                <Plus size={22} aria-hidden="true" />{' '}
-                {translate('Opprett Bedrift')}
+                  <span>
+                    {item.foodtruckCount === 1
+                      ? translate('1 matvogn')
+                      : translate('{0} matvogner', item.foodtruckCount ?? '–')}
+                  </span>
+                  {item.approvedAt === null && (
+                    <span className="business-approval">
+                      {translate('Venter på godkjenning')}
+                    </span>
+                  )}
+                </span>
+                <ArrowRight size={20} aria-hidden="true" />
               </button>
-            </div>
-          )}
+            ))}
+            <button
+              data-tone="primary"
+              className="business-add"
+              onClick={openBusinessForm}
+            >
+              <Plus size={22} aria-hidden="true" />{' '}
+              {translate('Opprett Bedrift')}
+            </button>
+          </div>
         </div>
         <dialog
           className="business-dialog"

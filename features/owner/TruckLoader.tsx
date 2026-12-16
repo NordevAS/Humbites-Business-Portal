@@ -2,9 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { FoodTruckIllustration } from '@/components/FoodTruckIllustration';
 import styles from './TruckLoader.module.css';
 
-export function useTruckLoader(loading: boolean, message: string) {
+export function useTruckLoader(
+  loading: boolean,
+  message: string,
+  playOnMount = false,
+) {
   const truck = useRef<SVGSVGElement>(null);
-  const [finished, setFinished] = useState(!loading);
+  const [finished, setFinished] = useState(!loading && !playOnMount);
 
   if (loading && finished) setFinished(false);
 
