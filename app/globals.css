@@ -260,7 +260,7 @@ textarea:focus-visible {
   align-items: center;
   font-size: 29px;
   font-weight: 800;
-  letter-spacing: -1.6px;
+  letter-spacing: normal;
   line-height: 1;
   color: var(--ink);
 }

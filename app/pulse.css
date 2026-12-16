@@ -80,7 +80,7 @@ h3 {
   font-family: var(--hb-font);
   font-size: 34px;
   font-weight: 900;
-  letter-spacing: -2px;
+  letter-spacing: normal;
   position: relative;
 }
 .pulse-brand-star {
@@ -1586,7 +1586,7 @@ h3 {
   }
   .pulse-header .wordmark {
     font-size: 31px;
-    letter-spacing: -1.9px;
+    letter-spacing: normal;
   }
   .pulse-brand-star {
     font-size: 26px;
