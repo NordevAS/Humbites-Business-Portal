@@ -18,7 +18,13 @@ import {
 } from './booking-statistics';
 import styles from './BookingStatistics.module.css';
 
-export function BookingStatistics({ base }: { base: string }) {
+export function BookingStatistics({
+  base,
+  revision,
+}: {
+  base: string;
+  revision: number;
+}) {
   const [rows, setRows] =
     useState<Awaited<ReturnType<typeof loadStatistics>>>();
   const [error, setError] = useState('');
@@ -28,14 +34,17 @@ export function BookingStatistics({ base }: { base: string }) {
     const { signal } = controller;
     loadStatistics(base, signal).then(
       (result) => {
-        if (!signal.aborted) setRows(result);
+        if (!signal.aborted) {
+          setError('');
+          setRows(result);
+        }
       },
       (reason) => {
         if (!signal.aborted) setError(errorMessage(reason));
       },
     );
     return () => controller.abort();
-  }, [base, attempt]);
+  }, [base, attempt, revision]);
 
   if (error)
     return (
@@ -61,7 +70,7 @@ function Dashboard({
 }: {
   entries: Awaited<ReturnType<typeof loadStatistics>>;
 }) {
-  const [days, setDays] = useState(30);
+  const [days, setDays] = useState(0);
 
   const stats = useMemo(
     () => bookingStatistics(entries, days),
@@ -171,16 +180,13 @@ function Dashboard({
             </AreaChart>
           </ResponsiveContainer>
         )}
-      </section>{' '}
+      </section>
       <div className={styles.metrics}>
         {[
-          ['Forespørsler', total],
+          ['Godkjente bookinger', counts.ACCEPTED],
+          ['Kommende', stats.upcoming],
           ['Gjennomført', completed],
           ['Gjester', guests],
-          [
-            'Gjester per oppdrag',
-            completed ? Math.round(guests / completed) : '–',
-          ],
         ].map(([label, value]) => (
           <div key={label}>
             <span>{label}</span>
@@ -189,13 +195,13 @@ function Dashboard({
         ))}
       </div>
       <small>
-        Gjennomførte oppdrag er godkjente bookinger med planlagt sluttid i
-        perioden som har passert.
+        Godkjente og kommende bookinger følger datoen forespørselen ble
+        opprettet. Gjennomførte oppdrag og gjester følger planlagt sluttid i
+        perioden og telles først når oppdraget er avsluttet.
       </small>
       <div className={styles.grid}>
-        {' '}
         <section>
-          <h2>Forespørsler</h2>
+          <h2>Forespørsler ({total})</h2>
           <small>Dagens status for forespørsler opprettet i perioden.</small>
           <div className={styles.status}>
             <div
@@ -221,6 +227,9 @@ function Dashboard({
         </section>
         <section>
           <h2>Mest populære retter</h2>
+          {completed > 0 && (
+            <p>{Math.round(guests / completed)} gjester per oppdrag i snitt</p>
+          )}
           <small>Antall gjennomførte oppdrag der retten ble valgt.</small>
           {!dishes.length && <p>Ingen registrerte retter i perioden.</p>}
           {dishes.map(({ name, count }, index) => (

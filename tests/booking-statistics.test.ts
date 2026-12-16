@@ -39,6 +39,7 @@ const dish = { itemId: '1', name: 'Taco' };
 const sample = {
   status: 'ACCEPTED' as const,
   createdAt: '2026-01-01T00:00Z',
+  startsAt: '2026-03-30T08:00Z',
   endsAt: '2026-03-30T09:00Z',
   payouts: [{ paidAt: '2026-03-30T09:30Z', amountMinor: 15000 }],
   guests: 4,
@@ -110,7 +111,7 @@ test('missing settlement data differs from confirmed zero payouts', () => {
   );
 });
 
-test('loads all statuses once across pages without demo rows or base fees', async (t) => {
+test('loads all statuses once across pages without demo payouts or base fees', async (t) => {
   const row = {
     ...sample,
     id: 'a',
@@ -134,8 +135,22 @@ test('loads all statuses once across pages without demo rows or base fees', asyn
   const rows = await loadStatistics('owner/test', new AbortController().signal);
   assert.deepEqual(
     rows.map((r) => r.status),
-    ['ACCEPTED', 'CANCELLED'],
+    ['ACCEPTED', 'CANCELLED', 'ACCEPTED'],
   );
   assert.deepEqual(rows[0].dishes, [dish]);
   assert.deepEqual(rows[0].payouts, sample.payouts);
+  assert.equal(rows[2].payouts, undefined);
+});
+
+test('all time includes older requests for future jobs without counting them as completed or paid', () => {
+  const future = { ...sample, payouts: undefined };
+  const stats = bookingStatistics(
+    [future, future, { ...future, status: 'DECLINED' }],
+    0,
+    new Date('2026-03-01'),
+  );
+  assert.equal(stats.counts.ACCEPTED, 2);
+  assert.equal(stats.upcoming, 2);
+  assert.equal(stats.completed, 0);
+  assert.equal(stats.paidMinor, null);
 });

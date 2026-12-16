@@ -312,6 +312,7 @@ function Dashboard({
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
   const inboxHandle = useRef<InboxHandle>(null);
+  const [statisticsRevision, setStatisticsRevision] = useState(0);
   const [calendarRevision, setCalendarRevision] = useState(0);
   const actionRunning = useRef(false);
   const [payment, setPayment] = useState<{
@@ -421,6 +422,7 @@ function Dashboard({
       setMessageRefresh((value) => value + 1);
       return;
     }
+    if (tab === 'statistics') setStatisticsRevision((value) => value + 1);
     await Promise.all([loadCore(), loadInbox()]);
     setInboxError('');
   }
@@ -475,6 +477,9 @@ function Dashboard({
     setMobileMenuOpen(false);
     if (next === tab) return;
     void guard(() => {
+      if (next === 'overview') {
+        void loadCore().catch((e) => setError(errorMessage(e)));
+      }
       setTab(next);
       setPayment(null);
       setNotice('');
@@ -2020,7 +2025,7 @@ function Dashboard({
                   />
                 )}
                 {tab === 'statistics' && (
-                  <BookingStatistics key={base} base={base} />
+                  <BookingStatistics key={base} base={base} revision={statisticsRevision} />
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda

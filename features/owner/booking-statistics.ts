@@ -10,7 +10,10 @@ export const periods = [
   { label: 'Alt', days: 0 },
 ] as const;
 
-type Entry = Pick<BookingRecord, 'status' | 'createdAt' | 'endsAt'> & {
+type Entry = Pick<
+  BookingRecord,
+  'status' | 'createdAt' | 'startsAt' | 'endsAt'
+> & {
   payouts?: BookingRecord['payouts'];
   guests: number;
   dishes: { itemId: string; name: string }[];
@@ -28,12 +31,20 @@ export function bookingStatistics(
   const payments = [];
   let available = false;
   let missingHistory = false;
+  let upcoming = 0;
   let completed = 0;
   let amount = 0,
     guests = 0;
   for (const entry of entries) {
     const created = osloTime(new Date(entry.createdAt)).date;
-    if (created >= first && created <= today) counts[entry.status]++;
+    if (created >= first && created <= today) {
+      counts[entry.status]++;
+      if (
+        entry.status === 'ACCEPTED' &&
+        Date.parse(entry.startsAt) > now.getTime()
+      )
+        upcoming++;
+    }
     const end = new Date(entry.endsAt);
     if (entry.status !== 'ACCEPTED' || !(end <= now)) continue;
     if (entry.payouts) available = true;
@@ -96,6 +107,7 @@ export function bookingStatistics(
     partialHistory: available && missingHistory,
     paidMinor: available ? amount : null,
     guests,
+    upcoming,
     completed,
     trend: available ? trend : [],
     dishes: [...dishes.values()]
@@ -115,17 +127,18 @@ export async function loadStatistics(base: string, signal: AbortSignal) {
       id,
       status,
       createdAt,
+      startsAt,
       endsAt,
       quote,
       event,
       payouts,
     } of result.data) {
-      if (quote.isDemo) continue;
       entries.set(id, {
         status,
         createdAt,
+        startsAt,
         endsAt,
-        payouts,
+        payouts: quote.isDemo ? undefined : payouts,
         guests: event.guestCount,
         dishes: quote.lines
           .filter((line) => line.itemId !== 'menu-base')
