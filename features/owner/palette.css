@@ -1,48 +1,51 @@
 /* Shared by the owner pages and their portalled dialogs and popovers. */
 body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration]) {
   --owner-nav: #1e2724;
-  --owner-nav-text: #ffffff;
-  --owner-nav-muted: #d5dfda;
-  --owner-nav-hover: #293630;
-  --owner-nav-active: #3d5149;
-  --owner-nav-line: #36433d;
-  --owner-dashboard: #f5f6f4;
+  --owner-nav-text: #d8e0db;
+  --owner-nav-muted: #d8e0db;
+  --owner-nav-hover: #303d36;
+  --owner-nav-active: #43554b;
+  --owner-nav-line: #43554b;
+  --owner-dashboard: #f5f7f5;
 
-  --owner-primary: #52734d;
-  --owner-primary-button: #3d5149;
-  --owner-primary-hover: #293d32;
-  --owner-primary-text: #293d32;
-  --owner-highlight: #dde5d5;
-  --owner-highlight-hover: #cad9c1;
-  --owner-secondary: #dde5d5;
-  --owner-secondary-hover: #cad9c1;
-  --owner-secondary-text: #293d32;
-  --owner-neutral: #f7f6f0;
-  --owner-neutral-hover: #dde5d5;
-  --owner-disabled: #e6eae1;
+  --owner-primary: #4d6b5b;
+  --owner-primary-button: #4d6b5b;
+  --owner-primary-hover: #3d5648;
+  --owner-primary-text: #4d6b5b;
+  --owner-highlight: #e5ede8;
+  --owner-highlight-hover: #d8e0db;
+  --owner-secondary: #e5ede8;
+  --owner-secondary-hover: #d8e0db;
+  --owner-secondary-text: #3d5648;
+  --owner-neutral: #64748b;
+  --owner-neutral-soft: #f1f5f9;
+  --owner-neutral-hover: #e5e7eb;
+  --owner-disabled: #e5e7eb;
 
-  --owner-danger: #e5484d;
-  --owner-danger-hover: #ffdbdc;
-  --owner-danger-soft: #feecee;
+  --owner-danger: #dc2626;
+  --owner-danger-hover: #fecaca;
+  --owner-danger-soft: #fee2e2;
   --owner-danger-text: #991b1b;
-  --owner-success: #52734d;
-  --owner-success-hover: #cad9c1;
-  --owner-success-soft: #dde5d5;
-  --owner-success-text: #293d32;
-  --owner-warning: #f5b731;
-  --owner-warning-hover: #ffedbe;
-  --owner-warning-soft: #fff7e1;
-  --owner-warning-text: #854d0e;
+  --owner-success: #15803d;
+  --owner-success-hover: #bbf7d0;
+  --owner-success-soft: #dcfce7;
+  --owner-success-text: #166534;
+  --owner-warning: #b45309;
+  --owner-warning-hover: #fde68a;
+  --owner-warning-soft: #fef3c7;
+  --owner-warning-text: #92400e;
+  --owner-info: #42658a;
+  --owner-info-soft: #e3edf6;
 
-  --owner-text: #354d3e;
-  --owner-shadow: #293d321c;
-  --hb-ink: #293d32;
-  --hb-muted: #58695c;
-  --hb-control: #74866f;
-  --hb-line: #dde5d5;
-  --hb-cream: #f7f6f0;
+  --owner-text: #202420;
+  --owner-shadow: #222b271c;
+  --hb-ink: #202420;
+  --hb-muted: #69736c;
+  --hb-control: var(--owner-neutral);
+  --hb-line: #d8e0db;
+  --hb-cream: #f5f7f5;
   --hb-surface: #ffffff;
-  --hb-focus: #52734d;
+  --hb-focus: #4d6b5b;
   --owner-border: var(--hb-line);
   --owner-muted: var(--hb-muted);
 
@@ -50,10 +53,10 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --hb-red: var(--owner-primary);
   --hb-red-hover: var(--owner-primary-hover);
   --hb-yellow: var(--owner-warning);
-  --hb-warm: var(--owner-neutral);
+  --hb-warm: var(--owner-neutral-soft);
   --canvas: var(--hb-cream);
   --surface: var(--hb-surface);
-  --surface-warm: var(--owner-neutral);
+  --surface-warm: var(--owner-neutral-soft);
   --ink: var(--hb-ink);
   --muted: var(--owner-muted);
   --brand: var(--owner-primary);
@@ -62,18 +65,6 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --line: var(--owner-border);
   --control-line: var(--hb-control);
   --focus: var(--hb-focus);
-}
-
-/* Keep capacity form text neutral, including its portalled panels. */
-body :is(.owner-portal .capacity-form, .capacity-info-panel, [data-owner-duration]) {
-  --hb-ink: #1f202b;
-  --hb-muted: #686d7d;
-  --owner-text: #454856;
-  --owner-muted: var(--hb-muted);
-  --owner-secondary-text: #393e4a;
-  --muted: var(--hb-muted);
-  --ink: var(--hb-ink);
-  color: var(--hb-ink);
 }
 
 .owner-portal .capacity-form input::placeholder {
@@ -121,7 +112,7 @@ body .owner-portal {
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='neutral'] {
-  --fill: var(--owner-neutral);
+  --fill: var(--owner-neutral-soft);
   --hover: var(--owner-neutral-hover);
   --label: var(--owner-text);
 }
@@ -218,7 +209,7 @@ body .owner-portal .service-banner.error,
   color: var(--hb-ink);
 }
 .confirmation-dialog[data-owner-tone] .confirmation-close {
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   color: var(--hb-ink);
 }
 .confirmation-dialog[data-owner-tone] .confirmation-close:hover {

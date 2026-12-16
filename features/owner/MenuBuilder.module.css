@@ -280,7 +280,7 @@
   border-color: var(--hb-control);
 }
 .hiddenBadge {
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   color: var(--owner-text);
   padding: 4px 10px;
   border-radius: 20px;

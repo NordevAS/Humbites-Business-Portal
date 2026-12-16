@@ -322,7 +322,7 @@
   align-items: center;
   border: 1px solid var(--owner-border);
   border-radius: 10px;
-  background: var(--hb-surface);
+  background: var(--owner-highlight);
   color: var(--hb-ink);
   padding: 24px;
 }
@@ -334,7 +334,7 @@
 }
 .owner-welcome p {
   font-size: 14px;
-  color: var(--owner-muted);
+  color: var(--owner-secondary-text);
 }
 .owner-welcome .button {
   background: var(--owner-primary-button);
@@ -575,7 +575,7 @@
   font-weight: 700;
   line-height: 1.5;
   padding: 4px 8px;
-  background: var(--owner-neutral);
+  background: var(--owner-neutral-soft);
   border-radius: 6px;
   white-space: nowrap;
 }
@@ -1675,10 +1675,10 @@ span.truck-badge {
   box-shadow: 0 8px 30px var(--owner-shadow);
 }
 .capacity-info-example {
-  border-left: 3px solid var(--owner-primary);
+  border-left: 3px solid var(--owner-info);
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--hb-surface);
+  background: var(--owner-info-soft);
   color: var(--hb-ink);
 }
 .capacity-form .field > :is(input, textarea, button, .capacity-tags) {
@@ -2103,7 +2103,7 @@ span.truck-badge {
   gap: 16px;
   margin: 24px 0 32px;
   padding: 18px 20px;
-  background: color-mix(in srgb, var(--owner-warning) 18%, transparent);
+  background: var(--owner-warning-soft);
   border: 1px solid color-mix(in srgb, var(--owner-warning) 32%, transparent);
   border-radius: 12px;
 }
