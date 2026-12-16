@@ -42,7 +42,7 @@
   color: var(--hb-ink);
 }
 .seller-inbox .button-primary {
-  color: white;
+  color: var(--hb-ink);
 }
 .seller-inbox .button:not(.button-primary):enabled:hover,
 .seller-row:hover {
@@ -57,7 +57,7 @@
   color: var(--owner-muted);
 }
 .seller-row b {
-  color: var(--hb-red);
+  color: var(--owner-primary-text);
   font-size: 12px;
   justify-self: end;
   padding: 3px 8px;
@@ -89,8 +89,8 @@
   text-align: right;
 }
 .seller-feed [data-mine='true'] p {
-  background: var(--hb-red);
-  color: white;
+  background: var(--owner-primary);
+  color: var(--hb-ink);
   border-radius: 16px 16px 3px 16px;
   text-align: left;
 }
@@ -120,7 +120,7 @@
   outline-offset: 2px;
 }
 .seller-inbox [role='alert'] {
-  color: #a12816;
+  color: var(--owner-danger-text);
 }
 .seller-feed > div:has(.customer-avatar) {
   position: relative;
@@ -149,11 +149,11 @@
   padding: 18px;
   color: var(--hb-ink);
   background: var(--hb-surface);
-  box-shadow: 0 6px 30px rgb(20 30 45 / 14%);
+  box-shadow: 0 6px 30px color-mix(in srgb, var(--hb-ink) 14%, transparent);
   cursor: pointer;
 }
 .chat-toast strong {
-  color: var(--hb-red);
+  color: var(--owner-primary-text);
 }
 .chat-toast > * {
   text-overflow: ellipsis;
@@ -162,8 +162,8 @@
 }
 .chat-count {
   padding: 2px 7px;
-  background: var(--hb-red);
-  color: white;
+  background: var(--owner-primary);
+  color: var(--hb-ink);
   border-radius: 999px;
   font-size: 12px;
 }
@@ -189,7 +189,7 @@
 .chat-settings:hover,
 .chat-settings[data-state='open'] {
   background: var(--owner-highlight);
-  color: var(--hb-red);
+  color: var(--owner-primary-text);
 }
 @container (max-width: 460px) {
   .chat-settings span {
@@ -203,7 +203,7 @@
   border-radius: 12px;
   background: var(--hb-surface);
   color: var(--hb-ink);
-  box-shadow: 0 8px 24px rgb(20 30 45 / 14%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--hb-ink) 14%, transparent);
   font-size: 14px;
   z-index: 10;
 }
@@ -219,7 +219,7 @@
 }
 .chat-alerts label input[type='checkbox'] {
   appearance: auto;
-  accent-color: var(--hb-red);
+  accent-color: var(--owner-primary);
   width: 16px;
   height: 16px;
   min-height: 0;
@@ -245,7 +245,7 @@
 }
 .chat-tabs button:hover,
 .chat-tabs button[aria-selected='true'] {
-  color: var(--hb-red);
+  color: var(--owner-primary-text);
 }
 .chat-tabs button[aria-selected='true'] {
   border-bottom-color: currentColor;
@@ -284,7 +284,7 @@
   font-size: 17px;
 }
 .chat-booking b {
-  color: var(--hb-red);
+  color: var(--owner-primary-text);
   justify-self: start;
   background: var(--owner-highlight);
   font-size: 12px;

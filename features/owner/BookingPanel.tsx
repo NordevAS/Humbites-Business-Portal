@@ -64,7 +64,7 @@ export function BookingPanel({
     >
       <div className="agenda-panel-top">
         <Status value={status} />
-        <button type="button" aria-label="Lukk bookingdetaljer" onClick={close}>
+        <button data-tone="neutral" type="button" aria-label="Lukk bookingdetaljer" onClick={close}>
           <X size={18} />
         </button>
       </div>
@@ -113,6 +113,7 @@ export function BookingPanel({
         <div className="agenda-panel-actions">
           {threadId && (
             <button
+              data-tone="secondary"
               type="button"
               className="agenda-primary"
               disabled={busy}
@@ -170,6 +171,7 @@ export function BookingPanel({
           </div>
         </details>
         <button
+          data-tone="secondary"
           type="button"
           disabled={busy}
           onClick={() => void inspectPayment(booking)}
@@ -183,6 +185,7 @@ export function BookingPanel({
         {status === 'PENDING' && (
           <>
             <button
+              data-tone="success"
               type="button"
               disabled={busy}
               className="agenda-primary"
@@ -191,6 +194,7 @@ export function BookingPanel({
               Godkjenn
             </button>
             <button
+              data-tone="danger"
               type="button"
               disabled={busy}
               onClick={() => void decide(booking, 'decline')}
@@ -201,6 +205,7 @@ export function BookingPanel({
         )}
         {(status === 'PENDING' || status === 'ACCEPTED') && (
           <button
+            data-tone="danger"
             type="button"
             disabled={busy}
             className="agenda-cancel"

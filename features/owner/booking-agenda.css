@@ -134,8 +134,8 @@
   border-radius: 12px;
 }
 .agenda-day[aria-current='date'] strong {
-  background: var(--hb-red);
-  color: white;
+  background: var(--owner-primary);
+  color: var(--hb-ink);
 }
 .agenda-ruler {
   left: 0;
@@ -168,8 +168,8 @@
   border: 1px solid var(--hb-surface);
   scroll-margin: 56px 0 0 64px;
   min-height: 3px;
-  --accent: color-mix(in srgb, var(--customer-color) 48%, #101820);
-  background: color-mix(in srgb, var(--customer-color) 18%, white);
+  --accent: color-mix(in srgb, var(--customer-color) 48%, var(--hb-ink));
+  background: color-mix(in srgb, var(--customer-color) 18%, var(--hb-surface));
   box-shadow: inset 4px 0 var(--customer-color);
   border-radius: var(--hb-radius);
   text-align: left;
@@ -239,8 +239,8 @@
   height: 32px;
 }
 .booking-agenda .agenda-switch button[aria-pressed='true'] {
-  background: var(--hb-red);
-  color: white;
+  background: var(--owner-primary);
+  color: var(--hb-ink);
 }
 @container (width < 480px) {
   .booking-agenda header label {
@@ -321,8 +321,8 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  background: color-mix(in srgb, var(--identity) 15%, white);
-  color: color-mix(in srgb, var(--identity) 42%, #16181b);
+  background: color-mix(in srgb, var(--identity) 15%, var(--hb-surface));
+  color: color-mix(in srgb, var(--identity) 42%, var(--hb-ink));
 }
 .agenda-panel h3 {
   margin: 0;
@@ -376,14 +376,14 @@
   margin-top: 3px;
 }
 .agenda-panel-actions button.agenda-primary {
-  background: var(--hb-red);
-  color: white;
+  background: var(--owner-primary);
+  color: var(--hb-ink);
   border-color: transparent;
 }
 .agenda-panel-actions button.agenda-cancel {
   flex-basis: 100%;
-  background: #fff5f3;
-  color: #a33222;
+  background: var(--owner-danger-soft);
+  color: var(--owner-danger-text);
   border-color: transparent;
 }
 .agenda-panel :disabled {

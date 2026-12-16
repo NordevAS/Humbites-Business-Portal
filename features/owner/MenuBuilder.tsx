@@ -132,6 +132,7 @@ export function MenuBuilder({
               (await confirm({
                 title: 'Forkaste endringene?',
                 message: 'Endringer i valggruppen går tapt.',
+                tone: 'danger',
                 confirmLabel: 'Forkast',
               }))
             )
@@ -202,6 +203,7 @@ export function MenuBuilder({
           <PricingExample price={price} minimum={minimum} plan={plan} />
           <div className={s.actions}>
             <button
+              data-tone="primary"
               className={s.primary}
               disabled={!priceChanged && !fixedFeeMinor}
               onClick={() => persist(groups)}
@@ -210,6 +212,7 @@ export function MenuBuilder({
             </button>
             {priceChanged && (
               <button
+                data-tone="neutral"
                 onClick={() => {
                   setPrice(kroner(plan.basePriceMinor));
                   setMinimum(savedMinimum);
@@ -230,10 +233,10 @@ export function MenuBuilder({
               Valggrupper <span className={s.count}>{groups.length}</span>
             </h2>
             <div className={s.actions}>
-              <button className={s.primary} onClick={() => edit(groups.length)}>
+              <button data-tone="primary" className={s.primary} onClick={() => edit(groups.length)}>
                 <Plus size={17} /> Opprett valggruppe
               </button>
-              <button aria-expanded={show} onClick={() => setShow(!show)}>
+              <button data-tone="secondary" aria-expanded={show} onClick={() => setShow(!show)}>
                 <Eye size={17} />{' '}
                 {show ? 'Lukk forhåndsvisning' : 'Prøv menyen'}
               </button>
@@ -322,12 +325,14 @@ export function MenuBuilder({
                 </details>
                 <div className={s.actions}>
                   <button
+                    data-tone="secondary"
                     onClick={() => edit(i)}
                     aria-label={'Rediger ' + g.name}
                   >
                     <Pencil size={16} /> Rediger
                   </button>
                   <button
+                    data-tone="secondary"
                     aria-label={'Dupliser ' + g.name}
                     onClick={() => {
                       const next = groups.slice();
@@ -342,6 +347,7 @@ export function MenuBuilder({
                     Dupliser
                   </button>
                   <button
+                    data-tone={g.enabled === false ? 'success' : 'warning'}
                     type="button"
                     aria-label={
                       (g.enabled === false ? 'Aktiver ' : 'Deaktiver ') + g.name
@@ -365,6 +371,7 @@ export function MenuBuilder({
                     )}
                   </button>
                   <button
+                    data-tone="danger"
                     className={s.deleteGroup}
                     aria-label={'Slett ' + g.name}
                     onClick={async () => {
@@ -374,6 +381,7 @@ export function MenuBuilder({
                           message:
                             g.name +
                             ' og alle alternativene i gruppen fjernes.',
+                          tone: 'danger',
                           confirmLabel: 'Slett',
                         })
                       )
@@ -497,7 +505,7 @@ function MenuPreview({
               );
             })}
             {g.type === 'single' && !g.min && (
-              <button onClick={() => choose(0, 0)}>Fjern valg</button>
+              <button data-tone="neutral" onClick={() => choose(0, 0)}>Fjern valg</button>
             )}
             {!valid && (
               <small role="alert">Velg minst {g.min} for å fortsette.</small>
