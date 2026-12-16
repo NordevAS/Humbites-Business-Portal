@@ -71,7 +71,6 @@
   margin: 0;
 }
 .owner-shell .owner-sidebar {
-  --owner-border: var(--owner-nav-line);
   background: var(--owner-nav);
   border-right: 1px solid var(--owner-border);
   color: var(--owner-nav-text);
@@ -891,8 +890,8 @@
   place-items: center;
   min-height: 100dvh;
   padding: 32px 24px;
-  background: var(--hb-surface);
-  color: var(--hb-ink);
+  background: var(--owner-nav);
+  color: var(--owner-nav-text);
   font-family: Arial, sans-serif;
 }
 .owner-entry-form {
@@ -936,14 +935,15 @@
   margin-bottom: 18px;
 }
 .owner-entry-form .field span {
-  color: var(--hb-ink);
+  color: var(--owner-nav-text);
   font-weight: 600;
 }
-.owner-entry-form input {
+.owner-entry-form .field input {
   width: 100%;
   min-height: 48px;
-  background: var(--hb-surface);
-  border: 1px solid var(--owner-muted);
+  background: var(--owner-nav-hover);
+  color: var(--owner-nav-text);
+  border: 1px solid var(--hb-control);
   border-radius: 8px;
   padding: 10px 12px;
 }
@@ -951,15 +951,13 @@
   width: 100%;
   margin-top: 6px;
   justify-content: center;
-  background: var(--hb-ink);
-  color: var(--hb-surface);
   border-radius: 8px;
 }
-.owner-entry-form .button:hover {
-  background: var(--hb-ink);
+.owner-entry-form .field input::placeholder {
+  color: var(--owner-nav-muted);
 }
 .owner-entry-form :focus-visible {
-  outline: 2px solid var(--hb-ink);
+  outline: 2px solid var(--hb-focus);
   outline-offset: 3px;
 }
 @media (min-width: 1500px) {
@@ -1300,9 +1298,9 @@
   border-bottom: 1px solid var(--owner-border);
 }
 .owner-picker {
-  color: var(--hb-ink);
+  color: var(--owner-nav-text);
   position: relative;
-  background: var(--hb-surface);
+  background: var(--owner-nav-hover);
   border: 1px solid var(--owner-border);
   border-radius: 10px;
   min-width: 0;
@@ -1337,7 +1335,7 @@
 .owner-picker > button svg:first-child,
 .owner-picker-list button:first-child,
 .owner-picker-list button[aria-current] {
-  color: var(--owner-primary);
+  color: var(--owner-nav-text);
 }
 .owner-picker > button svg:last-child {
   color: var(--owner-muted);
@@ -1346,13 +1344,13 @@
   transform: rotate(180deg);
 }
 .owner-picker button:enabled:hover {
-  background: var(--hb-cream);
+  background: var(--owner-nav-active);
 }
 .owner-picker-list {
   position: absolute;
   z-index: 2;
   inset: calc(100% + 5px) -1px auto;
-  background: var(--hb-surface);
+  background: var(--owner-nav-hover);
   border: 1px solid var(--owner-border);
   border-radius: 10px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--hb-ink) 14%, transparent);
@@ -1365,7 +1363,7 @@
   padding: 8px;
 }
 .owner-picker-list button[aria-current] {
-  background: var(--owner-highlight);
+  background: var(--owner-nav-active);
   opacity: 1;
 }
 .owner-sidebar .owner-picker-list button:focus-visible {
@@ -1560,12 +1558,7 @@ span.truck-badge {
 }
 .partner-providers .button {
   margin: 0;
-  background: var(--hb-surface);
   border: 1px solid var(--hb-control);
-  color: var(--hb-ink);
-}
-.partner-providers .button:hover {
-  background: var(--owner-neutral);
 }
 .partner-divider {
   display: flex;
@@ -1958,7 +1951,7 @@ form.capacity-form {
 }
 .reset-boxes > span {
   margin: 0 5%;
-  background: var(--hb-surface);
+  background: var(--owner-nav-hover);
   border: 1px solid var(--hb-control);
   border-radius: 10px;
 }
@@ -1967,7 +1960,7 @@ form.capacity-form {
 }
 .reset-digits:focus-within .reset-boxes > [data-current='true'] {
   border: 2px solid var(--hb-focus);
-  background: var(--owner-highlight);
+  background: var(--owner-nav-active);
 }
 .owner-entry-form .reset-digits input {
   position: absolute;
@@ -1977,7 +1970,7 @@ form.capacity-form {
   height: 100%;
   padding: 0 0 0 calc(100cqw / 12 - 0.5ch);
   background: transparent;
-  color: var(--hb-ink);
+  color: var(--owner-nav-text);
   border: 0;
   outline: none;
   font: bold clamp(20px, 8cqw, 28px) monospace;

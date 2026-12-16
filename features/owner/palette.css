@@ -61,6 +61,20 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
   --focus: var(--hb-focus);
 }
 
+/* Dark controls share the sidebar colors, including open menus. */
+body .owner-portal.owner-entry,
+body .owner-portal .owner-sidebar {
+  color-scheme: dark;
+  --owner-secondary: var(--owner-nav-hover);
+  --owner-secondary-hover: var(--owner-nav-active);
+  --owner-secondary-text: var(--owner-nav-text);
+  --owner-disabled: var(--owner-nav-hover);
+  --owner-text: var(--owner-nav-muted);
+  --owner-muted: var(--owner-nav-muted);
+  --owner-border: var(--owner-nav-line);
+  --hb-focus: var(--owner-nav-text);
+}
+
 body .owner-portal {
   background-color: var(--hb-cream);
   accent-color: var(--owner-primary);
