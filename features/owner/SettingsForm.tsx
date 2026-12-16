@@ -295,7 +295,7 @@ export function SettingsForm({
             <FieldInfo
               htmlFor="capacity-cuisine"
               label="Kjøkken og matstil"
-              text="Beskriv kort hva slags mat du serverer og hva som kjennetegner kjøkkenet ditt."
+              text="Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer."
               example="Meksikansk gatemat med hjemmelagde tortillas"
             />
             <input
@@ -310,7 +310,7 @@ export function SettingsForm({
             <FieldInfo
               htmlFor="capacity-tags"
               label="Stikkord, skilt med komma"
-              text="Bruk korte ord eller uttrykk som beskriver tilbudet ditt. Trykk på komma eller Enter for hvert stikkord. Trykk på krysset for å fjerne det."
+              text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
               example="Sunt, vegetarisk, lokalmat"
             />
             <div
