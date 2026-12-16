@@ -20,8 +20,8 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
   --owner-disabled: #e9ebf0;
 
   --owner-danger: #e5484d;
-  --owner-danger-button: #d92d20;
-  --owner-danger-hover: #b42318;
+  --owner-danger-border: #f5b8b9;
+  --owner-danger-hover: #ffdbdc;
   --owner-danger-soft: #feecee;
   --owner-danger-text: #991b1b;
   --owner-success: #10b981;
@@ -109,9 +109,9 @@ body .owner-portal {
   --label: var(--owner-text);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone]) [data-tone='danger'] {
-  --fill: var(--owner-danger-button);
+  --fill: var(--owner-danger-soft);
   --hover: var(--owner-danger-hover);
-  --label: var(--hb-surface);
+  --label: var(--owner-danger-text);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone])
   [data-tone='success'] {
@@ -140,6 +140,18 @@ body
   background: var(--hover);
   border-color: var(--hover);
   color: var(--label);
+}
+body
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  button[data-tone='danger']:enabled:not(:hover) {
+  background: color-mix(in srgb, var(--fill) 75%, transparent);
+  border-color: transparent;
+}
+body
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  button[data-tone='danger']:enabled {
+  /* An inset edge also works on borderless icon buttons without resizing them. */
+  box-shadow: inset 0 0 0 1px var(--owner-danger-border);
 }
 body
   :is(.owner-portal, .confirmation-dialog[data-owner-tone])
