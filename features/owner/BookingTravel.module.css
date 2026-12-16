@@ -1,0 +1,33 @@
+.travel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+  padding-block: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f4eee7;
+}
+.options button {
+  flex: 1;
+  justify-content: center;
+  padding: 8px 4px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  color: #492f25;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.options button[aria-pressed='true'] {
+  background: #88371e;
+  color: white;
+}

@@ -29,7 +29,12 @@ export type LineGeometry = {
   coordinates: [number, number][];
 };
 export type DirectionsResponse =
-  | { status: 'ready'; geometry: LineGeometry; source: 'mapbox' }
+  | {
+      status: 'ready';
+      geometry: LineGeometry;
+      metrics?: { durationSeconds: number; distanceMeters: number };
+      source: 'mapbox';
+    }
   | { status: 'unreachable' }
   | MapboxFailure;
 export interface AddressSuggestion {

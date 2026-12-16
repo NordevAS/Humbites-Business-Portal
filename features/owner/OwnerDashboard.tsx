@@ -67,7 +67,8 @@ import { formatNok } from '@/domain';
 import { dateLabel } from '@/features/booking/QuoteSummary';
 import { SettingsForm } from './SettingsForm';
 import { TruckWizard } from './TruckWizard';
-import { TruckLocationForm } from './TruckLocationForm';
+import { TruckLocationForm, initialLocation } from './TruckLocationForm';
+import { BookingTravelDetails } from './BookingTravelDetails';
 import { BookingAgenda } from './BookingAgenda';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
 import { SellerInbox, type InboxHandle } from './SellerInbox';
@@ -328,7 +329,7 @@ function Dashboard({
     setOverview(summary.data);
     setSettings(configuration.data);
     reloadCatalogue();
-  }, [base, reloadCatalogue]);
+  }, [base, reloadCatalogue, setSettings, setOverview]);
   const loadInbox = useCallback(async () => {
     if (!base) return;
     const sequence = ++inboxSequence.current;
@@ -1812,6 +1813,16 @@ function Dashboard({
                                 {booking.event.durationHours} timers servering
                               </span>
                             </div>
+                            <BookingTravelDetails
+                              booking={booking}
+                              home={initialLocation(
+                                trucks.find(
+                                  (item) => String(item.id) === truck,
+                                ),
+                              )}
+                              path={base + '/bookings'}
+                              revision={calendarRevision}
+                            />
                             <details className="owner-booking-details">
                               <summary>
                                 Kontakt, meny og referanse{' '}
@@ -1969,6 +1980,9 @@ function Dashboard({
                       key={base + '/bookings'}
                       path={base + '/bookings'}
                       revision={calendarRevision}
+                      home={initialLocation(
+                        trucks.find((item) => String(item.id) === truck),
+                      )}
                       busy={busy || anyEditorBusy}
                       decide={decide}
                       inspectPayment={inspectPayment}
