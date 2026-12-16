@@ -17,14 +17,14 @@
 }
 body {
   background: var(--pulse-cream);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--hb-font);
 }
 h1,
 h2,
 h3 {
-  font-family: 'Arial Black', Arial, Helvetica, sans-serif;
+  font-family: var(--hb-font);
   font-weight: 900;
-  letter-spacing: -0.055em;
+  letter-spacing: normal;
 }
 .container {
   max-width: 1380px;
@@ -77,7 +77,7 @@ h3 {
   gap: 35px;
 }
 .pulse-header .wordmark {
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: var(--hb-font);
   font-size: 34px;
   font-weight: 900;
   letter-spacing: -2px;
@@ -180,7 +180,7 @@ h3 {
   font-size: clamp(62px, 7.15vw, 103px);
   font-weight: 950;
   line-height: 0.89;
-  letter-spacing: -0.075em;
+  letter-spacing: normal;
   margin: 0 0 26px;
 }
 .pulse-hero h1 em {
@@ -268,7 +268,7 @@ h3 {
   font-size: 21px;
   line-height: 1.04;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 .pulse-stamp > span {
   font-size: 10px;
@@ -293,7 +293,7 @@ h3 {
   align-items: center;
   justify-content: space-between;
   font-size: 15px;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   font-weight: 900;
   margin-bottom: 17px;
 }
@@ -373,10 +373,10 @@ h3 {
   color: var(--pulse-red);
 }
 .pulse-flavour-strip > span {
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: var(--hb-font);
   font-size: 24px;
   font-weight: 900;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 .pulse-flavour-strip > i {
   font-size: 29px;
@@ -394,7 +394,7 @@ h3 {
 }
 .pulse-home .section-heading h2 {
   font-size: clamp(40px, 4.3vw, 61px);
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
   line-height: 0.99;
   margin-top: 11px;
 }
@@ -553,7 +553,7 @@ h3 {
 }
 .pulse-card .card-body h3 {
   font-size: 27px;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   line-height: 1.05;
 }
 .pulse-card .card-body h3 a:hover {
@@ -586,8 +586,8 @@ h3 {
 }
 .pulse-card .card-price strong {
   font-size: 22px;
-  font-family: 'Arial Black', Arial, sans-serif;
-  letter-spacing: -0.05em;
+  font-family: var(--hb-font);
+  letter-spacing: normal;
 }
 .pulse-card .card-price div > span {
   font-size: 11px;
@@ -657,7 +657,7 @@ h3 {
 .pulse-how h2 {
   font-size: clamp(42px, 4.4vw, 63px);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
   margin: 23px 0;
 }
 .pulse-how h2 > span {
@@ -682,17 +682,17 @@ h3 {
   border-bottom: 1px solid #6c5846;
 }
 .pulse-steps article > span {
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: var(--hb-font);
   font-size: 34px;
   font-weight: 900;
   color: var(--pulse-yellow);
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
   min-width: 39px;
 }
 .pulse-steps h3 {
   font-size: 25px;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   margin-bottom: 10px;
 }
 .pulse-steps p {
@@ -735,7 +735,7 @@ h3 {
   background: var(--pulse-cream);
   border: 1.5px solid var(--ink);
   font-size: 12px;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
   font-weight: 900;
   line-height: 1.2;
 }
@@ -746,7 +746,7 @@ h3 {
 .pulse-final h2 {
   font-size: clamp(42px, 4.8vw, 67px);
   line-height: 0.98;
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
   margin: 21px 0 23px;
 }
 .pulse-final h2 em {
@@ -776,7 +776,7 @@ h3 {
   font-size: 25px;
   font-weight: 800;
   line-height: 1.12;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 .pulse-footer-top > div {
   display: grid;
@@ -805,11 +805,11 @@ h3 {
 }
 .pulse-footer-wordmark {
   display: block;
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: var(--hb-font);
   font-size: clamp(95px, 16vw, 224px);
   font-weight: 950;
   line-height: 1;
-  letter-spacing: -0.085em;
+  letter-spacing: normal;
   white-space: nowrap;
   padding: 40px 0 27px;
   margin-left: -8px;
@@ -863,7 +863,7 @@ h3 {
 }
 .profile-hero-copy h1 {
   font-size: clamp(38px, 4.5vw, 64px);
-  letter-spacing: -0.06em;
+  letter-spacing: normal;
   line-height: 0.97;
 }
 .profile-hero-copy .light-badge {
@@ -908,7 +908,7 @@ h3 {
 }
 .truck-intro h2 {
   font-size: 35px;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
 }
 .truck-intro > p {
   font-size: 16px;
@@ -929,7 +929,7 @@ h3 {
 .practical-section h2,
 .map-section h2 {
   font-size: 33px;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
 }
 .section-description {
   font-size: 15px;
@@ -949,7 +949,7 @@ h3 {
 }
 .menu-name h3 {
   font-size: 19px;
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 .menu-item-copy > p {
   font-size: 14px;
@@ -960,7 +960,7 @@ h3 {
 .menu-item-copy > strong {
   font-size: 18px;
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: normal;
 }
 .menu-item-copy > strong > span {
   font-size: 12px;
@@ -1008,7 +1008,7 @@ h3 {
 }
 .quote-truck h3 {
   font-size: 24px;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
 }
 .quote-truck img {
   width: 60px;
@@ -1031,10 +1031,10 @@ h3 {
   padding-top: 20px;
 }
 .quote-total strong {
-  font-family: 'Arial Black', Arial, sans-serif;
+  font-family: var(--hb-font);
   font-size: 29px;
   font-weight: 900;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
 }
 .quote-explanation {
   font-size: 12px;
@@ -1055,7 +1055,7 @@ h3 {
 .booking-top h1 {
   font-size: clamp(36px, 4.3vw, 59px);
   line-height: 1;
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
   max-width: 800px;
   margin-top: 15px;
 }
@@ -1111,7 +1111,7 @@ h3 {
 }
 .booking-panel-heading h2 {
   font-size: 31px;
-  letter-spacing: -0.05em;
+  letter-spacing: normal;
 }
 .booking-panel-heading > p {
   font-size: 15px;
@@ -1181,7 +1181,7 @@ h3 {
 }
 .success-page h1 {
   font-size: clamp(38px, 4.1vw, 58px);
-  letter-spacing: -0.065em;
+  letter-spacing: normal;
 }
 .success-icon {
   background: var(--pulse-yellow);
@@ -1641,7 +1641,7 @@ h3 {
   .pulse-hero h1 {
     font-size: clamp(57px, 14vw, 83px);
     line-height: 0.91;
-    letter-spacing: -0.07em;
+    letter-spacing: normal;
     margin-bottom: 24px;
   }
   .pulse-hero-copy > p {
@@ -1882,7 +1882,7 @@ h3 {
   }
   .pulse-card .card-body h3 {
     font-size: 29px;
-    letter-spacing: -0.05em;
+    letter-spacing: normal;
   }
   .pulse-card .card-body > p {
     font-size: 15px;
@@ -1928,7 +1928,7 @@ h3 {
   .pulse-how h2 {
     font-size: 45px;
     line-height: 1;
-    letter-spacing: -0.06em;
+    letter-spacing: normal;
     margin: 18px 0;
   }
   .pulse-how-heading > p {
@@ -1987,7 +1987,7 @@ h3 {
   .pulse-final h2 {
     font-size: 47px;
     line-height: 1.01;
-    letter-spacing: -0.055em;
+    letter-spacing: normal;
     margin: 17px 0 20px;
   }
   .pulse-final p {
@@ -2027,7 +2027,7 @@ h3 {
   }
   .pulse-footer-wordmark {
     font-size: 17vw;
-    letter-spacing: -0.09em;
+    letter-spacing: normal;
     padding: 29px 0 23px;
     margin-left: -3px;
   }
@@ -2077,7 +2077,7 @@ h3 {
   .profile-hero-copy h1 {
     font-size: 43px;
     line-height: 1;
-    letter-spacing: -0.055em;
+    letter-spacing: normal;
   }
   .profile-hero-copy .light-badge {
     font-size: 10px;

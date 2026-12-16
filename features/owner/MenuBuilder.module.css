@@ -39,7 +39,7 @@
 .builder h2 {
   font-size: 21px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
 }
 .builder h3 {
   font-size: 18px;

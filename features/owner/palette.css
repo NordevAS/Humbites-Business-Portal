@@ -305,3 +305,10 @@ body .owner-portal .service-banner.error,
 .confirmation-dialog[data-owner-tone] .confirmation-keyword strong {
   color: var(--owner-danger-text);
 }
+
+.portal-language-menu {
+  --owner-language-border: rgba(43, 33, 25, 0.12);
+  --owner-language-surface: #fff;
+  --owner-language-shadow: rgba(43, 33, 25, 0.18);
+  --owner-language-highlight: rgba(43, 33, 25, 0.06);
+}

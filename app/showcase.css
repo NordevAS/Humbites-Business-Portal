@@ -151,7 +151,7 @@
   font-weight: 600;
   line-height: 1.25;
   margin: 0;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 .confirmation-dialog .confirmation-description {
   font-size: 15px;

@@ -15,7 +15,7 @@
 .account-page h1 {
   margin: 32px 0 8px;
   font-size: clamp(32px, 5vw, 44px);
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
 }
 .account-page h2 {
   margin: 0 0 18px;

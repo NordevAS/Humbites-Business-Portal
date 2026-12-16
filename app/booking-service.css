@@ -4,7 +4,7 @@
 }
 .service-page h1 {
   font-size: clamp(2rem, 5vw, 3.6rem);
-  letter-spacing: -0.04em;
+  letter-spacing: normal;
   margin: 0 0 1rem;
 }
 .service-state {

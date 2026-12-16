@@ -12,7 +12,6 @@
   --hb-line: #dccbb8;
   --hb-control: #8b7562;
   --hb-focus: #2456a8;
-  --hb-font: Arial, Helvetica, sans-serif;
   --hb-radius: 14px;
   --canvas: var(--hb-cream);
   --surface: var(--hb-surface);
@@ -45,11 +44,11 @@ body .owner-wordmark {
   font-weight: 800;
 }
 body h1 {
-  letter-spacing: -0.055em;
+  letter-spacing: normal;
 }
 body h2,
 body h3 {
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
 }
 body :focus-visible {
   outline: 3px solid var(--hb-focus);

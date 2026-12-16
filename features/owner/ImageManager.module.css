@@ -20,7 +20,7 @@
 .editor h2 {
   margin: 0 0 16px;
   font-size: clamp(21px, 2vw, 27px);
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
 }
 .cover,
 .grid {

@@ -328,7 +328,7 @@
   margin: 0;
   font-size: 18px;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
   color: var(--hb-ink);
 }
 .agenda-facts,
