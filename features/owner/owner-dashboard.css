@@ -1628,7 +1628,7 @@ form.capacity-form {
   font-weight: 600;
   color: var(--hb-ink);
 }
-.capacity-form .buffer-info-trigger {
+.capacity-form .capacity-info-trigger {
   display: inline-grid;
   place-items: center;
   width: 26px;
@@ -1641,14 +1641,14 @@ form.capacity-form {
   color: var(--owner-secondary-text);
   cursor: pointer;
 }
-.capacity-form .buffer-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
+.capacity-form .capacity-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: var(--owner-primary-text);
   background: transparent;
 }
-.capacity-form .buffer-info-trigger:focus-visible {
+.capacity-form .capacity-info-trigger:focus-visible {
   outline: 2px solid var(--hb-focus);
 }
-.buffer-info-panel[data-slot='popover-content'] {
+.capacity-info-panel[data-slot='popover-content'] {
   display: grid;
   gap: 10px;
   width: min(320px, calc(100vw - 32px));
@@ -1661,7 +1661,7 @@ form.capacity-form {
   line-height: 1.5;
   box-shadow: 0 8px 30px var(--owner-shadow);
 }
-.buffer-info-example {
+.capacity-info-example {
   padding: 10px 12px;
   border-radius: 8px;
   background: var(--owner-highlight);
@@ -1803,6 +1803,12 @@ form.capacity-form {
   border: 1px solid var(--owner-border);
   border-radius: 10px;
   background: var(--hb-cream);
+}
+.faq-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
 }
 .faq-entry :is(input, textarea) {
   width: 100%;

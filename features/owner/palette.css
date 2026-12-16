@@ -1,5 +1,5 @@
-/* Shared by the owner pages and their portalled confirmation dialogs. */
-body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .buffer-info-panel, [data-owner-duration]) {
+/* Shared by the owner pages and their portalled dialogs and popovers. */
+body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration]) {
   --owner-nav: #141523;
   --owner-nav-text: #f6f6fb;
   --owner-nav-muted: #d2d3e1;

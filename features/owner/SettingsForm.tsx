@@ -22,35 +22,40 @@ const formFor = (initial: Settings | null) => ({
   tags: { items: initial?.tags ?? [], draft: '' },
   practical: initial?.practicalInfo.join('\n') ?? '',
 });
-function BufferInfo({
+function FieldInfo({
+  htmlFor,
   label,
   text,
   example,
 }: {
+  htmlFor?: string;
   label: string;
   text: string;
   example: string;
 }) {
   return (
-    <Popover>
-      <PopoverTrigger
-        type="button"
-        aria-label={`Om ${label}`}
-        className="buffer-info-trigger"
-      >
-        <Info size={17} aria-hidden />
-      </PopoverTrigger>
-      <PopoverContent
-        aria-label={label}
-        sideOffset={8}
-        collisionPadding={16}
-        className="buffer-info-panel"
-      >
-        <strong>{label}</strong>
-        <div>{text}</div>
-        <div className="buffer-info-example">{example}</div>
-      </PopoverContent>
-    </Popover>
+    <span className="flex items-center gap-1">
+      {htmlFor && <label htmlFor={htmlFor}>{label}</label>}
+      <Popover>
+        <PopoverTrigger
+          type="button"
+          aria-label={`Om ${label}`}
+          className="capacity-info-trigger"
+        >
+          <Info size={17} aria-hidden />
+        </PopoverTrigger>
+        <PopoverContent
+          aria-label={label}
+          sideOffset={8}
+          collisionPadding={16}
+          className="capacity-info-panel"
+        >
+          <strong>{label}</strong>
+          <div>{text}</div>
+          <div className="capacity-info-example">{example}</div>
+        </PopoverContent>
+      </Popover>
+    </span>
   );
 }
 
@@ -219,6 +224,9 @@ export function SettingsForm({
             [
               {
                 key: 'maxGuests',
+                help: 'Oppgi hvor mange gjester du kan servere på ett arrangement. La feltet stå tomt hvis du ikke har en øvre grense.',
+                example:
+                  'Setter du grensen til 100, kan kunder booke for opptil 100 gjester.',
                 label: 'Maks antall gjester',
                 step: '1',
                 min: 1,
@@ -226,6 +234,9 @@ export function SettingsForm({
               },
               {
                 key: 'radius',
+                help: 'Velg hvor langt fra utgangspunktet ditt du tar oppdrag. Avstanden måles i luftlinje.',
+                example:
+                  'Med en radius på 30 km er et arrangement 25 km unna innenfor området, selv om kjøreveien er lengre.',
                 label: 'Kjøreradius (km)',
                 step: '0.1',
                 min: 0.1,
@@ -248,17 +259,13 @@ export function SettingsForm({
             ] as const
           ).map((item) => (
             <div className="field" key={item.key}>
-              <span className="flex items-center gap-1">
-                <label htmlFor={`capacity-${item.key}`}>{item.label}</label>
-                {'help' in item && (
-                  <BufferInfo
-                    label={item.label}
-                    text={item.help}
-                    example={item.example}
-                  />
-                )}
-              </span>
-              {'help' in item ? (
+              <FieldInfo
+                htmlFor={`capacity-${item.key}`}
+                label={item.label}
+                text={item.help}
+                example={item.example}
+              />
+              {item.key === 'before' || item.key === 'after' ? (
                 <DurationPicker
                   id={`capacity-${item.key}`}
                   label={item.label}
@@ -284,19 +291,28 @@ export function SettingsForm({
           ))}
         </div>
         <div className="capacity-grid">
-          <label className="field">
-            <span>Kjøkken og matstil</span>
+          <div className="field">
+            <FieldInfo
+              htmlFor="capacity-cuisine"
+              label="Kjøkken og matstil"
+              text="Beskriv kort hva slags mat du serverer og hva som kjennetegner kjøkkenet ditt."
+              example="Meksikansk gatemat med hjemmelagde tortillas"
+            />
             <input
+              id="capacity-cuisine"
               required
               maxLength={100}
               value={form.cuisine}
               onChange={(e) => field('cuisine', e.target.value)}
             />
-          </label>
+          </div>
           <div className="field">
-            <span>
-              <label htmlFor="capacity-tags">Stikkord, skilt med komma</label>
-            </span>
+            <FieldInfo
+              htmlFor="capacity-tags"
+              label="Stikkord, skilt med komma"
+              text="Bruk korte ord eller uttrykk som beskriver tilbudet ditt. Trykk på komma eller Enter for hvert stikkord. Trykk på krysset for å fjerne det."
+              example="Sunt, vegetarisk, lokalmat"
+            />
             <div
               className="capacity-tags"
               onClick={() => tagInput.current?.focus()}
@@ -342,14 +358,20 @@ export function SettingsForm({
             </div>
           </div>
         </div>
-        <label className="field">
-          <span>Praktisk informasjon (ett punkt per linje)</span>
+        <div className="field">
+          <FieldInfo
+            htmlFor="capacity-practical"
+            label="Praktisk informasjon (ett punkt per linje)"
+            text="Fortell arrangøren hva som må være på plass når du kommer. Skriv ett krav per linje."
+            example="Matvognen trenger en flat plass på minst 6 × 3 meter."
+          />
           <textarea
+            id="capacity-practical"
             rows={2}
             value={form.practical}
             onChange={(e) => field('practical', e.target.value)}
           />
-        </label>
+        </div>
         <section className="faq-editor">
           <h3>Ofte stilte spørsmål</h3>
           <p>Rediger teksten direkte. Pilen skjuler svaret bare her.</p>
@@ -366,16 +388,23 @@ export function SettingsForm({
               );
             return (
               <div key={i} className="faq-entry">
-                <input
-                  className="faq-title"
-                  aria-label={`Spørsmål ${i + 1}`}
-                  required
-                  maxLength={100}
-                  placeholder="Skriv et spørsmål"
-                  value={item.category}
-                  onFocus={expand}
-                  onChange={(e) => update({ category: e.target.value })}
-                />
+                <div className="faq-field">
+                  <input
+                    className="faq-title"
+                    aria-label={`Spørsmål ${i + 1}`}
+                    required
+                    maxLength={100}
+                    placeholder="Skriv et spørsmål"
+                    value={item.category}
+                    onFocus={expand}
+                    onChange={(e) => update({ category: e.target.value })}
+                  />
+                  <FieldInfo
+                    label={`Spørsmål ${i + 1}`}
+                    text="Skriv ett spørsmål slik en kunde ville stilt det før bestilling."
+                    example="Kan dere servere vegetarisk mat?"
+                  />
+                </div>
                 <button
                   type="button"
                   className="faq-toggle"
@@ -390,19 +419,26 @@ export function SettingsForm({
                   <ChevronDown aria-hidden="true" size={22} />
                 </button>
                 <div className="faq-details" hidden={!expanded}>
-                  <textarea
-                    aria-label={`Svar ${i + 1}`}
-                    required
-                    rows={1}
-                    maxLength={2000}
-                    placeholder="Skriv et svar"
-                    value={item.text}
-                    onInvalid={() => {
-                      // Reveal the required field before the browser focuses it.
-                      if (!expanded) flushSync(expand);
-                    }}
-                    onChange={(e) => update({ text: e.target.value })}
-                  />
+                  <div className="faq-field">
+                    <textarea
+                      aria-label={`Svar ${i + 1}`}
+                      required
+                      rows={1}
+                      maxLength={2000}
+                      placeholder="Skriv et svar"
+                      value={item.text}
+                      onInvalid={() => {
+                        // Reveal the required field before the browser focuses it.
+                        if (!expanded) flushSync(expand);
+                      }}
+                      onChange={(e) => update({ text: e.target.value })}
+                    />
+                    <FieldInfo
+                      label={`Svar ${i + 1}`}
+                      text="Svar kort og konkret. Ta med det kunden eventuelt må gjøre på forhånd."
+                      example="Ja, vi tilbyr vegetariske retter. Oppgi antall vegetariske porsjoner når du bestiller."
+                    />
+                  </div>
                   <div className="faq-actions">
                     <button
                       data-tone="neutral"
