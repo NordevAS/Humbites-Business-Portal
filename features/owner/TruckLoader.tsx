@@ -1,14 +1,19 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FoodTruckIllustration } from '@/components/FoodTruckIllustration';
+import { usePortalLanguage } from './i18n/Language';
 import styles from './TruckLoader.module.css';
 
-export function useTruckLoader(
-  loading: boolean,
-  message: string,
-  playOnMount = false,
-) {
+export function TruckLoader({
+  loading,
+  children,
+}: {
+  loading: boolean;
+  children: ReactNode;
+}) {
+  const { translate } = usePortalLanguage();
   const truck = useRef<SVGSVGElement>(null);
-  const [finished, setFinished] = useState(!loading && !playOnMount);
+  // Even a cached portal entry should show the full exit.
+  const [finished, setFinished] = useState(false);
 
   if (loading && finished) setFinished(false);
 
@@ -26,12 +31,14 @@ export function useTruckLoader(
     };
   }, [loading]);
 
-  if (!loading && finished) return null;
+  if (!loading && finished) return children;
 
   return (
-    <div className={styles.loader} role="status" data-leaving={!loading}>
-      <FoodTruckIllustration ref={truck} />
-      <span>{message}</span>
-    </div>
+    <main id="main" className="owner-portal business-home">
+      <div className={styles.loader} role="status" data-leaving={!loading}>
+        <FoodTruckIllustration ref={truck} />
+        <span>{translate('Gjør klart eierverktøyet …')}</span>
+      </div>
+    </main>
   );
 }

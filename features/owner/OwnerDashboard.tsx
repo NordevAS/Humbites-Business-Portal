@@ -1,5 +1,5 @@
 'use client';
-import { useTruckLoader } from './TruckLoader';
+import { TruckLoader } from './TruckLoader';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -209,12 +209,17 @@ export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
     return () => window.removeEventListener('hashchange', captureInvitation);
   }, [destination, router, pathname]);
   if (destination) return null;
-  return (
+  const dashboard = (
     <Dashboard
       key={pathname + ':' + (user?.id ?? 'guest')}
       appleEnabled={appleEnabled}
       route={ownerRoute(pathname)}
     />
+  );
+  return pathname === businessUrl() ? (
+    <TruckLoader loading={checking}>{dashboard}</TruckLoader>
+  ) : (
+    dashboard
   );
 }
 
@@ -319,8 +324,7 @@ function Dashboard({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [coreLoading, setLoading] = useState(false);
-  const loading =
-    (!!truck && coreLoading) || (!!business && !hasFleet && !error);
+  const loading = coreLoading || (!!business && !hasFleet && !error);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState('');
   const [notice, setNotice] = useState('');
@@ -915,22 +919,12 @@ function Dashboard({
       )}
     </>
   );
-  const loader = useTruckLoader(
-    checking || loading || (!!user && !business && busy),
-    checking || !user
-      ? translate('Gjør klart eierverktøyet …')
-      : !business
-        ? translate('Henter bedrifter …')
-        : truck
-          ? translate('Henter truckens opplysninger …')
-          : translate('Henter matvogner …'),
-    // Play the exit on entry even when the session already has the business list.
-    pathname === businessUrl(),
-  );
-  if (checking || (loader && !user))
+  if (checking)
     return (
       <main id="main" className="owner-portal business-home">
-        {loader}
+        <div className="owner-loading" role="status">
+          {translate('Gjør klart eierverktøyet …')}
+        </div>
       </main>
     );
   if (!user)
@@ -1186,8 +1180,7 @@ function Dashboard({
   if (!selectedBusiness) {
     return (
       <main id="main" className="owner-portal business-home">
-        {loader}
-        <div className="business-home-inner" hidden={!!loader}>
+        <div className="business-home-inner">
           <header className="business-home-header">
             <Link href={businessUrl()} className="owner-wordmark">
               Humbites
@@ -1206,46 +1199,53 @@ function Dashboard({
             </p>
           )}
           {notices}
-          <div className="business-grid">
-            {businesses.map((item) => (
-              <button key={item.id} onClick={() => selectBusiness(item)}>
-                <Building2 size={24} aria-hidden="true" />
-                <span className="business-details">
-                  <strong>
-                    {item.name ??
-                      item.businessName ??
-                      translate('Bedrift {0}', item.id)}
-                  </strong>
-                  <span>
-                    {translate('Org.nr.')}{' '}
-                    {item.organizationNumber?.replace(
-                      /^(\d{3})(\d{3})(\d{3})$/,
-                      '$1 $2 $3',
-                    ) ?? '–'}
-                  </span>
-                  <span>
-                    {item.foodtruckCount === 1
-                      ? translate('1 matvogn')
-                      : translate('{0} matvogner', item.foodtruckCount ?? '–')}
-                  </span>
-                  {item.approvedAt === null && (
-                    <span className="business-approval">
-                      {translate('Venter på godkjenning')}
+          {busy ? (
+            <p role="status">{translate('Henter bedrifter …')}</p>
+          ) : (
+            <div className="business-grid">
+              {businesses.map((item) => (
+                <button key={item.id} onClick={() => selectBusiness(item)}>
+                  <Building2 size={24} aria-hidden="true" />
+                  <span className="business-details">
+                    <strong>
+                      {item.name ??
+                        item.businessName ??
+                        translate('Bedrift {0}', item.id)}
+                    </strong>
+                    <span>
+                      {translate('Org.nr.')}{' '}
+                      {item.organizationNumber?.replace(
+                        /^(\d{3})(\d{3})(\d{3})$/,
+                        '$1 $2 $3',
+                      ) ?? '–'}
                     </span>
-                  )}
-                </span>
-                <ArrowRight size={20} aria-hidden="true" />
+                    <span>
+                      {item.foodtruckCount === 1
+                        ? translate('1 matvogn')
+                        : translate(
+                            '{0} matvogner',
+                            item.foodtruckCount ?? '–',
+                          )}
+                    </span>
+                    {item.approvedAt === null && (
+                      <span className="business-approval">
+                        {translate('Venter på godkjenning')}
+                      </span>
+                    )}
+                  </span>
+                  <ArrowRight size={20} aria-hidden="true" />
+                </button>
+              ))}
+              <button
+                data-tone="primary"
+                className="business-add"
+                onClick={openBusinessForm}
+              >
+                <Plus size={22} aria-hidden="true" />{' '}
+                {translate('Opprett Bedrift')}
               </button>
-            ))}
-            <button
-              data-tone="primary"
-              className="business-add"
-              onClick={openBusinessForm}
-            >
-              <Plus size={22} aria-hidden="true" />{' '}
-              {translate('Opprett Bedrift')}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
         <dialog
           className="business-dialog"
@@ -1377,8 +1377,10 @@ function Dashboard({
           </div>
           {approvalNotice}
           {notices}
-          {loader ??
-            (!error && (
+          {loading ? (
+            <p role="status">{translate('Henter matvogner …')}</p>
+          ) : (
+            !error && (
               <>
                 {route.truck && (
                   <p role="alert">
@@ -1443,8 +1445,9 @@ function Dashboard({
                   user={user}
                 />
               </>
-            ))}
-          {!delegated && !loader && (
+            )
+          )}
+          {!delegated && !loading && (
             <footer className="business-delete">
               <button
                 data-tone="danger"
@@ -1673,8 +1676,15 @@ function Dashboard({
         {notices}
 
         {base && (
-          <div className="owner-content" aria-busy={!!loader}>
-            {loader ?? (
+          <div className="owner-content" aria-busy={loading}>
+            {loading ? (
+              <div className="owner-loading" role="status">
+                <span className="owner-loading-mark" aria-hidden="true">
+                  ✳
+                </span>
+                {translate('Henter truckens opplysninger …')}
+              </div>
+            ) : (
               <>
                 {tab === 'overview' && overview && (
                   <>
