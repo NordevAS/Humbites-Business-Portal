@@ -64,6 +64,22 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --focus: var(--hb-focus);
 }
 
+/* Keep capacity form text neutral, including its portalled panels. */
+body :is(.owner-portal .capacity-form, .capacity-info-panel, [data-owner-duration]) {
+  --hb-ink: #1f202b;
+  --hb-muted: #686d7d;
+  --owner-text: #454856;
+  --owner-muted: var(--hb-muted);
+  --owner-secondary-text: #393e4a;
+  --muted: var(--hb-muted);
+  --ink: var(--hb-ink);
+  color: var(--hb-ink);
+}
+
+.owner-portal .capacity-form input::placeholder {
+  color: var(--hb-muted);
+}
+
 /* Dark controls share the sidebar colors, including open menus. */
 body .owner-portal.owner-entry,
 body .owner-portal .owner-sidebar {

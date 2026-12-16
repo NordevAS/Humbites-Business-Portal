@@ -65,7 +65,7 @@ button.trigger {
   scroll-snap-stop: always;
 }
 .wheel > [data-selected='true'] {
-  color: var(--owner-primary-text);
+  color: var(--hb-ink);
   font-weight: 700;
   transform: scale(1.12);
 }

@@ -1674,9 +1674,6 @@ span.truck-badge {
   line-height: 1.5;
   box-shadow: 0 8px 30px var(--owner-shadow);
 }
-.capacity-info-panel > strong {
-  color: var(--owner-primary-text);
-}
 .capacity-info-example {
   border-left: 3px solid var(--owner-primary);
   padding: 10px 12px;
@@ -1725,7 +1722,7 @@ span.truck-badge {
   padding: 2px 2px 2px 10px;
   border-radius: 8px;
   background: var(--owner-highlight);
-  color: var(--owner-primary-text);
+  color: var(--hb-ink);
   font-size: 14px;
   font-weight: 600;
   overflow-wrap: anywhere;
