@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { ownerStatus } from '../lib/booking/owner-status';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createTestDb } from './showcase/sqlite';
@@ -298,11 +299,19 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).body.error.code,
       'PAYMENT_ACTION_REQUIRED',
     );
+    async function currentStatus() {
+      const list = await v.call('owner/businesses/1/trucks/1/bookings');
+      const booking = list.body.data.find(
+        (row: { id: string }) => row.id === id,
+      );
+      return ownerStatus(booking, booking.paymentSummary);
+    }
     const authorized = await Promise.all([
       v.call(`demo/payments/${id}/authorize`, 'POST'),
       v.call(`demo/payments/${id}/authorize`, 'POST'),
     ]);
     assert.ok(authorized.every((x) => x.status === 200));
+    assert.equal(await currentStatus(), 'Venter på betaling');
     const captures = await Promise.all([
       v.call(`owner/payments/${id}/capture`, 'POST'),
       v.call(`owner/payments/${id}/capture`, 'POST'),
@@ -321,6 +330,7 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).status,
       409,
     );
+    assert.equal(await currentStatus(), 'Betalt');
     const refunds = await Promise.all([
       v.call(`owner/payments/${id}/refund`, 'POST'),
       v.call(`owner/payments/${id}/refund`, 'POST'),
@@ -339,6 +349,7 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).status,
       200,
     );
+    assert.equal(await currentStatus(), 'Refundert');
     const next = (await create(v, { ...event, date: '2040-06-05' })).created
       .body.data.id;
     await v.call(`owner/businesses/1/trucks/1/bookings/${next}/accept`, 'POST');
@@ -517,6 +528,29 @@ test('pre-rental quote drafts require a fresh quote and historical bookings reta
     const receipt = await v.call('requests/' + fresh.created.body.data.id);
     assert.deepEqual(receipt.body.data.quote, historical);
     assert.equal(receipt.body.data.quote.totalMinor, 240700);
+  } finally {
+    h.close();
+  }
+});
+
+test('an owner cannot cancel a completed booking', async () => {
+  const h = harness();
+  try {
+    const v = h.visitor();
+    await v.call('demo/session', 'POST');
+    const { created } = await create(v);
+    const id = created.body.data.id;
+    const path = `owner/businesses/1/trucks/1/bookings/${id}`;
+    await v.call('owner/login', 'POST');
+    assert.equal((await v.call(`${path}/accept`, 'POST')).status, 200);
+    const sandboxId = await hashToken(v.jar.get('humbites_showcase')!);
+    await mutateSandbox(h.db, sandboxId, (state) => {
+      state.bookings[id].startsAt = new Date(Date.now() - 3600000).toISOString();
+      state.bookings[id].endsAt = new Date().toISOString();
+    });
+    assert.equal((await v.call(`${path}/cancel`, 'POST')).status, 409);
+    const saved = await readSandbox(h.db, sandboxId);
+    assert.equal(saved?.state.bookings[id].status, 'ACCEPTED');
   } finally {
     h.close();
   }

@@ -3,6 +3,7 @@ export const MAX_TAGS = 10;
 import type { ContactDetails, EventDetails, FoodTruck, Quote } from '@/domain';
 export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED';
 export interface BookingRecord {
+  paymentSummary?: import('./owner-status').PaymentSummary | null;
   /** Confirmed NOK payments to the business for this booking. Omitted when settlement history is unavailable. */
   payouts?: { paidAt: string; amountMinor: number }[];
   threadId?: number | null;

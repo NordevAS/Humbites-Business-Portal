@@ -60,11 +60,9 @@ import Link from '@/components/AppLink';
 import { useDemo } from '@/components/DemoProvider';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
 import {
-  statusLabel,
   type BookingRecord,
   type Settings,
   type Payment,
-  type BookingStatus,
   type OwnerOverview,
 } from '@/lib/booking/types';
 import { formatNok } from '@/domain';
@@ -86,7 +84,17 @@ import {
   canRelease,
 } from '@/lib/booking/payment-state';
 import './owner-dashboard.css';
-import { DateTile, Status, ownerStatus } from './BookingPresentation';
+import {
+  inboxTabs,
+  inboxLabel,
+  bookingTab,
+  paymentPage,
+  type InboxTab,
+} from '@/lib/booking/inbox';
+import { ownerStatus } from '@/lib/booking/owner-status';
+import { paymentIds, loadPayments } from '@/lib/booking/owner-payments';
+import { useBookingStatuses } from './useBookingStatuses';
+import { DateTile, Status } from './BookingPresentation';
 
 import {
   useOwnerSession,
@@ -303,7 +311,7 @@ function Dashboard({
   const hasUnsavedEditorChanges = dirty || locationDirty;
   const anyEditorBusy = editorBusy || locationBusy;
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<InboxTab>('Ubesvart');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [totalPages, setTotalPages] = useState(1);
@@ -311,6 +319,9 @@ function Dashboard({
   // Separate generations prevent stale truck/filter responses from replacing current data.
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
+  const inboxRequest = useRef<AbortController | null>(null);
+  const linkedBooking = useRef<string | null>(null);
+  const [hasUnrefunded, setHasUnrefunded] = useState<boolean>();
   const inboxHandle = useRef<InboxHandle>(null);
   const [statisticsRevision, setStatisticsRevision] = useState(0);
   const [calendarRevision, setCalendarRevision] = useState(0);
@@ -364,21 +375,83 @@ function Dashboard({
   const loadInbox = useCallback(async () => {
     if (!base) return;
     const sequence = ++inboxSequence.current;
-    const result = await api<{
-      data: BookingRecord[];
-      pagination?: { totalPages: number; total: number };
-    }>(
-      `${base}/bookings?page=${page}&limit=10${status ? `&status=${status}` : ''}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
-    );
+    inboxRequest.current?.abort();
+    const controller = new AbortController();
+    inboxRequest.current = controller;
+    const { signal } = controller;
+    const group = inboxTabs[status];
+    const split = group === 'UPCOMING' || group === 'CANCELLED';
+    const fetchPage = (number: number) =>
+      api<{
+        data: BookingRecord[];
+        pagination?: { totalPages: number; total: number };
+      }>(
+        `${base}/bookings?page=${number}&limit=${split ? 100 : 10}&status=${group}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
+        { signal },
+      );
+    let result = await fetchPage(split ? 1 : page);
+    if (split) {
+      const rows = result.data.slice();
+      for (let n = 2; n <= (result.pagination?.totalPages ?? 1); n++) {
+        if (signal.aborted) return;
+        rows.push(...(await fetchPage(n)).data);
+      }
+      const payments = await loadPayments(
+        delegated ? [] : paymentIds(rows, Date.now()),
+        signal,
+      );
+      const enriched = rows.map((row) => ({
+        ...row,
+        paymentSummary: row.paymentSummary ?? payments.get(row.id) ?? null,
+      }));
+      if (signal.aborted) return;
+      if (linkedBooking.current === query) {
+        const linked = enriched.find((row) => row.id === query);
+        linkedBooking.current = null;
+        if (linked) {
+          const actual = ownerStatus(linked, linked.paymentSummary);
+          if (actual !== status) {
+            setStatus(actual);
+            return;
+          }
+        }
+      }
+      const filtered = paymentPage(enriched, status, page);
+      result = filtered;
+      if (group === 'CANCELLED' && !query)
+        setHasUnrefunded(
+          enriched.some(
+            (row) => ownerStatus(row, row.paymentSummary) === 'Avlyst',
+          ),
+        );
+      if (page > filtered.pagination.totalPages)
+        setPage(filtered.pagination.totalPages);
+    }
     if (sequence !== inboxSequence.current) return;
     setBookings(result.data);
     setTotalPages(result.pagination?.totalPages ?? 1);
     setTotal(result.pagination?.total ?? result.data.length);
-  }, [base, page, status, query]);
+  }, [base, page, status, query, delegated, setPage, setStatus]);
+  const reloadCompleted = useCallback(() => {
+    void loadInbox().catch((error) => setInboxError(errorMessage(error)));
+  }, [loadInbox]);
+  const displayStatus = useBookingStatuses(
+    tab === 'inbox'
+      ? bookings
+      : tab === 'overview' && overview
+        ? [...overview.recent, ...overview.upcoming]
+        : [],
+    calendarRevision,
+    delegated,
+    tab === 'inbox' && inboxTabs[status] === 'UPCOMING'
+      ? reloadCompleted
+      : undefined,
+  );
   useEffect(() => {
     setPayment(null);
     setError('');
     setOverview(null);
+    setHasUnrefunded(undefined);
     setSettings(null);
     if (!base) return;
     let alive = true;
@@ -397,7 +470,10 @@ function Dashboard({
     };
   }, [base, loadCore]);
   useEffect(() => {
-    if (!base) return;
+    if (!base || tab !== 'inbox') {
+      setInboxLoading(false);
+      return;
+    }
     let alive = true;
     setInboxLoading(true);
     setInboxError('');
@@ -411,9 +487,10 @@ function Dashboard({
       });
     return () => {
       alive = false;
+      inboxRequest.current?.abort();
       inboxSequence.current++;
     };
-  }, [base, loadInbox]);
+  }, [base, loadInbox, tab]);
   useEffect(() => {
     if (payment) paymentHeading.current?.focus();
   }, [payment]);
@@ -422,8 +499,9 @@ function Dashboard({
       setMessageRefresh((value) => value + 1);
       return;
     }
+    setCalendarRevision((value) => value + 1);
     if (tab === 'statistics') setStatisticsRevision((value) => value + 1);
-    await Promise.all([loadCore(), loadInbox()]);
+    await Promise.all([loadCore(), tab === 'inbox' && loadInbox()]);
     setInboxError('');
   }
   // The ref blocks double clicks before React renders the disabled button state.
@@ -485,8 +563,9 @@ function Dashboard({
       setNotice('');
     });
   }
-  function showInbox(nextStatus = '') {
+  function showInbox(nextStatus: InboxTab = 'Ubesvart') {
     if (busy) return;
+    linkedBooking.current = null;
     setStatus(nextStatus);
     setPage(1);
     setQuery('');
@@ -691,7 +770,7 @@ function Dashboard({
     if (!approved) return;
     await action(async () => {
       await post(`${base}/bookings/${booking.id}/${decision}`, {});
-      setCalendarRevision((value) => value + 1);
+      if (decision === 'cancel') setHasUnrefunded(undefined);
       await refresh();
       setNotice('Forespørselen er oppdatert.');
     });
@@ -748,6 +827,7 @@ function Dashboard({
         { 'Idempotency-Key': paymentKeys.current[key] },
       );
       setPayment({ ...current, value: result.data });
+      await refresh();
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
@@ -1519,7 +1599,7 @@ function Dashboard({
                           className="button"
                           onClick={() =>
                             overview.counts.PENDING > 0
-                              ? showInbox('PENDING')
+                              ? showInbox('Ubesvart')
                               : changeTab('hours')
                           }
                         >
@@ -1538,9 +1618,9 @@ function Dashboard({
                       </div>
                     </div>
                     <div className="owner-metrics">
-                      <button onClick={() => showInbox('PENDING')}>
+                      <button onClick={() => showInbox('Ubesvart')}>
                         <span>
-                          <Clock3 size={19} /> Venter på svar
+                          <Clock3 size={19} /> Ubesvart
                         </span>
                         <strong>{overview.counts.PENDING}</strong>
                         <small>
@@ -1548,7 +1628,15 @@ function Dashboard({
                           <ArrowUpRight size={16} />
                         </small>
                       </button>
-                      <button onClick={() => showInbox('ACCEPTED')}>
+                      <button
+                        onClick={() =>
+                          showInbox(
+                            overview.upcoming.length
+                              ? displayStatus(overview.upcoming[0])
+                              : 'Fullført',
+                          )
+                        }
+                      >
                         <span>
                           <Check size={19} /> Godkjente bookinger
                         </span>
@@ -1602,7 +1690,8 @@ function Dashboard({
                               className="owner-upcoming-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox('ACCEPTED');
+                                showInbox(displayStatus(booking));
+                                linkedBooking.current = booking.id;
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1649,7 +1738,8 @@ function Dashboard({
                               className="owner-recent-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox();
+                                showInbox(displayStatus(booking));
+                                linkedBooking.current = booking.id;
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1661,7 +1751,7 @@ function Dashboard({
                                   {formatNok(booking.quote.totalMinor)}
                                 </small>
                               </span>
-                              <Status value={booking.status} />
+                              <Status value={displayStatus(booking)} />
                             </button>
                           ))
                         ) : (
@@ -1714,7 +1804,33 @@ function Dashboard({
                   <section>
                     <div className="inbox-toggle">
                       <strong>Nye forespørsler</strong>
-                      {requestToggle}
+                    </div>
+                    <div
+                      className="owner-request-tabs"
+                      role="group"
+                      aria-label="Forespørsler"
+                    >
+                      {(Object.keys(inboxTabs) as InboxTab[])
+                        .filter(
+                          (key) =>
+                            key !== 'Avlyst' ||
+                            status === key ||
+                            (overview?.counts.CANCELLED &&
+                              hasUnrefunded !== false),
+                        )
+                        .map((key) => (
+                          <button
+                            key={key}
+                            disabled={busy}
+                            aria-pressed={status === key}
+                            onClick={() => {
+                              setStatus(key);
+                              setPage(1);
+                            }}
+                          >
+                            {inboxLabel(key)}
+                          </button>
+                        ))}
                     </div>
                     <div className="owner-inbox-tools">
                       <form
@@ -1735,41 +1851,26 @@ function Dashboard({
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
-                        <button data-tone="primary" type="submit" disabled={busy}>
+                        <button
+                          data-tone="primary"
+                          type="submit"
+                          disabled={busy}
+                        >
                           Søk
                         </button>
                       </form>
-                      <label className="owner-status-filter">
-                        <span>Status</span>
-                        <select
-                          disabled={busy}
-                          value={status}
-                          onChange={(e) => {
-                            setPage(1);
-                            setStatus(e.target.value);
-                          }}
-                        >
-                          <option value="">Alle statuser</option>
-                          {Object.keys(statusLabel).map((value) => (
-                            <option key={value} value={value}>
-                              {ownerStatus[value as BookingStatus]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {(query || status) && (
+                      {query && (
                         <button
                           data-tone="neutral"
                           className="owner-inline-link"
                           disabled={busy}
                           onClick={() => {
                             setPage(1);
-                            setStatus('');
                             setSearch('');
                             setQuery('');
                           }}
                         >
-                          Nullstill filter
+                          Nullstill søk
                         </button>
                       )}
                     </div>
@@ -1803,15 +1904,11 @@ function Dashboard({
                       <div className="owner-empty">
                         <Inbox size={36} />
                         <h2>
-                          {query || status
-                            ? 'Ingen treff denne gangen.'
-                            : 'Her starter neste samling.'}
+                          {query
+                            ? 'Ingen treff i denne kategorien.'
+                            : 'Ingen forespørsler her ennå.'}
                         </h2>
-                        <p>
-                          {query || status
-                            ? 'Prøv et annet navn eller fjern filtrene.'
-                            : 'Når en kunde sender en forespørsel til denne trucken, dukker den opp her.'}
-                        </p>
+                        {query && <p>Prøv et annet søk eller bytt kategori.</p>}
                       </div>
                     ) : (
                       <div className="owner-booking-list">
@@ -1820,110 +1917,107 @@ function Dashboard({
                             className="owner-booking-card"
                             key={booking.id}
                           >
-                            <div className="owner-booking-header">
-                              <DateTile date={booking.event.date} />
-                              <div>
-                                <Status value={booking.status} />
-                                <h2>{booking.contact.name}</h2>
-                                <p>
-                                  {dateLabel(booking.event.date)} · kl.{' '}
-                                  {booking.event.startTime}
-                                </p>
-                              </div>
-                              <div className="owner-booking-price">
-                                <strong>
+                            <details className="owner-request">
+                              <summary className="owner-booking-header">
+                                <span className="owner-request-info">
+                                  <strong>{booking.contact.name}</strong>
+                                  <Status value={displayStatus(booking)} />
+                                  <span>
+                                    {dateLabel(booking.event.date)} · kl.{' '}
+                                    {booking.event.startTime} ·{' '}
+                                    {booking.event.guestCount} gjester
+                                  </span>
+                                </span>
+                                <strong className="owner-booking-price">
                                   {formatNok(booking.quote.totalMinor)}
                                 </strong>
+                                <ChevronRight size={20} />
+                              </summary>
+                              <div className="owner-booking-facts">
+                                <span>
+                                  <MapPin size={18} />
+                                  {booking.event.location.label}
+                                </span>
+                                <span>
+                                  <Users size={18} />
+                                  {booking.event.guestCount} gjester ·{' '}
+                                  {booking.quote.pricingModel === 'rental-v1'
+                                    ? booking.quote.lines.length
+                                    : booking.quote.portionCount}{' '}
+                                  {booking.quote.pricingModel === 'rental-v1'
+                                    ? 'retter valgt'
+                                    : 'porsjoner (tidligere modell)'}
+                                </span>
+                                <span>
+                                  <Clock3 size={18} />
+                                  {booking.event.durationHours} timers servering
+                                </span>
                                 <span>
                                   {booking.quote.pricingModel === 'rental-v1'
                                     ? 'Leiepris inkl. transport/rigg'
                                     : 'Prisgrunnlag (tidligere modell)'}
                                 </span>
                               </div>
-                            </div>
-                            <div className="owner-booking-facts">
-                              <span>
-                                <MapPin size={18} />
-                                {booking.event.location.label}
-                              </span>
-                              <span>
-                                <Users size={18} />
-                                {booking.event.guestCount} gjester ·{' '}
-                                {booking.quote.pricingModel === 'rental-v1'
-                                  ? booking.quote.lines.length
-                                  : booking.quote.portionCount}{' '}
-                                {booking.quote.pricingModel === 'rental-v1'
-                                  ? 'retter valgt'
-                                  : 'porsjoner (tidligere modell)'}
-                              </span>
-                              <span>
-                                <Clock3 size={18} />
-                                {booking.event.durationHours} timers servering
-                              </span>
-                            </div>
-                            <BookingTravelDetails
-                              booking={booking}
-                              home={initialLocation(
-                                trucks.find(
-                                  (item) => String(item.id) === truck,
-                                ),
-                              )}
-                              path={base + '/bookings'}
-                              revision={calendarRevision}
-                            />
-                            <details className="owner-booking-details">
-                              <summary>
-                                Kontakt, meny og referanse{' '}
-                                <ChevronRight size={16} />
-                              </summary>
-                              <div>
-                                <dl>
-                                  <dt>E-post</dt>
-                                  <dd>
-                                    <a href={`mailto:${booking.contact.email}`}>
-                                      {booking.contact.email}
-                                    </a>
-                                  </dd>
-                                  <dt>Telefon</dt>
-                                  <dd>
-                                    <a href={`tel:${booking.contact.phone}`}>
-                                      {booking.contact.phone}
-                                    </a>
-                                  </dd>
-                                  {booking.contact.companyName && (
-                                    <>
-                                      <dt>Bedrift</dt>
-                                      <dd>{booking.contact.companyName}</dd>
-                                    </>
-                                  )}
-                                  <dt>Referanse</dt>
-                                  <dd className="owner-reference">
-                                    {booking.id}
-                                  </dd>
-                                </dl>
-                                <ul>
-                                  {booking.quote.lines.map((line) => (
-                                    <li key={line.itemId}>
-                                      <span>
-                                        {booking.quote.pricingModel ===
-                                        'rental-v1'
-                                          ? line.name
-                                          : `${line.quantity} × ${line.name}`}
-                                      </span>
-                                      {booking.quote.pricingModel !==
-                                        'rental-v1' && (
-                                        <strong>
-                                          {formatNok(line.lineTotalMinor)}
-                                        </strong>
-                                      )}
-                                    </li>
-                                  ))}
-                                </ul>
-                                {booking.event.notes && (
-                                  <p className="owner-booking-note">
-                                    {booking.event.notes}
-                                  </p>
+                              <BookingTravelDetails
+                                booking={booking}
+                                home={initialLocation(
+                                  trucks.find(
+                                    (item) => String(item.id) === truck,
+                                  ),
                                 )}
+                                path={base + '/bookings'}
+                                revision={calendarRevision}
+                              />
+                              <div className="owner-booking-details">
+                                <div>
+                                  <dl>
+                                    <dt>E-post</dt>
+                                    <dd>
+                                      <a href={`mailto:${booking.contact.email}`}>
+                                        {booking.contact.email}
+                                      </a>
+                                    </dd>
+                                    <dt>Telefon</dt>
+                                    <dd>
+                                      <a href={`tel:${booking.contact.phone}`}>
+                                        {booking.contact.phone}
+                                      </a>
+                                    </dd>
+                                    {booking.contact.companyName && (
+                                      <>
+                                        <dt>Bedrift</dt>
+                                        <dd>{booking.contact.companyName}</dd>
+                                      </>
+                                    )}
+                                    <dt>Referanse</dt>
+                                    <dd className="owner-reference">
+                                      {booking.id}
+                                    </dd>
+                                  </dl>
+                                  <ul>
+                                    {booking.quote.lines.map((line) => (
+                                      <li key={line.itemId}>
+                                        <span>
+                                          {booking.quote.pricingModel ===
+                                          'rental-v1'
+                                            ? line.name
+                                            : `${line.quantity} × ${line.name}`}
+                                        </span>
+                                        {booking.quote.pricingModel !==
+                                          'rental-v1' && (
+                                          <strong>
+                                            {formatNok(line.lineTotalMinor)}
+                                          </strong>
+                                        )}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                  {booking.event.notes && (
+                                    <p className="owner-booking-note">
+                                      {booking.event.notes}
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                             </details>
                             <div className="owner-booking-actions">
@@ -1951,9 +2045,7 @@ function Dashboard({
                                   </button>
                                 </>
                               )}
-                              {['PENDING', 'ACCEPTED'].includes(
-                                booking.status,
-                              ) && (
+                              {bookingTab(booking) === 'UPCOMING' && (
                                 <button
                                   data-tone="danger"
                                   disabled={busy}
@@ -2025,10 +2117,16 @@ function Dashboard({
                   />
                 )}
                 {tab === 'statistics' && (
-                  <BookingStatistics key={base} base={base} revision={statisticsRevision} />
+                  <BookingStatistics
+                    key={base}
+                    base={base}
+                    delegated={delegated}
+                    revision={statisticsRevision}
+                  />
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda
+                    delegated={delegated}
                     key={base + '/bookings'}
                     path={base + '/bookings'}
                     revision={calendarRevision}

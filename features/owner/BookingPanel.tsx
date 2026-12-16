@@ -14,6 +14,7 @@ import {
   NotebookPen,
 } from 'lucide-react';
 import { formatNok } from '@/domain';
+import { bookingTab } from '@/lib/booking/inbox';
 import type { BookingRecord } from '@/lib/booking/types';
 import { Status } from './BookingPresentation';
 
@@ -29,6 +30,7 @@ export type BookingActions = {
 
 export function BookingPanel({
   booking,
+  displayStatus,
   travel,
   time,
   close,
@@ -37,6 +39,7 @@ export function BookingPanel({
   inspectPayment,
   message,
 }: BookingActions & {
+  displayStatus: import('@/lib/booking/owner-status').OwnerStatus;
   travel?: React.ReactNode;
   booking: BookingRecord;
   time: string;
@@ -65,7 +68,7 @@ export function BookingPanel({
       }}
     >
       <div className="agenda-panel-top">
-        <Status value={status} />
+        <Status value={displayStatus} />
         <button data-tone="neutral" type="button" aria-label="Lukk bookingdetaljer" onClick={close}>
           <X size={18} />
         </button>
@@ -206,7 +209,7 @@ export function BookingPanel({
             </button>
           </>
         )}
-        {(status === 'PENDING' || status === 'ACCEPTED') && (
+        {bookingTab(booking) === 'UPCOMING' && (
           <button
             data-tone="danger"
             type="button"

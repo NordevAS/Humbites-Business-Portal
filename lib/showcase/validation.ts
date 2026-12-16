@@ -146,7 +146,17 @@ export const ownerBookingListSchema = z
   .object({
     page: z.coerce.number().int().min(1).max(1000000).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(25),
-    status: z.enum(['PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED']).optional(),
+    status: z
+      .enum([
+        'PENDING',
+        'ACCEPTED',
+        'DECLINED',
+        'CANCELLED',
+        'UPCOMING',
+        'COMPLETED',
+        'CLOSED',
+      ])
+      .optional(),
     q: z.string().trim().max(100).optional(),
   })
   .strict();

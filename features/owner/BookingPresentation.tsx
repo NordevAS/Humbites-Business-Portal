@@ -1,11 +1,15 @@
-import type { BookingStatus } from '@/lib/booking/types';
-/** Presentation only: booking transitions and permissions belong to the server. */
-export const ownerStatus: Record<BookingStatus, string> = {
-  PENDING: 'Venter på svar',
-  ACCEPTED: 'Godkjent',
-  DECLINED: 'Avslått',
-  CANCELLED: 'Avlyst',
+import type { OwnerStatus } from '@/lib/booking/owner-status';
+
+export const statusColors: Record<OwnerStatus, string> = {
+  Ubesvart: 'var(--owner-chart-new)',
+  'Venter på betaling': 'var(--owner-chart-awaiting)',
+  Betalt: 'var(--owner-chart-upcoming)',
+  Avslått: 'var(--owner-chart-declined)',
+  Refundert: 'var(--owner-chart-refunded)',
+  Fullført: 'var(--owner-chart-completed)',
+  Avlyst: 'var(--owner-chart-cancelled)',
 };
+
 export function DateTile({ date }: { date: string }) {
   const parsed = new Date(`${date}T12:00:00Z`);
   return (
@@ -24,11 +28,14 @@ export function DateTile({ date }: { date: string }) {
     </span>
   );
 }
-export function Status({ value }: { value: BookingStatus }) {
+export function Status({ value }: { value: OwnerStatus }) {
   return (
-    <span className={`owner-status owner-status-${value.toLowerCase()}`}>
+    <span
+      className="owner-status"
+      style={{ '--status-color': statusColors[value] } as React.CSSProperties}
+    >
       <span aria-hidden="true" />
-      {ownerStatus[value]}
+      {value}
     </span>
   );
 }

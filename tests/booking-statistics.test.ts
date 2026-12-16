@@ -26,7 +26,7 @@ test('counts inclusive Oslo days across the daylight saving transition', () => {
     bookingStatistics(entries, days, new Date('2026-03-30T10:00Z')),
   );
   assert.deepEqual(
-    results.map((r) => r.counts.ACCEPTED),
+    results.map((r) => r.counts.Fullført),
     [1, 3, 5, 7, 8],
   );
   assert.deepEqual(
@@ -56,8 +56,8 @@ test('separates creation and completion and excludes cancellations and future jo
     1,
     new Date('2026-03-30T10:00Z'),
   );
-  assert.equal(stats.counts.CANCELLED, 1);
-  assert.equal(stats.counts.ACCEPTED, 0);
+  assert.equal(stats.counts.Avlyst, 1);
+  assert.equal(stats.counts.Fullført, 0);
   assert.equal(stats.completed, 1);
   assert.equal(stats.guests, 4);
   assert.equal(stats.paidMinor, 15000);
@@ -149,8 +149,78 @@ test('all time includes older requests for future jobs without counting them as 
     0,
     new Date('2026-03-01'),
   );
-  assert.equal(stats.counts.ACCEPTED, 2);
-  assert.equal(stats.upcoming, 2);
+  assert.equal(stats.counts['Venter på betaling'], 2);
+  assert.equal(stats.upcoming, 0);
   assert.equal(stats.completed, 0);
   assert.equal(stats.paidMinor, null);
+});
+
+test('each booking occupies one inbox category and moves to completed at end time', () => {
+  const paid = { amountMinor: 500, capturedMinor: 500, refundedMinor: 0 };
+  const entries = [
+    { ...sample, status: 'PENDING' as const },
+    sample,
+    { ...sample, paymentSummary: paid },
+    { ...sample, status: 'DECLINED' as const },
+    {
+      ...sample,
+      status: 'CANCELLED' as const,
+      paymentSummary: { ...paid, refundedMinor: 500 },
+    },
+    { ...sample, status: 'CANCELLED' as const },
+  ];
+  const end = Date.parse(sample.endsAt);
+  const before = bookingStatistics(entries, 0, new Date(end - 1));
+  assert.deepEqual(before.counts, {
+    Ubesvart: 1,
+    'Venter på betaling': 1,
+    Betalt: 1,
+    Avslått: 1,
+    Refundert: 1,
+    Fullført: 0,
+    Avlyst: 1,
+  });
+  assert.equal(before.upcoming, 1);
+  assert.equal(before.paidMinor, null);
+  const after = bookingStatistics(entries, 0, new Date(end));
+  assert.equal(after.counts.Fullført, 2);
+  assert.equal(after.upcoming, 0);
+  assert.equal(after.counts['Venter på betaling'], 0);
+  assert.equal(after.guests, 8);
+  assert.equal(after.counts.Refundert, 1);
+});
+
+test('statistics fetch missing customer payments and preserve embedded summaries', async (t) => {
+  const paid = { amountMinor: 500, capturedMinor: 500, refundedMinor: 0 };
+  const row = {
+    ...sample,
+    endsAt: '2099-01-01T10:00Z',
+    event: { guestCount: 4 },
+    quote: { lines: [] },
+  };
+  const calls: string[] = [];
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    calls.push(url);
+    if (url.endsWith('payment-config')) return Response.json({ enabled: true });
+    if (url.endsWith('owner/payments/a')) return Response.json({ data: paid });
+    return Response.json({
+      data: [
+        { ...row, id: 'a' },
+        {
+          ...row,
+          id: 'b',
+          status: 'CANCELLED',
+          paymentSummary: { ...paid, refundedMinor: 500 },
+        },
+      ],
+    });
+  });
+  const signal = new AbortController().signal;
+  const rows = await loadStatistics('owner/test', signal);
+  const stats = bookingStatistics(rows, 0, new Date('2026-04-01'));
+  assert.equal(stats.upcoming, 1);
+  assert.equal(stats.counts.Refundert, 1);
+  assert.equal(calls.length, 3);
+  await loadStatistics('owner/test', signal, true);
+  assert.equal(calls.length, 4);
 });

@@ -1,3 +1,6 @@
+import { ownerStatus, type OwnerStatus } from '@/lib/booking/owner-status';
+import { inboxTabs } from '@/lib/booking/inbox';
+import { paymentIds, loadPayments } from '@/lib/booking/owner-payments';
 import { api } from '@/lib/booking/client';
 import type { BookingRecord } from '@/lib/booking/types';
 import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
@@ -12,7 +15,7 @@ export const periods = [
 
 type Entry = Pick<
   BookingRecord,
-  'status' | 'createdAt' | 'startsAt' | 'endsAt'
+  'status' | 'createdAt' | 'startsAt' | 'endsAt' | 'paymentSummary'
 > & {
   payouts?: BookingRecord['payouts'];
   guests: number;
@@ -26,27 +29,22 @@ export function bookingStatistics(
 ) {
   const today = osloTime(now).date;
   const first = days ? addCalendarDays(today, 1 - days) : '';
-  const counts = { ACCEPTED: 0, CANCELLED: 0, PENDING: 0, DECLINED: 0 };
+  const counts = Object.fromEntries(
+    Object.keys(inboxTabs).map((key) => [key, 0]),
+  ) as Record<OwnerStatus, number>;
   const dishes = new Map<string, { name: string; count: number }>();
   const payments = [];
   let available = false;
   let missingHistory = false;
-  let upcoming = 0;
   let completed = 0;
   let amount = 0,
     guests = 0;
   for (const entry of entries) {
     const created = osloTime(new Date(entry.createdAt)).date;
-    if (created >= first && created <= today) {
-      counts[entry.status]++;
-      if (
-        entry.status === 'ACCEPTED' &&
-        Date.parse(entry.startsAt) > now.getTime()
-      )
-        upcoming++;
-    }
+    const status = ownerStatus(entry, entry.paymentSummary, now.getTime());
+    if (created >= first && created <= today) counts[status]++;
+    if (status !== 'Fullført') continue;
     const end = new Date(entry.endsAt);
-    if (entry.status !== 'ACCEPTED' || !(end <= now)) continue;
     if (entry.payouts) available = true;
     else missingHistory = true;
     for (const payout of entry.payouts ?? []) {
@@ -107,7 +105,7 @@ export function bookingStatistics(
     partialHistory: available && missingHistory,
     paidMinor: available ? amount : null,
     guests,
-    upcoming,
+    upcoming: counts.Betalt,
     completed,
     trend: available ? trend : [],
     dishes: [...dishes.values()]
@@ -116,8 +114,12 @@ export function bookingStatistics(
   };
 }
 
-export async function loadStatistics(base: string, signal: AbortSignal) {
-  const entries = new Map<string, Entry>();
+export async function loadStatistics(
+  base: string,
+  signal: AbortSignal,
+  delegated = false,
+) {
+  const entries = new Map<string, Entry & { id: string }>();
   for (let page = 1; ; page++) {
     const result = await api<{
       data: BookingRecord[];
@@ -125,6 +127,7 @@ export async function loadStatistics(base: string, signal: AbortSignal) {
     }>(`${base}/bookings?limit=100&page=${page}`, { signal });
     for (const {
       id,
+      paymentSummary,
       status,
       createdAt,
       startsAt,
@@ -134,6 +137,8 @@ export async function loadStatistics(base: string, signal: AbortSignal) {
       payouts,
     } of result.data) {
       entries.set(id, {
+        id,
+        paymentSummary,
         status,
         createdAt,
         startsAt,
@@ -147,5 +152,12 @@ export async function loadStatistics(base: string, signal: AbortSignal) {
     }
     if (page >= (result.pagination?.totalPages ?? 1)) break;
   }
-  return [...entries.values()];
+  const rows = [...entries.values()];
+  if (!delegated) {
+    const payments = await loadPayments(paymentIds(rows, Date.now()), signal);
+    for (const row of rows) {
+      if (payments.has(row.id)) row.paymentSummary = payments.get(row.id);
+    }
+  }
+  return rows;
 }

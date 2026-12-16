@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { ownerStatus } from '../lib/booking/owner-status';
 import { BookingPanel } from '../features/owner/BookingPanel';
 import type { BookingRecord } from '../lib/booking/types';
 
@@ -10,8 +11,8 @@ function panel(status: BookingRecord['status'], threadId?: number) {
     foodtruckId: '7',
     businessId: '9',
     foodtruckName: 'Test',
-    startsAt: '2026-12-21T11:00:00Z',
-    endsAt: '2026-12-21T13:00:00Z',
+    startsAt: '2099-12-21T11:00:00Z',
+    endsAt: '2099-12-21T13:00:00Z',
     createdAt: '2026-12-01T10:00:00Z',
     updatedAt: '2026-12-01T10:00:00Z',
     status,
@@ -25,7 +26,7 @@ function panel(status: BookingRecord['status'], threadId?: number) {
       email: 'ada@example.org',
     },
     event: {
-      date: '2026-12-21',
+      date: '2099-12-21',
       startTime: '12:00',
       durationHours: 2,
       notes: '',
@@ -49,6 +50,7 @@ function panel(status: BookingRecord['status'], threadId?: number) {
   return renderToStaticMarkup(
     createElement(BookingPanel, {
       booking,
+      displayStatus: ownerStatus(booking),
       time: '12:00–14:00',
       busy: false,
       close: () => {},
@@ -77,7 +79,8 @@ test('calendar panel shows the contact and only offers portal chat with a linked
   assert.doesNotMatch(panel('ACCEPTED'), /Send melding/);
 });
 test('pending bookings can be decided and terminal bookings have no status actions', () => {
-  assert.match(panel('PENDING'), /Godkjenn.*Avslå.*Avlys booking/);
+  assert.match(panel('PENDING'), /Ubesvart.*Godkjenn.*Avslå/);
+  assert.doesNotMatch(panel('PENDING'), /Avlys booking/);
   for (const status of ['CANCELLED', 'DECLINED'] as const)
     assert.doesNotMatch(panel(status), /Godkjenn|Avslå<|Avlys booking/);
 });
