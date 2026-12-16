@@ -183,4 +183,25 @@
 </circle>
 </g>
 </g>
+<style>
+@keyframes hazardFlash {
+  0%, 42% { opacity: 1; }
+  50%, 92% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hazards { animation: hazardFlash 850ms linear infinite; }
+}
+</style>
+<g class="hazards" fill="#ffab12">
+  <g opacity=".32">
+    <circle cx="79" cy="154" r="12" />
+    <circle cx="314" cy="145" r="15" />
+    <circle cx="367" cy="139" r="11" />
+  </g>
+  <path d="M306 140l19 1 2 10-17-1Zm57-5 8-2 1 10-9 2Z" />
+  <rect x="76.5" y="148.5" width="5" height="12" rx="2.5" />
+  <path stroke="#ff9800" stroke-width="3" d="M61 154h-8m11-9-6-5m321-4 9-2m-10-7 6-6m-4 24 7 3" />
+</g>
 </svg>
