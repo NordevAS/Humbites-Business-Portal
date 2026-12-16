@@ -10,7 +10,7 @@ import {
 import { ChevronDown, Info, X } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
-import type { Settings } from '@/lib/booking/types';
+import { MAX_TAGS, type Settings } from '@/lib/booking/types';
 
 const formFor = (initial: Settings | null) => ({
   faq: initial?.faq ?? [],
@@ -115,11 +115,16 @@ export function SettingsForm({
     setForm((current) => ({ ...current, [key]: value }));
   };
   const tagInput = useRef<HTMLInputElement>(null);
+  const tagCount = form.tags.items.length;
   function updateTags(text: string) {
     const parts = text.split(',');
     const draft = parts.pop()!.trimStart();
     const added = parts.map((tag) => tag.trim()).filter(Boolean);
-    field('tags', { items: [...form.tags.items, ...added], draft });
+    const items = [
+      ...form.tags.items,
+      ...added.slice(0, Math.max(0, MAX_TAGS - tagCount)),
+    ];
+    field('tags', { items, draft: items.length < MAX_TAGS ? draft : '' });
   }
   function moveCategory(index: number, offset: number) {
     const next = form.faq.slice();
@@ -154,7 +159,7 @@ export function SettingsForm({
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || tagCount > MAX_TAGS) return;
     if (
       incoming !== baseline &&
       !(await confirm({
@@ -318,7 +323,7 @@ export function SettingsForm({
           <div className="field">
             <FieldInfo
               htmlFor="capacity-tags"
-              label="Stikkord, skilt med komma"
+              label={`Stikkord (maks ${MAX_TAGS})`}
               text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
               example={
                 <>
@@ -353,6 +358,8 @@ export function SettingsForm({
                 </span>
               ))}
               <input
+                hidden={tagCount >= MAX_TAGS}
+                disabled={tagCount >= MAX_TAGS}
                 id="capacity-tags"
                 ref={tagInput}
                 placeholder={
@@ -374,6 +381,13 @@ export function SettingsForm({
                 }}
               />
             </div>
+            <small role="status">
+              {tagCount > MAX_TAGS
+                ? `Du har ${tagCount} stikkord. Fjern ${tagCount - MAX_TAGS} før du lagrer.`
+                : tagCount === MAX_TAGS
+                  ? 'Du har nådd grensen. Fjern et stikkord for å legge til et nytt.'
+                  : `${tagCount} av ${MAX_TAGS} stikkord`}
+            </small>
           </div>
         </div>
         <div className="field">
@@ -524,7 +538,7 @@ export function SettingsForm({
         </button>
         <button
           data-tone="primary"
-          disabled={busy || !dirty}
+          disabled={busy || !dirty || tagCount > MAX_TAGS}
           className="button button-primary"
         >
           {busy ? 'Lagrer …' : 'Lagre innstillinger'}

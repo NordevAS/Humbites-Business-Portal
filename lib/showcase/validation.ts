@@ -1,6 +1,6 @@
 import { validStops, stopWindow } from '../booking/route-time';
 import { z } from 'zod';
-import type { Settings } from '@/lib/booking/types';
+import { MAX_TAGS, type Settings } from '@/lib/booking/types';
 import {
   scheduleShape,
   validateScheduleRules,
@@ -108,7 +108,7 @@ export const generalSettingsShape = {
   bufferBeforeMinutes: z.number().int().min(0).max(1440),
   bufferAfterMinutes: z.number().int().min(0).max(1440),
   cuisine: z.string().trim().max(100),
-  tags: z.array(z.string().trim().min(1).max(50)).max(20),
+  tags: z.array(z.string().trim().min(1).max(50)).max(MAX_TAGS),
   practicalInfo: z.array(z.string().trim().min(1).max(500)).max(20),
 };
 export const settingsSchema = z
