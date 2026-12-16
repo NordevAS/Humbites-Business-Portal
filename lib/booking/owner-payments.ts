@@ -2,7 +2,10 @@ import { api, ApiError } from './client';
 import type { BookingRecord, Payment } from './types';
 import type { PaymentSummary } from './owner-status';
 
-export function paymentIds(rows: BookingRecord[], now: number) {
+export function paymentIds(
+  rows: Pick<BookingRecord, 'id' | 'status' | 'endsAt' | 'paymentSummary'>[],
+  now: number,
+) {
   return [
     ...new Set(
       rows

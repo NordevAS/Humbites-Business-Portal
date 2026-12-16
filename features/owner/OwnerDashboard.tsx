@@ -2118,7 +2118,12 @@ function Dashboard({
                   />
                 )}
                 {tab === 'statistics' && (
-                  <BookingStatistics key={base} base={base} revision={statisticsRevision} />
+                  <BookingStatistics
+                    key={base}
+                    base={base}
+                    delegated={delegated}
+                    revision={statisticsRevision}
+                  />
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda

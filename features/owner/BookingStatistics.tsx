@@ -7,6 +7,7 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from 'recharts';
+import { inboxTabs, inboxLabel, type InboxTab } from '@/lib/booking/inbox';
 import { formatNok } from '@/domain';
 
 import { useMemo, useEffect, useState } from 'react';
@@ -20,9 +21,11 @@ import styles from './BookingStatistics.module.css';
 
 export function BookingStatistics({
   base,
+  delegated,
   revision,
 }: {
   base: string;
+  delegated: boolean;
   revision: number;
 }) {
   const [rows, setRows] =
@@ -32,7 +35,7 @@ export function BookingStatistics({
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    loadStatistics(base, signal).then(
+    loadStatistics(base, signal, delegated).then(
       (result) => {
         if (!signal.aborted) {
           setError('');
@@ -44,7 +47,7 @@ export function BookingStatistics({
       },
     );
     return () => controller.abort();
-  }, [base, attempt, revision]);
+  }, [base, attempt, revision, delegated]);
 
   if (error)
     return (
@@ -72,18 +75,38 @@ function Dashboard({
 }) {
   const [days, setDays] = useState(0);
 
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const next = entries.reduce((earliest, entry) => {
+      const end = Date.parse(entry.endsAt);
+      return entry.status === 'ACCEPTED' && end > now
+        ? Math.min(earliest, end)
+        : earliest;
+    }, Infinity);
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.min(60000, Math.max(0, next - Date.now()) + 1),
+    );
+    return () => clearTimeout(timer);
+  }, [entries, now]);
   const stats = useMemo(
-    () => bookingStatistics(entries, days),
-    [entries, days],
+    () => bookingStatistics(entries, days, new Date(now)),
+    [entries, days, now],
   );
   const { paidMinor, completed, guests, counts, trend, dishes } = stats;
 
-  const parts = [
-    ['Godkjent', counts.ACCEPTED, '#46755e'],
-    ['Venter på svar', counts.PENDING, '#e4ac46'],
-    ['Kansellert', counts.CANCELLED, '#d56d50'],
-    ['Avslått', counts.DECLINED, '#8876b6'],
-  ] as const;
+  const colors: Record<InboxTab, string> = {
+    Ubesvart: 'var(--owner-chart-new)',
+    'Venter på betaling': 'var(--owner-warning)',
+    Betalt: 'var(--owner-chart-upcoming)',
+    Avslått: 'var(--owner-chart-declined)',
+    Refundert: 'var(--owner-chart-refunded)',
+    Fullført: 'var(--owner-primary)',
+    Avlyst: 'var(--owner-neutral)',
+  };
+  const parts = (Object.keys(inboxTabs) as InboxTab[])
+    .filter((key) => key !== 'Avlyst' || counts[key] > 0)
+    .map((key) => [inboxLabel(key), counts[key], colors[key]] as const);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   let offset = 0;
   const gradient = total
@@ -142,11 +165,19 @@ function Dashboard({
             <AreaChart data={trend} margin={{ right: 18, top: 12 }}>
               <defs>
                 <linearGradient id="payoutShade" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#46755e" stopOpacity={0.24} />
-                  <stop offset="100%" stopColor="#46755e" stopOpacity={0} />
+                  <stop
+                    offset="0%"
+                    stopColor="var(--owner-primary)"
+                    stopOpacity={0.24}
+                  />
+                  <stop
+                    offset="100%"
+                    stopColor="var(--owner-primary)"
+                    stopOpacity={0}
+                  />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} stroke="#e5ede8" />
+              <CartesianGrid vertical={false} stroke="var(--owner-highlight)" />
               <XAxis
                 dataKey="label"
                 tickLine={false}
@@ -171,7 +202,7 @@ function Dashboard({
                 type="linear"
                 dataKey="value"
                 name="Utbetalt"
-                stroke="#46755e"
+                stroke="var(--owner-primary)"
                 fill="url(#payoutShade)"
                 strokeWidth={2.5}
                 dot={trend.length === 1}
@@ -183,9 +214,9 @@ function Dashboard({
       </section>
       <div className={styles.metrics}>
         {[
-          ['Godkjente bookinger', counts.ACCEPTED],
+          ['Venter på betaling', counts['Venter på betaling']],
           ['Kommende', stats.upcoming],
-          ['Gjennomført', completed],
+          ['Fullført', completed],
           ['Gjester', guests],
         ].map(([label, value]) => (
           <div key={label}>
@@ -195,9 +226,9 @@ function Dashboard({
         ))}
       </div>
       <small>
-        Godkjente og kommende bookinger følger datoen forespørselen ble
-        opprettet. Gjennomførte oppdrag og gjester følger planlagt sluttid i
-        perioden og telles først når oppdraget er avsluttet.
+        «Venter på betaling» og «Kommende» gjelder forespørsler opprettet i
+        perioden. Kommende oppdrag er betalt. Fullførte oppdrag og gjester
+        telles etter oppdragets sluttidspunkt.
       </small>
       <div className={styles.grid}>
         <section>
