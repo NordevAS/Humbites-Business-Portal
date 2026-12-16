@@ -44,6 +44,16 @@ export function resolveTarget(method: string, path: string): Target | null {
   const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
   if (['PATCH', 'DELETE'].includes(method) && businessTarget)
     return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
+  const members = path.match(
+    /^owner\/businesses\/([1-9]\d*)\/members(?:\/([1-9]\d*))?$/,
+  );
+  if (
+    members &&
+    (members[2]
+      ? ['PATCH', 'DELETE'].includes(method)
+      : ['GET', 'POST'].includes(method))
+  )
+    return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   const media = path.match(
     /^owner\/businesses\/(\d+)\/trucks\/(\d+)\/media\/(images(?:\/order|\/main|\/\d+(?:\/(?:main|complete))?)?|logo|menu\/\d+\/images|uploads\/[A-Za-z0-9_-]+\/complete)$/,
   );
