@@ -207,205 +207,211 @@ export function SettingsForm({
     }
   }
   return (
-    <form
-      className="service-form service-card owner-settings-form capacity-form"
-      onSubmit={submit}
-    >
-      <h2>Kapasitet og rigg</h2>
-      {error && (
-        <div role="alert" className="service-banner error">
-          {error}
-        </div>
-      )}
-      {saved && (
-        <p role="status" className="service-banner">
-          Innstillingene er lagret. Åpningstidene er beholdt.
-        </p>
-      )}
-      <fieldset disabled={busy}>
-        <legend className="sr-only">Kapasitet og rigg</legend>
-        <div className="capacity-grid">
-          {(
-            [
-              {
-                key: 'maxGuests',
-                help: 'Oppgi hvor mange gjester du kan servere på ett arrangement. La feltet stå tomt hvis du ikke har en øvre grense.',
-                example:
-                  'Setter du grensen til 100, kan kunder booke for opptil 100 gjester.',
-                label: 'Maks antall gjester',
-                step: '1',
-                min: 1,
-                max: 100000,
-              },
-              {
-                key: 'radius',
-                help: 'Velg hvor langt fra utgangspunktet ditt du tar oppdrag. Avstanden måles i luftlinje.',
-                example:
-                  'Med en radius på 30 km er et arrangement 25 km unna innenfor området, selv om kjøreveien er lengre.',
-                label: 'Kjøreradius (km)',
-                step: '0.1',
-                min: 0.1,
-                max: 3000,
-              },
-              {
-                key: 'before',
-                help: 'Velg hvor mye tid du trenger før serveringen starter. Ta med alt du trenger tid til, som kjøring, rigging og forberedelser.',
-                example:
-                  'Velger du 1 time og serveringen starter kl. 12, kan ingen andre booke matvognen mellom kl. 11 og 12.',
-                label: 'Riggtid før',
-              },
-              {
-                key: 'after',
-                help: 'Velg hvor mye tid du trenger etter at serveringen er ferdig. Ta med alt du trenger tid til, som rydding, nedpakking og kjøring.',
-                example:
-                  'Velger du 1 time og serveringen slutter kl. 15, kan ingen andre booke matvognen mellom kl. 15 og 16.',
-                label: 'Ryddetid etter',
-              },
-            ] as const
-          ).map((item) => (
-            <div className="field" key={item.key}>
-              <FieldInfo
-                htmlFor={`capacity-${item.key}`}
-                label={item.label}
-                text={item.help}
-                example={item.example}
-              />
-              {item.key === 'before' || item.key === 'after' ? (
-                <DurationPicker
-                  id={`capacity-${item.key}`}
+    <form className="service-form capacity-form" onSubmit={submit}>
+      <section
+        className="service-card owner-settings-form"
+        aria-labelledby="capacity-heading"
+      >
+        <h2 id="capacity-heading">Kapasitet og rigg</h2>
+        <fieldset disabled={busy}>
+          <legend className="sr-only">Kapasitet og rigg</legend>
+          <div className="capacity-grid">
+            {(
+              [
+                {
+                  key: 'maxGuests',
+                  help: 'Oppgi hvor mange gjester du kan servere på ett arrangement. La feltet stå tomt hvis du ikke har en øvre grense.',
+                  example:
+                    'Setter du grensen til 100, kan kunder booke for opptil 100 gjester.',
+                  label: 'Maks antall gjester',
+                  step: '1',
+                  min: 1,
+                  max: 100000,
+                },
+                {
+                  key: 'radius',
+                  help: 'Velg hvor langt fra utgangspunktet ditt du tar oppdrag. Avstanden måles i luftlinje.',
+                  example:
+                    'Med en radius på 30 km er et arrangement 25 km unna innenfor området, selv om kjøreveien er lengre.',
+                  label: 'Kjøreradius (km)',
+                  step: '0.1',
+                  min: 0.1,
+                  max: 3000,
+                },
+                {
+                  key: 'before',
+                  help: 'Velg hvor mye tid du trenger før serveringen starter. Ta med alt du trenger tid til, som kjøring, rigging og forberedelser.',
+                  example:
+                    'Velger du 1 time og serveringen starter kl. 12, kan ingen andre booke matvognen mellom kl. 11 og 12.',
+                  label: 'Riggtid før',
+                },
+                {
+                  key: 'after',
+                  help: 'Velg hvor mye tid du trenger etter at serveringen er ferdig. Ta med alt du trenger tid til, som rydding, nedpakking og kjøring.',
+                  example:
+                    'Velger du 1 time og serveringen slutter kl. 15, kan ingen andre booke matvognen mellom kl. 15 og 16.',
+                  label: 'Ryddetid etter',
+                },
+              ] as const
+            ).map((item) => (
+              <div className="field" key={item.key}>
+                <FieldInfo
+                  htmlFor={`capacity-${item.key}`}
                   label={item.label}
-                  minutes={Number(form[item.key])}
-                  onChange={(minutes) => field(item.key, String(minutes))}
+                  text={item.help}
+                  example={item.example}
                 />
-              ) : (
-                <input
-                  id={`capacity-${item.key}`}
-                  required={item.key !== 'maxGuests'}
-                  placeholder={
-                    item.key === 'maxGuests' ? 'Ubegrenset' : undefined
-                  }
-                  type="number"
-                  min={item.min}
-                  max={item.max}
-                  step={item.step}
-                  value={form[item.key]}
-                  onChange={(e) => field(item.key, e.target.value)}
-                />
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="capacity-grid">
-          <div className="field">
-            <FieldInfo
-              htmlFor="capacity-cuisine"
-              label="Kjøkken og matstil"
-              text="Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer."
-              example={
-                <>
-                  <strong>Eksempler på matstil</strong>
-                  <ul className="mt-1 list-disc space-y-1 pl-5">
-                    <li>Meksikansk gatemat med hjemmelagde maistortillaer</li>
-                    <li>Napolitansk pizza fra vedfyrt ovn</li>
-                    <li>Vegetarisk indisk mat med dal og ferske naanbrød</li>
-                  </ul>
-                </>
-              }
-            />
-            <input
-              id="capacity-cuisine"
-              required
-              maxLength={100}
-              value={form.cuisine}
-              onChange={(e) => field('cuisine', e.target.value)}
-            />
-          </div>
-          <div className="field">
-            <FieldInfo
-              htmlFor="capacity-tags"
-              label="Stikkord"
-              text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
-              example={
-                <>
-                  <strong>Eksempler på stikkord</strong>
-                  <ul className="mt-1 list-disc space-y-1 pl-5">
-                    <li>Taco, carnitas, maistortillaer</li>
-                    <li>Pizza, surdeig, vedfyrt ovn</li>
-                    <li>Vegetarisk, linsegryte, naanbrød</li>
-                  </ul>
-                </>
-              }
-            />
-            <div
-              className="capacity-tags"
-              onClick={() => tagInput.current?.focus()}
-            >
-              {form.tags.items.map((tag, index) => (
-                <span className="capacity-tag" key={index}>
-                  <span>{tag}</span>
-                  <button
-                    type="button"
-                    aria-label={`Fjern ${tag}`}
-                    onClick={() =>
-                      field('tags', {
-                        ...form.tags,
-                        items: form.tags.items.filter((_, i) => i !== index),
-                      })
+                {item.key === 'before' || item.key === 'after' ? (
+                  <DurationPicker
+                    id={`capacity-${item.key}`}
+                    label={item.label}
+                    minutes={Number(form[item.key])}
+                    onChange={(minutes) => field(item.key, String(minutes))}
+                  />
+                ) : (
+                  <input
+                    id={`capacity-${item.key}`}
+                    required={item.key !== 'maxGuests'}
+                    placeholder={
+                      item.key === 'maxGuests' ? 'Ubegrenset' : undefined
                     }
-                  >
-                    <X size={14} aria-hidden />
-                  </button>
-                </span>
-              ))}
-              <input
-                hidden={tagCount >= MAX_TAGS}
-                disabled={tagCount >= MAX_TAGS}
-                id="capacity-tags"
-                ref={tagInput}
-                placeholder={
-                  form.tags.items.length
-                    ? 'Legg til flere'
-                    : 'F.eks. sunt, vegetarisk'
+                    type="number"
+                    min={item.min}
+                    max={item.max}
+                    step={item.step}
+                    value={form[item.key]}
+                    onChange={(e) => field(item.key, e.target.value)}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="capacity-grid">
+            <div className="field">
+              <FieldInfo
+                htmlFor="capacity-cuisine"
+                label="Kjøkken og matstil"
+                text="Beskriv kort hva slags mat du serverer. En tydelig matstil kan gjøre matvognen mer synlig for kunder som leter etter det du serverer."
+                example={
+                  <>
+                    <strong>Eksempler på matstil</strong>
+                    <ul className="mt-1 list-disc space-y-1 pl-5">
+                      <li>Meksikansk gatemat med hjemmelagde maistortillaer</li>
+                      <li>Napolitansk pizza fra vedfyrt ovn</li>
+                      <li>Vegetarisk indisk mat med dal og ferske naanbrød</li>
+                    </ul>
+                  </>
                 }
-                value={form.tags.draft}
-                onChange={(e) => updateTags(e.target.value)}
-                onBlur={() => {
-                  if (form.tags.draft) updateTags(form.tags.draft + ',');
-                }}
-                onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing) return;
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    if (form.tags.draft) updateTags(form.tags.draft + ',');
-                  }
-                }}
+              />
+              <input
+                id="capacity-cuisine"
+                required
+                maxLength={100}
+                value={form.cuisine}
+                onChange={(e) => field('cuisine', e.target.value)}
               />
             </div>
-            <small role="status">
-              {tagCount > MAX_TAGS
-                ? `Du har ${tagCount} stikkord. Fjern ${tagCount - MAX_TAGS} før du lagrer.`
-                : tagCount === MAX_TAGS
-                  ? 'Du har nådd grensen. Fjern et stikkord for å legge til et nytt.'
-                  : `${tagCount} av ${MAX_TAGS} stikkord`}
-            </small>
+            <div className="field">
+              <FieldInfo
+                htmlFor="capacity-tags"
+                label="Stikkord"
+                text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
+                example={
+                  <>
+                    <strong>Eksempler på stikkord</strong>
+                    <ul className="mt-1 list-disc space-y-1 pl-5">
+                      <li>Taco, carnitas, maistortillaer</li>
+                      <li>Pizza, surdeig, vedfyrt ovn</li>
+                      <li>Vegetarisk, linsegryte, naanbrød</li>
+                    </ul>
+                  </>
+                }
+              />
+              <div
+                className="capacity-tags"
+                onClick={() => tagInput.current?.focus()}
+              >
+                {form.tags.items.map((tag, index) => (
+                  <span className="capacity-tag" key={index}>
+                    <span>{tag}</span>
+                    <button
+                      type="button"
+                      aria-label={`Fjern ${tag}`}
+                      onClick={() =>
+                        field('tags', {
+                          ...form.tags,
+                          items: form.tags.items.filter((_, i) => i !== index),
+                        })
+                      }
+                    >
+                      <X size={14} aria-hidden />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  hidden={tagCount >= MAX_TAGS}
+                  disabled={tagCount >= MAX_TAGS}
+                  id="capacity-tags"
+                  ref={tagInput}
+                  placeholder={
+                    form.tags.items.length
+                      ? 'Legg til flere'
+                      : 'F.eks. sunt, vegetarisk'
+                  }
+                  value={form.tags.draft}
+                  onChange={(e) => updateTags(e.target.value)}
+                  onBlur={() => {
+                    if (form.tags.draft) updateTags(form.tags.draft + ',');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      if (form.tags.draft) updateTags(form.tags.draft + ',');
+                    }
+                  }}
+                />
+              </div>
+              <small role="status">
+                {tagCount > MAX_TAGS
+                  ? `Du har ${tagCount} stikkord. Fjern ${tagCount - MAX_TAGS} før du lagrer.`
+                  : tagCount === MAX_TAGS
+                    ? 'Du har nådd grensen. Fjern et stikkord for å legge til et nytt.'
+                    : `${tagCount} av ${MAX_TAGS} stikkord`}
+              </small>
+            </div>
           </div>
-        </div>
-        <div className="field">
-          <FieldInfo
-            htmlFor="capacity-practical"
-            label="Praktisk informasjon (ett punkt per linje)"
-            text="Fortell arrangøren hva som må være på plass når du kommer. Skriv ett krav per linje."
-            example="Matvognen trenger en flat plass på minst 6 × 3 meter."
-          />
-          <textarea
-            id="capacity-practical"
-            rows={2}
-            value={form.practical}
-            onChange={(e) => field('practical', e.target.value)}
-          />
-        </div>
-        <section className="faq-editor">
-          <h3>Ofte stilte spørsmål</h3>
+        </fieldset>
+      </section>
+      <section
+        className="service-card owner-settings-form"
+        aria-labelledby="requirements-heading"
+      >
+        <h2 id="requirements-heading">Krav til kunde</h2>
+        <fieldset disabled={busy}>
+          <div className="field">
+            <FieldInfo
+              htmlFor="capacity-practical"
+              label="Hva må kunden ha klart? Skriv ett krav per linje."
+              text="Fortell arrangøren hva som må være på plass når du kommer. Skriv ett krav per linje."
+              example="Matvognen trenger en flat plass på minst 6 × 3 meter."
+            />
+            <textarea
+              id="capacity-practical"
+              rows={3}
+              placeholder="For eksempel tilgang til strøm, vann eller en flat oppstillingsplass"
+              value={form.practical}
+              onChange={(e) => field('practical', e.target.value)}
+            />
+          </div>
+        </fieldset>
+      </section>
+      <section
+        className="service-card owner-settings-form"
+        aria-labelledby="faq-heading"
+      >
+        <h2 id="faq-heading">Ofte stilte spørsmål</h2>
+        <fieldset className="faq-editor" disabled={busy}>
           <p>Rediger teksten direkte. Pilen skjuler svaret bare her.</p>
           {form.faq.map((item, i) => {
             const expanded = !collapsed.includes(i);
@@ -521,8 +527,18 @@ export function SettingsForm({
               + Legg til spørsmål
             </button>
           </div>
-        </section>
-      </fieldset>
+        </fieldset>
+      </section>
+      {error && (
+        <div role="alert" className="service-banner error">
+          {error}
+        </div>
+      )}
+      {saved && (
+        <p role="status" className="service-banner">
+          Innstillingene er lagret. Åpningstidene er beholdt.
+        </p>
+      )}
       <div className="service-actions">
         <span role="status">
           {dirty ? 'Ulagrede endringer' : 'Ingen ulagrede endringer'}

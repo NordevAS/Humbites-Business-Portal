@@ -1600,6 +1600,14 @@ span.truck-badge {
 .owner-switcher { flex-wrap:wrap; gap:12px; }
 form.capacity-form {
   container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.capacity-form > .service-card {
+  margin: 0;
+  min-width: 0;
 }
 .capacity-form h2 {
   margin: 0 0 24px;
@@ -1752,7 +1760,7 @@ form.capacity-form {
   margin: 0;
 }
 .capacity-form .service-actions {
-  margin: 24px 0 0;
+  margin: 0;
   gap: 8px;
 }
 .capacity-form .service-actions span {
@@ -1765,9 +1773,8 @@ form.capacity-form {
 .capacity-form .button-secondary {
   border-color: var(--owner-border);
 }
-.capacity-form .faq-editor h3 {
-  font-size: 17px;
-  font-weight: 600;
+.capacity-form .faq-editor {
+  gap: 12px;
 }
 .faq-editor > .faq-actions button {
   color: var(--owner-primary-text);
@@ -1806,10 +1813,7 @@ form.capacity-form {
 }
 .request-toggle:enabled:hover, .faq-actions button:enabled:hover {background:var(--owner-highlight);}
 .request-toggle:disabled, .faq-actions button:disabled {opacity:.5;cursor:default;}
-.faq-editor {padding-top:24px; border-top:1px solid var(--owner-border); display:grid;gap:10px;}
-.faq-editor :is(h3,p){margin:0;}
-.faq-editor, .faq-entry, .faq-details { min-width: 0; }
-.faq-editor { grid-template-columns: minmax(0, 1fr); }
+.faq-entry, .faq-details { min-width: 0; }
 .faq-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 40px;
