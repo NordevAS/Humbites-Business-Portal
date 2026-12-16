@@ -1668,7 +1668,7 @@ span.truck-badge {
   padding: 18px;
   border: 1px solid var(--owner-primary);
   border-radius: 14px;
-  background: var(--owner-highlight);
+  background: var(--hb-surface);
   color: var(--hb-ink);
   font-size: 15px;
   line-height: 1.5;
