@@ -68,6 +68,7 @@ button.trigger {
   height: var(--row);
   line-height: var(--row);
   scroll-snap-align: center;
+  scroll-snap-stop: always;
 }
 .wheel > [data-selected='true'] {
   color: var(--owner-primary-text);
