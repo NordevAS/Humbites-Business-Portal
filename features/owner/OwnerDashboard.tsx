@@ -1947,9 +1947,7 @@ function Dashboard({
                                   </button>
                                 </>
                               )}
-                              {['PENDING', 'ACCEPTED'].includes(
-                                booking.status,
-                              ) && (
+                              {booking.status === 'ACCEPTED' && (
                                 <button
                                   data-tone="danger"
                                   disabled={busy}
