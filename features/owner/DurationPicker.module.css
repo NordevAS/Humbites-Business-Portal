@@ -1,0 +1,88 @@
+button.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--hb-control);
+  border-radius: 10px;
+  background: var(--hb-surface);
+  color: var(--hb-ink);
+  font-size: 16px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.panel[data-owner-duration] {
+  width: min(300px, calc(100vw - 24px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  background: var(--hb-surface);
+  color: var(--hb-ink);
+  padding: 16px;
+  border: 1px solid var(--owner-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px var(--owner-shadow);
+}
+.columns {
+  --row: 40px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  margin: 12px 0;
+  text-align: center;
+}
+.columns::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(2 * var(--row));
+  height: var(--row);
+  border-radius: 10px;
+  background: var(--owner-highlight);
+}
+.unit {
+  color: var(--owner-secondary-text);
+  font-size: 14px;
+}
+.wheel {
+  position: relative;
+  height: calc(5 * var(--row));
+  padding-block: calc(2 * var(--row));
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--owner-muted);
+  mask-image: linear-gradient(transparent, black 34% 66%, transparent);
+  user-select: none;
+}
+.wheel > div {
+  height: var(--row);
+  line-height: var(--row);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.wheel > [data-selected='true'] {
+  color: var(--owner-primary-text);
+  font-weight: 700;
+  font-size: 23px;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+}
+.actions button {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 0;
+  color: var(--owner-secondary-text);
+  background: var(--owner-secondary);
+  cursor: pointer;
+}
+.actions button:last-child {
+  background: var(--owner-primary);
+  color: var(--hb-ink);
+  font-weight: 600;
+}

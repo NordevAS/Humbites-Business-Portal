@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { DurationPicker } from './DurationPicker';
 import { flushSync } from 'react-dom';
 import {
   Popover,
@@ -15,8 +16,8 @@ const formFor = (initial: Settings | null) => ({
   faq: initial?.faq ?? [],
   maxGuests: initial?.maxGuests != null ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
-  before: initial ? String(initial.bufferBeforeMinutes) : '',
-  after: initial ? String(initial.bufferAfterMinutes) : '',
+  before: String(initial?.bufferBeforeMinutes ?? 0),
+  after: String(initial?.bufferAfterMinutes ?? 0),
   cuisine: initial?.cuisine ?? '',
   tags: initial?.tags.join(', ') ?? '',
   practical: initial?.practicalInfo.join('\n') ?? '',
@@ -152,9 +153,7 @@ export function SettingsForm({
     setError('');
     setSaved(false);
     try {
-      for (const key of ['radius', 'before', 'after'] as const)
-        if (form[key].trim() === '')
-          throw new Error('Fyll inn kjøreradius, riggtid og ryddetid.');
+      if (!form.radius.trim()) throw new Error('Fyll inn kjøreradius.');
       const settings = {
         maxGuests: form.maxGuests === '' ? null : Number(form.maxGuests),
         // Legacy API field remains stable; event rentals do not reserve food portions.
@@ -226,18 +225,12 @@ export function SettingsForm({
               {
                 key: 'before',
                 help: 'Vi holder av tid til å reise til arrangementet og rigge opp. Starter serveringen kl. 12 og du velger 60 minutter, er matvognen opptatt fra kl. 11.',
-                label: 'Riggtid før (min)',
-                step: '1',
-                min: 0,
-                max: 1440,
+                label: 'Riggtid før',
               },
               {
                 key: 'after',
                 help: 'Vi holder av tid til å rydde, pakke ned og kjøre videre. Slutter serveringen kl. 15 og du velger 60 minutter, er matvognen opptatt til kl. 16.',
-                label: 'Ryddetid etter (min)',
-                step: '1',
-                min: 0,
-                max: 1440,
+                label: 'Ryddetid etter',
               },
             ] as const
           ).map((item) => (
@@ -248,19 +241,28 @@ export function SettingsForm({
                   <BufferInfo label={item.label} text={item.help} />
                 )}
               </span>
-              <input
-                id={`capacity-${item.key}`}
-                required={item.key !== 'maxGuests'}
-                placeholder={
-                  item.key === 'maxGuests' ? 'Ubegrenset' : undefined
-                }
-                type="number"
-                min={item.min}
-                max={item.max}
-                step={item.step}
-                value={form[item.key]}
-                onChange={(e) => field(item.key, e.target.value)}
-              />
+              {'help' in item ? (
+                <DurationPicker
+                  id={`capacity-${item.key}`}
+                  label={item.label}
+                  minutes={Number(form[item.key])}
+                  onChange={(minutes) => field(item.key, String(minutes))}
+                />
+              ) : (
+                <input
+                  id={`capacity-${item.key}`}
+                  required={item.key !== 'maxGuests'}
+                  placeholder={
+                    item.key === 'maxGuests' ? 'Ubegrenset' : undefined
+                  }
+                  type="number"
+                  min={item.min}
+                  max={item.max}
+                  step={item.step}
+                  value={form[item.key]}
+                  onChange={(e) => field(item.key, e.target.value)}
+                />
+              )}
             </div>
           ))}
         </div>
