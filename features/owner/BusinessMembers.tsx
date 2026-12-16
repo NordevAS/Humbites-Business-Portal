@@ -108,7 +108,15 @@ export function BusinessMembers({
   function open(member?: Member) {
     dialog.current?.querySelector('form')?.reset();
     setEditing(member);
-    setIds(member ? member.foodtruckIds : trucks.length ? [] : null);
+    setIds(
+      member
+        ? (member.foodtruckIds?.filter((id) =>
+            trucks.some((t) => Number(t.id) === id),
+          ) ?? null)
+        : trucks.length
+          ? []
+          : null,
+    );
     setRemove(false);
     setError('');
     setNotice('');
@@ -137,7 +145,7 @@ export function BusinessMembers({
       await api(editing ? path + '/' + editing.id : path, {
         method: remove ? 'DELETE' : editing ? 'PATCH' : 'POST',
         body: remove
-          ? undefined
+          ? '{}'
           : JSON.stringify({ foodtruckIds: ids, ...(!editing && { email }) }),
       });
       dialog.current?.close();
@@ -154,9 +162,13 @@ export function BusinessMembers({
       retry((n) => n + 1);
     } catch (cause) {
       setError(
-        cause instanceof ApiError && cause.status === 409
-          ? 'Adressen er allerede registrert eller invitert.'
-          : errorMessage(cause),
+        cause instanceof ApiError && cause.status === 429
+          ? 'For mange invitasjoner. Prøv igjen om en time.'
+          : cause instanceof ApiError && cause.status === 409
+            ? 'Adressen er allerede registrert eller invitert.'
+            : cause instanceof ApiError && cause.status === 502 && !editing
+              ? 'Kunne ikke sende invitasjonen. Prøv igjen senere.'
+              : errorMessage(cause),
       );
     } finally {
       setBusy(false);
@@ -167,18 +179,17 @@ export function BusinessMembers({
     <section className={styles.team} aria-label="Medlemmer og tilgang">
       <div className={styles.header}>
         <h2>Medlemmer og tilgang</h2>
-        <button data-tone="secondary" onClick={() => open()}>
-          <UserPlus size={18} />
-          Inviter medlem
-        </button>
+        {canEdit && members && (
+          <button data-tone="secondary" onClick={() => open()}>
+            <UserPlus size={18} />
+            Inviter medlem
+          </button>
+        )}
       </div>
       {notice && <p role="status">{notice}</p>}
       {unavailable ? (
         <div className={styles.row}>
-          <p role="alert">
-            Medlemslisten er utilgjengelig. Du kan ikke endre tilganger eller
-            sende invitasjoner nå.
-          </p>
+          <p role="alert">Kunne ikke hente medlemslisten.</p>
           <button
             data-tone="neutral"
             onClick={() => {
@@ -200,61 +211,71 @@ export function BusinessMembers({
             const name = member.name?.trim();
             return (
               <li key={member.id} className={styles.row}>
-                <Avatar name={name || member.email} url={member.photoUrl} />
-                <div className={styles.identity}>
-                  <strong>
-                    {name || member.email}
-                    {self && ' (deg)'}
-                  </strong>
-                  {name && <div>{member.email}</div>}
+                <div className={styles.person}>
+                  <Avatar name={name || member.email} url={member.photoUrl} />
+                  <div className={styles.identity}>
+                    <strong>
+                      {name || member.email}
+                      {self && ' (deg)'}
+                    </strong>
+                    {name && <div>{member.email}</div>}
+                  </div>
                 </div>
-                <span className={styles.scope}>
-                  {accessLabel(member.foodtruckIds, trucks)}
-                </span>
-                <span
-                  className={styles.badge}
-                  data-pending={member.status === 'invited'}
-                >
-                  {
+                <div className={styles.access}>
+                  <span className={styles.scope}>
+                    {accessLabel(member.foodtruckIds, trucks)}
+                  </span>
+                  <span
+                    className={styles.badge}
+                    data-pending={member.status === 'invited'}
+                  >
                     {
-                      owner: 'Eier',
-                      active:
-                        member.role === 'MANAGER'
-                          ? 'Leder'
-                          : member.role === 'EMPLOYEE'
-                            ? 'Ansatt'
-                            : 'Medlem',
-                      invited: 'Invitert',
-                    }[member.status]
-                  }
-                </span>
-                {isOwner &&
-                  !self &&
-                  member.status === 'active' &&
-                  member.userId &&
-                  (member.role === 'MANAGER' || member.role === 'EMPLOYEE') && (
+                      {
+                        owner: 'Eier',
+                        active:
+                          member.role === 'MANAGER'
+                            ? 'Leder'
+                            : member.role === 'EMPLOYEE'
+                              ? 'Ansatt'
+                              : 'Medlem',
+                        invited: 'Invitert',
+                      }[member.status]
+                    }
+                  </span>
+                </div>
+                <div className={styles.actions}>
+                  {canEdit &&
+                    isOwner &&
+                    !self &&
+                    member.status === 'active' &&
+                    member.userId &&
+                    (member.role === 'MANAGER' ||
+                      member.role === 'EMPLOYEE') && (
+                      <button
+                        data-tone="secondary"
+                        aria-label={'Overfør eierskap til ' + member.email}
+                        onClick={() => {
+                          setRecipient(member);
+                          setError('');
+                          transferDialog.current
+                            ?.querySelector('form')
+                            ?.reset();
+                          transferDialog.current?.showModal();
+                        }}
+                      >
+                        Overfør eierskap
+                      </button>
+                    )}
+                  {canEdit && !self && member.status !== 'owner' && (
                     <button
-                      data-tone="secondary"
-                      aria-label={'Overfør eierskap til ' + member.email}
-                      onClick={() => {
-                        setRecipient(member);
-                        setError('');
-                        transferDialog.current?.querySelector('form')?.reset();
-                        transferDialog.current?.showModal();
-                      }}
+                      data-tone="neutral"
+                      aria-label={'Administrer tilgang for ' + member.email}
+                      onClick={() => open(member)}
                     >
-                      Overfør eierskap
+                      Administrer
                     </button>
                   )}
-                {canEdit && !self && member.status !== 'owner' && (
-                  <button
-                    data-tone="neutral"
-                    aria-label={'Administrer tilgang for ' + member.email}
-                    onClick={() => open(member)}
-                  >
-                    Administrer
-                  </button>
-                )}
+                </div>
               </li>
             );
           })}
@@ -277,7 +298,9 @@ export function BusinessMembers({
             </strong>{' '}
             eierskapet til <strong>{businessName}</strong> og alle matvognene.
             Du blir {recipient?.role === 'MANAGER' ? 'leder' : 'ansatt'} og
-            mister eiertilgangen. Bare en eier kan overføre eierskapet tilbake.
+            mister eiertilgangen. Du overtar tilgangen til{' '}
+            {recipient && accessLabel(recipient.foodtruckIds, trucks)}. Bare en
+            eier kan overføre eierskapet tilbake.
           </p>
           <label>
             {' '}
@@ -362,6 +385,11 @@ export function BusinessMembers({
                 />
                 Kun valgte matvogner
               </label>
+              <small>
+                Medlemmer kan administrere valgte matvogner. Bare tilgang til
+                hele bedriften inkluderer felles meldinger. Kun eiere kan endre
+                medlemskap.
+              </small>
               {ids && (
                 <div className={styles.trucks}>
                   {trucks.map((t) => {
