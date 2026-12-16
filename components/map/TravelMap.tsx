@@ -19,6 +19,7 @@ import styles from './TravelMap.module.css';
 import { createMapSelection } from '@/lib/places/map-selection';
 
 export interface TravelMapProps {
+  serviceMinutes?: number;
   routeOrigin?: Coordinates;
   trucks?: FoodTruck[];
   truck?: FoodTruck;
@@ -103,6 +104,7 @@ function journeyLabel(
 }
 
 export function TravelMap({
+  serviceMinutes,
   routeOrigin,
   trucks,
   truck,
@@ -660,6 +662,80 @@ export function TravelMap({
     };
   }, [truckKey, truck, longitude, latitude, retry, routeOrigin]);
 
+  const [areaError, setAreaError] = useState(false);
+  useEffect(() => {
+    const instance = map.current;
+    const gl = library.current;
+    setAreaError(false);
+    if (
+      !instance ||
+      !gl ||
+      mapState !== 'ready' ||
+      !serviceMinutes ||
+      !Number.isInteger(serviceMinutes) ||
+      serviceMinutes < 1 ||
+      serviceMinutes > 60 ||
+      longitude == null ||
+      latitude == null ||
+      mapProvider !== 'mapbox' ||
+      !publicToken
+    )
+      return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      const query = new URLSearchParams({
+        contours_minutes: String(serviceMinutes),
+        polygons: 'true',
+        access_token: publicToken,
+      });
+      try {
+        const response = await fetch(
+          `https://api.mapbox.com/isochrone/v1/mapbox/driving/${longitude},${latitude}?${query}`,
+          { signal: controller.signal },
+        );
+        if (!response.ok) throw new Error();
+        const data = (await response.json()) as {
+          type: 'FeatureCollection';
+          features: {
+            type: 'Feature';
+            properties: Record<string, unknown>;
+            geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+          }[];
+        };
+        if (controller.signal.aborted) return;
+        const bounds = new gl.LngLatBounds();
+        for (const feature of data.features) {
+          for (const point of feature.geometry.coordinates[0])
+            bounds.extend(point);
+        }
+        if (bounds.isEmpty()) throw new Error();
+        instance.addSource('driving-area', { type: 'geojson', data });
+        instance.addLayer({
+          id: 'driving-area',
+          source: 'driving-area',
+          type: 'fill',
+          paint: {
+            'fill-color': '#047857',
+            'fill-opacity': 0.22,
+            'fill-outline-color': '#064e3b',
+          },
+        });
+        instance.fitBounds(bounds, { padding: 32, duration: 450 });
+      } catch {
+        if (!controller.signal.aborted) setAreaError(true);
+      }
+    }, 500);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      if (map.current !== instance || !instance.getStyle()) return;
+      if (instance.getLayer('driving-area'))
+        instance.removeLayer('driving-area');
+      if (instance.getSource('driving-area'))
+        instance.removeSource('driving-area');
+    };
+  }, [longitude, latitude, serviceMinutes, mapState, mapProvider, publicToken]);
+
   const changeLocation = (next: EventLocation) => {
     // Typing or choosing an address must supersede any pending map-click lookup.
     // The shared autocomplete owns its debounced search and clears stale coordinates.
@@ -693,6 +769,16 @@ export function TravelMap({
         </div>
       )}
 
+      {serviceMinutes != null &&
+        longitude != null &&
+        latitude != null &&
+        mapState === 'ready' && (
+          <p role="status">
+            {areaError || mapProvider !== 'mapbox'
+              ? 'Kunne ikke vise kjøretidssonen. Prøv igjen senere.'
+              : `Estimert kjøretid opptil ${serviceMinutes} min`}
+          </p>
+        )}
       <div className={styles.mapFrame}>
         <div
           ref={container}

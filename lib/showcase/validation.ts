@@ -30,7 +30,7 @@ export const routeStopsSchema = z
     z
       .object({
         city: z.string().trim().min(1).max(100),
-        serviceRadiusKm: z.number().min(0.1).max(3000),
+        serviceMinutes: z.number().int().min(1).max(60),
         fromTime: z
           .string()
           .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
@@ -104,7 +104,7 @@ export const generalSettingsShape = {
   maxGuests: z.number().int().min(1).max(100000).nullable().default(null),
   maxPortions: z.number().int().min(1).max(100000),
   routeStops: routeStopsSchema.optional(),
-  serviceRadiusKm: z.number().positive().max(3000),
+  serviceMinutes: z.number().int().min(1).max(60),
   bufferBeforeMinutes: z.number().int().min(0).max(1440),
   bufferAfterMinutes: z.number().int().min(0).max(1440),
   cuisine: z.string().trim().max(100),
@@ -378,8 +378,9 @@ export function availabilityReasons(
     });
     if (
       (!stop && settings.routeStops?.some((row) => stopWindow(row, date))) ||
+      // Offline showcase only, simulate one kilometre per minute.
       distanceKm(stop?.coordinates ?? origin, event.location.coordinates) >
-        (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)
+        (stop?.serviceMinutes ?? settings.serviceMinutes)
     ) {
       reasons.push('OUTSIDE_SERVICE_AREA');
       break;

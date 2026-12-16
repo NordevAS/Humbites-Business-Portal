@@ -306,6 +306,7 @@ function Dashboard({
   const [notice, setNotice] = useState('');
   const [dirty, setDirty] = useState(false);
   const [editorBusy, setEditorBusy] = useState(false);
+  const [previewMinutes, setPreviewMinutes] = useState(60);
   const [locationDirty, setLocationDirty] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
   const hasUnsavedEditorChanges = dirty || locationDirty;
@@ -2175,6 +2176,7 @@ function Dashboard({
                 {tab === 'settings' && (
                   <>
                     <TruckLocationForm
+                      serviceMinutes={previewMinutes}
                       key={`${base}-location`}
                       path={base}
                       initial={trucks.find((item) => String(item.id) === truck)}
@@ -2191,6 +2193,7 @@ function Dashboard({
                       }}
                     />
                     <SettingsForm
+                      onMinutesChange={setPreviewMinutes}
                       key={base}
                       path={`${base}/booking-settings`}
                       initial={settings}

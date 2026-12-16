@@ -92,7 +92,7 @@ export interface RouteStop {
   fromTime?: string;
   toTime?: string;
   city: string;
-  serviceRadiusKm: number;
+  serviceMinutes: number;
   from: string;
   to: string;
   label: string;
@@ -105,7 +105,7 @@ export interface Settings {
   fixedFeeMinor: number;
   maxGuests: number | null;
   maxPortions: number;
-  serviceRadiusKm: number;
+  serviceMinutes: number;
   bufferBeforeMinutes: number;
   bufferAfterMinutes: number;
   openingHours: WeeklyOpeningInterval[];

@@ -125,12 +125,14 @@ const normalize = (value: TruckLocation | undefined) => ({
 });
 
 export function TruckLocationForm({
+  serviceMinutes,
   path,
   initial,
   onSaved,
   onDirtyChange,
   onBusyChange,
 }: {
+  serviceMinutes?: number;
   path: string;
   initial: TruckLocation | undefined;
   onSaved: (
@@ -285,6 +287,7 @@ export function TruckLocationForm({
         </div>
       )}
       <TravelMap
+        serviceMinutes={serviceMinutes}
         location={location}
         onLocationChange={chooseLocation}
         showLocationSearch
