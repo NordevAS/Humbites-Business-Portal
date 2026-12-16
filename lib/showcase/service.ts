@@ -91,6 +91,14 @@ export function checkAvailability(
     times.startsAt,
     times.endsAt,
   );
+  if (settings.maxDurationHours != null && event.durationHours > settings.maxDurationHours)
+    reasons.push('MAX_DURATION_EXCEEDED');
+  if (settings.maxBookingsPerDay != null &&
+      Object.values(state.bookings).filter((x) =>
+        x.id !== excludeId && x.foodtruckId === truckId &&
+        x.status === 'ACCEPTED' && x.event.date === event.date
+      ).length >= settings.maxBookingsPerDay)
+    reasons.push('DAILY_LIMIT_REACHED');
   if (
     Object.values(state.bookings).some(
       (x) =>

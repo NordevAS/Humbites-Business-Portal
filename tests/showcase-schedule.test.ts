@@ -545,3 +545,12 @@ test('route stops preserve separate radii and reject inclusive overlap', () => {
   assert.deepEqual(plan.routeStops, [oslo, north]);
   assert.equal(settingsSchema.safeParse({ ...settings, routeStops: [oslo, { ...north, from: oslo.to }] }).success, false);
 });
+
+test('daily and hourly booking limits can be set and cleared independently', () => {
+  const plan = { ...baseline(), maxBookingsPerDay: 2, maxDurationHours: 5 };
+  assert.equal(normalizeSchedule(scheduleSchema.parse(plan)).maxDurationHours, 5);
+  assert.equal(scheduleSchema.parse({ ...plan, maxDurationHours: null }).maxBookingsPerDay, 2);
+  assert.equal(scheduleSchema.parse({ ...plan, maxBookingsPerDay: null }).maxBookingsPerDay, null);
+  for (const change of [{ maxDurationHours: 25 }, { maxBookingsPerDay: 0 }, { maxBookingsPerDay: 1.5 }])
+    assert.equal(scheduleSchema.safeParse({ ...plan, ...change }).success, false);
+});

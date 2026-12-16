@@ -423,6 +423,8 @@ export function OpeningHoursEditor({
     : validation.error.issues.map((issue) => {
         const section = issue.path[0],
           index = Number(issue.path[1]);
+        if (section === 'maxBookingsPerDay') return 'Oppgi et positivt heltall for bestillinger per dag.';
+        if (section === 'maxDurationHours') return 'Oppgi et helt antall timer fra 1 til 24.';
         const prefix =
           section === 'openingHours'
             ? (weekDays.find(
@@ -1136,7 +1138,7 @@ export function OpeningHoursEditor({
         <summary className="schedule-section-heading schedule-disclosure-heading">
           <span className="schedule-number">04</span>
           <div>
-            <h3>Bestillingsfrister</h3>
+            <h3>Bestillingsfrister og grenser</h3>
             <p>
               Velg hvor tidlig og hvor langt frem i tid nye oppdrag kan starte.
               Fristene kontrolleres også på nytt når du godkjenner
@@ -1190,6 +1192,28 @@ export function OpeningHoursEditor({
             <small className="schedule-field-warning" aria-live="polite">{fieldWarning(['maximumAdvanceDays']) ?? ''}</small>
             <small>La feltet stå tomt for ingen øvre grense.</small>
           </label>
+          {(['maxBookingsPerDay', 'maxDurationHours'] as const).map((field) => (
+            <label key={field}>
+              <span>{field === 'maxBookingsPerDay' ? 'Maks bestillinger per dag' : 'Maks varighet per oppdrag (timer)'}</span>
+              <input
+                type="number"
+                min={1}
+                max={field === 'maxDurationHours' ? 24 : undefined}
+                step={1}
+                disabled={busy}
+                placeholder={field === 'maxDurationHours' ? '24' : 'Ingen grense'}
+                value={draft[field] ?? ''}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  change((state) => ({ ...state, [field]: value === '' ? null : Number(value) }));
+                }}
+              />
+              <small className="schedule-field-warning" aria-live="polite">{fieldWarning([field]) ?? ''}</small>
+              <small>{field === 'maxBookingsPerDay'
+                ? 'Kun godkjente oppdrag teller på startdatoen. Tomt felt gir ingen grense.'
+                : 'Uten riggetid. La feltet stå tomt for 24 timer.'}</small>
+            </label>
+          ))}
         </div>
         {currentPreview && (
           <p className="schedule-help">

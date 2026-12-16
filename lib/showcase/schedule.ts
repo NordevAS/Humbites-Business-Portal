@@ -96,6 +96,8 @@ export const scheduleShape = {
     .max(100)
     .default([]),
   minimumNoticeHours: z.number().int().min(0).max(8760).default(0),
+  maxBookingsPerDay: z.number().int().min(1).nullable().default(null),
+  maxDurationHours: z.number().int().min(1).max(24).nullable().default(null),
   maximumAdvanceDays: z
     .number()
     .int()
@@ -111,6 +113,8 @@ type ScheduleLike = Pick<
   | 'dateOverrides'
   | 'vacationRanges'
   | 'minimumNoticeHours'
+  | 'maxBookingsPerDay'
+  | 'maxDurationHours'
   | 'maximumAdvanceDays'
 >;
 /** Defaults preserve behavior for persisted demos created before optional rules existed. */
@@ -121,6 +125,8 @@ export function normalizeSchedule(settings: ScheduleLike): ScheduleInput {
     dateOverrides: settings.dateOverrides ?? [],
     vacationRanges: settings.vacationRanges ?? [],
     minimumNoticeHours: settings.minimumNoticeHours ?? 0,
+    maxBookingsPerDay: settings.maxBookingsPerDay ?? null,
+    maxDurationHours: settings.maxDurationHours ?? null,
     maximumAdvanceDays: settings.maximumAdvanceDays ?? null,
   };
 }

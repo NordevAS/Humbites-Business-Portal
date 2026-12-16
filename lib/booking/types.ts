@@ -51,6 +51,8 @@ export interface ScheduleInput {
   dateOverrides: DateOverride[];
   vacationRanges: VacationRange[];
   minimumNoticeHours: number;
+  maxBookingsPerDay: number | null;
+  maxDurationHours: number | null;
   maximumAdvanceDays: number | null;
 }
 export interface ScheduleDay {
@@ -114,6 +116,8 @@ export interface Settings {
   dateOverrides?: DateOverride[];
   vacationRanges?: VacationRange[];
   minimumNoticeHours?: number;
+  maxBookingsPerDay?: number | null;
+  maxDurationHours?: number | null;
   maximumAdvanceDays?: number | null;
 }
 export interface OwnerOverview {
