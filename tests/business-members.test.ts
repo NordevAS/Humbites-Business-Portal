@@ -106,3 +106,13 @@ test('invitation acceptance is an authenticated POST without a token in the URL'
   assert.equal(resolveTarget('GET', path), null);
   assert.equal(resolveTarget('POST', path + '/code'), null);
 });
+
+test('checking the invitation address requires the signed-in session', () => {
+  const path = 'owner/invitations/check';
+  assert.deepEqual(resolveTarget('POST', path), {
+    auth: 'owner',
+    path: 'me/invitations/check',
+  });
+  assert.equal(resolveTarget('GET', path), null);
+  assert.equal(resolveTarget('POST', path + '/code'), null);
+});

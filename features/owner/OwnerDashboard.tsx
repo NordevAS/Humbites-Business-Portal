@@ -1042,7 +1042,7 @@ function Dashboard({
             </button>
           </header>
           <h1>Velg bedrift</h1>
-          <AcceptInvitation email={user.email} />
+          <AcceptInvitation email={user.email} switchAccount={logout} />
           {!busy && !error && route.business && (
             <p role="alert">Bedriften finnes ikke, eller du mangler tilgang.</p>
           )}

@@ -74,6 +74,8 @@ includes future trucks. A nonempty list limits access to those trucks.
 
 The recipient opens the emailed link within seven days and signs in with
 the invited address. Dashboard keeps the token in tab storage across sign-in
-and registration, then posts it to `/v1/me/invitations/accept` only when
+and registration. It checks the signed-in account through
+`POST /v1/me/invitations/check` before offering acceptance. BED checks the
+account again at `POST /v1/me/invitations/accept` when
 the recipient confirms. Configure SMTP and `PARTNER_PORTAL_ORIGIN` in BED.
-Deploy Dashboard before enabling the new email links.
+Deploy the BED check endpoint before updating Dashboard.
