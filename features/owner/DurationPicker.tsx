@@ -180,10 +180,15 @@ export function DurationPicker({
           />
         </div>
         <div className={styles.actions}>
-          <button type="button" onClick={() => setOpen(false)}>
+          <button
+            data-tone="secondary"
+            type="button"
+            onClick={() => setOpen(false)}
+          >
             Avbryt
           </button>
           <button
+            data-tone="primary"
             type="button"
             onClick={() => {
               onChange(draft);

@@ -78,16 +78,3 @@ button.trigger {
   display: flex;
   justify-content: space-between;
 }
-.actions button {
-  padding: 9px 16px;
-  border-radius: 10px;
-  border: 0;
-  color: var(--owner-secondary-text);
-  background: var(--owner-secondary);
-  cursor: pointer;
-}
-.actions button:last-child {
-  background: var(--owner-primary-button);
-  color: var(--hb-surface);
-  font-weight: 600;
-}

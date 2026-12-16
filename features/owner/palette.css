@@ -23,7 +23,6 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-disabled: #e5e7eb;
 
   --owner-danger: #dc2626;
-  --owner-danger-hover: #fecaca;
   --owner-danger-soft: #fee2e2;
   --owner-danger-text: #991b1b;
   --owner-success: #15803d;
@@ -98,59 +97,76 @@ body .owner-portal {
   color: var(--owner-text);
 }
 
-:is(.owner-portal, .confirmation-dialog[data-owner-tone])
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='primary'] {
   --fill: var(--owner-primary-button);
   --hover: var(--owner-primary-hover);
   --label: var(--hb-surface);
 }
-:is(.owner-portal, .confirmation-dialog[data-owner-tone])
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='secondary'] {
   --fill: var(--owner-secondary);
   --hover: var(--owner-secondary-hover);
   --label: var(--owner-secondary-text);
 }
-:is(.owner-portal, .confirmation-dialog[data-owner-tone])
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='neutral'] {
   --fill: var(--owner-neutral-soft);
   --hover: var(--owner-neutral-hover);
   --label: var(--owner-text);
 }
-:is(.owner-portal, .confirmation-dialog[data-owner-tone]) [data-tone='danger'] {
-  --fill: var(--owner-danger-soft);
-  --hover: var(--owner-danger-hover);
-  --label: var(--owner-danger-text);
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration]) [data-tone='danger'] {
+  --fill: var(--hb-surface);
+  --hover: var(--owner-danger-soft);
+  --label: var(--owner-danger);
+  --hover-label: var(--owner-danger-text);
+  --action-border: var(--owner-danger);
 }
-:is(.owner-portal, .confirmation-dialog[data-owner-tone])
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='success'] {
   --fill: var(--owner-success-soft);
   --hover: var(--owner-success-hover);
   --label: var(--owner-success-text);
 }
-:is(.owner-portal, .confirmation-dialog[data-owner-tone])
+:is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='warning'] {
   --fill: var(--owner-warning-soft);
   --hover: var(--owner-warning-hover);
   --label: var(--owner-warning-text);
 }
 
-/* Leave layout, navigation, calendar cells and toggle states to the components. */
+/* Keep compact controls within their existing toolbars and calendar grids. */
+body :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
+  button[data-tone]:not(:where([aria-label], .agenda-panel-top *, .booking-agenda header *, .owner-pagination *, .owner-sidebar *)) {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  box-shadow: none;
+}
+
 body
-  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   button[data-tone]:enabled {
   background: var(--fill);
-  border-color: var(--fill);
+  border: 1px solid var(--action-border, var(--fill));
+  cursor: pointer;
   color: var(--label);
 }
 body
-  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   button[data-tone]:enabled:hover {
   background: var(--hover);
-  border-color: var(--hover);
-  color: var(--label);
+  border-color: var(--action-border, var(--hover));
+  color: var(--hover-label, var(--label));
 }
 body
-  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   button[data-tone]:disabled {
   background: var(--owner-disabled);
   border-color: var(--owner-disabled);
@@ -159,7 +175,7 @@ body
   cursor: not-allowed;
 }
 body
-  :is(.owner-portal, .confirmation-dialog[data-owner-tone])
+  :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   button[data-tone]:focus-visible {
   outline: 2px solid var(--hb-focus);
   outline-offset: 3px;
@@ -217,14 +233,4 @@ body .owner-portal .service-banner.error,
 }
 .confirmation-dialog[data-owner-tone] .confirmation-keyword strong {
   color: var(--owner-danger-text);
-}
-.owner-portal
-  :is(
-    .owner-inline-link,
-    .owner-payment-link,
-    .schedule-add,
-    .text-link
-  )[data-tone] {
-  padding-inline: 12px;
-  border-radius: 8px;
 }
