@@ -1,0 +1,137 @@
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  container-type: inline-size;
+}
+.filters {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: var(--owner-highlight);
+  border-radius: 14px;
+  width: fit-content;
+  max-width: 100%;
+}
+.filters button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--owner-primary-text);
+  padding: 10px clamp(6px, 2cqw, 22px);
+  font-size: clamp(11px, 2cqw, 14px);
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 11px;
+  white-space: nowrap;
+}
+.filters button[aria-pressed='true'] {
+  background: var(--owner-primary);
+  color: white;
+}
+.metrics,
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.grid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.metrics > div,
+.earnings,
+.grid section {
+  background: white;
+  border: 1px solid var(--owner-border);
+  border-radius: 20px;
+  padding: clamp(14px, 2cqw, 24px);
+  min-width: 0;
+}
+.metrics > div:first-child {
+  background: var(--owner-nav);
+  color: white;
+}
+.dashboard strong {
+  display: block;
+  font-size: clamp(20px, 2.5cqw, 32px);
+  margin: 8px 0;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.dashboard small {
+  color: var(--owner-primary-text);
+  font-size: 14px;
+}
+.dashboard h2 {
+  font-size: 20px;
+  margin: 0 0 14px;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.earnings h2 {
+  margin: 0;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.status > div:last-child {
+  flex: 1;
+  min-width: 165px;
+}
+.ring,
+.ring b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 140px;
+  aspect-ratio: 1;
+}
+.ring b {
+  width: 75%;
+  background: white;
+  font-size: 26px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 4px;
+  overflow-wrap: anywhere;
+}
+.row b {
+  margin-left: auto;
+}
+.row i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.bar {
+  height: 6px;
+  background: var(--owner-primary);
+  border-radius: 5px;
+}
+@container (max-width:760px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:330px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+}

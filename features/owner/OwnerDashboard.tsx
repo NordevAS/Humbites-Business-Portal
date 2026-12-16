@@ -29,6 +29,7 @@ import {
   Building2,
   Trash2,
   Plus,
+  ChartNoAxesColumn,
   LayoutDashboard,
   Inbox,
   MessagesSquare,
@@ -93,10 +94,13 @@ import {
   type Option,
   type User,
 } from './OwnerSession';
+import { BookingStatistics } from './BookingStatistics';
+
 type Tab =
   | 'messages'
   | 'overview'
   | 'inbox'
+  | 'statistics'
   | 'calendar'
   | 'hours'
   | 'routes'
@@ -108,6 +112,7 @@ const navigation = [
   { id: 'inbox', label: 'Forespørsler', icon: Inbox },
   { id: 'messages', label: 'Meldinger', icon: MessagesSquare },
   { id: 'calendar', label: 'Kalender', icon: CalendarDays },
+  { id: 'statistics', label: 'Statistikk', icon: ChartNoAxesColumn },
   { id: 'hours', label: 'Åpningstider', icon: Clock3 },
   { id: 'routes', label: 'Ruteplanlegger', icon: MapPin },
   { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
@@ -132,6 +137,10 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   calendar: {
     title: 'Kalender',
     description: 'Se bookinger og følg opp kundene dine.',
+  },
+  statistics: {
+    title: 'Statistikk',
+    description: 'Følg bookingene, se hvilke retter som er populære og beregn fortjenesten.',
   },
   hours: {
     title: 'Åpningstider',
@@ -303,6 +312,7 @@ function Dashboard({
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
   const inboxHandle = useRef<InboxHandle>(null);
+  const [statisticsRevision, setStatisticsRevision] = useState(0);
   const [calendarRevision, setCalendarRevision] = useState(0);
   const actionRunning = useRef(false);
   const [payment, setPayment] = useState<{
@@ -412,6 +422,7 @@ function Dashboard({
       setMessageRefresh((value) => value + 1);
       return;
     }
+    if (tab === 'statistics') setStatisticsRevision((value) => value + 1);
     await Promise.all([loadCore(), loadInbox()]);
     setInboxError('');
   }
@@ -466,6 +477,9 @@ function Dashboard({
     setMobileMenuOpen(false);
     if (next === tab) return;
     void guard(() => {
+      if (next === 'overview') {
+        void loadCore().catch((e) => setError(errorMessage(e)));
+      }
       setTab(next);
       setPayment(null);
       setNotice('');
@@ -2009,6 +2023,9 @@ function Dashboard({
                     onDirty={setDirty}
                     onBusy={setEditorBusy}
                   />
+                )}
+                {tab === 'statistics' && (
+                  <BookingStatistics key={base} base={base} revision={statisticsRevision} />
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda
