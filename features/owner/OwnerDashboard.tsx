@@ -140,7 +140,7 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
   statistics: {
     title: 'Statistikk',
-    description: 'Godkjente bookinger etter datoen forespørselen ble opprettet.',
+    description: 'Følg bookingene, se hvilke retter som er populære og beregn fortjenesten.',
   },
   hours: {
     title: 'Åpningstider',

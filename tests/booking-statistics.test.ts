@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {
   bookingStatistics,
   loadStatistics,
+  estimateProfit,
+  periods,
 } from '../features/owner/booking-statistics';
 
 test('counts inclusive Oslo days across the daylight saving transition', () => {
@@ -16,22 +18,76 @@ test('counts inclusive Oslo days across the daylight saving transition', () => {
     '2025-03-31T12:00Z',
     '2025-03-30T12:00Z',
   ];
-  const rows = bookingStatistics(dates, new Date('2026-03-30T10:00Z'));
+  const entries = dates.map((createdAt) => ({
+    ...sample,
+    createdAt,
+    endsAt: createdAt,
+  }));
+  const results = periods.map(({ days }) =>
+    bookingStatistics(entries, days, new Date('2026-03-30T10:00Z')),
+  );
   assert.deepEqual(
-    rows.map((row) => row.count),
+    results.map((r) => r.counts.ACCEPTED),
+    [1, 3, 5, 7, 8],
+  );
+  assert.deepEqual(
+    results.map((r) => r.completed),
     [1, 3, 5, 7, 8],
   );
 });
 
-test('counts unique accepted bookings across pages', async (t) => {
+const dish = { itemId: '1', name: 'Taco' };
+const sample = {
+  status: 'ACCEPTED' as const,
+  createdAt: '2026-01-01T00:00Z',
+  endsAt: '2026-03-30T09:00Z',
+  amount: 15000,
+  guests: 4,
+  dishes: [dish, dish],
+};
+
+test('separates creation and completion and excludes cancellations and future jobs', () => {
+  const stats = bookingStatistics(
+    [
+      sample,
+      { ...sample, status: 'CANCELLED', createdAt: sample.endsAt },
+      { ...sample, endsAt: '2026-03-30T11:00Z' },
+    ],
+    1,
+    new Date('2026-03-30T10:00Z'),
+  );
+  assert.equal(stats.counts.CANCELLED, 1);
+  assert.equal(stats.counts.ACCEPTED, 0);
+  assert.equal(stats.completed, 1);
+  assert.equal(stats.guests, 4);
+  assert.equal(stats.amount, 15000);
+  assert.equal(
+    stats.trend.reduce((sum, p) => sum + p.value, 0),
+    150,
+  );
+  assert.deepEqual(stats.dishes, [{ name: 'Taco', count: 1 }]);
+});
+
+test('profit requires a cost and supports losses and Norwegian decimals', () => {
+  assert.equal(estimateProfit(15000, ''), null);
+  assert.equal(estimateProfit(15000, '-1'), null);
+  assert.equal(estimateProfit(15000, '200,50'), -5050);
+  assert.equal(estimateProfit(15000, '0'), 15000);
+});
+
+test('loads all statuses once across pages without demo rows or base fees', async (t) => {
   const row = {
+    ...sample,
     id: 'a',
-    status: 'ACCEPTED',
-    createdAt: new Date().toISOString(),
+    event: { guestCount: 4 },
+    quote: {
+      totalMinor: 15000,
+      lines: [dish, { itemId: 'menu-base', name: 'Grunnpris' }],
+    },
   };
   const pages = [
     [row, { ...row, id: 'b', status: 'CANCELLED' }],
-    [row, { ...row, id: 'c' }],
+    [row, { ...row, id: 'c', quote: { ...row.quote, isDemo: true } }],
   ];
   t.mock.method(globalThis, 'fetch', async (url: string) => {
     const params = new URL(url, 'https://example.org').searchParams;
@@ -42,7 +98,8 @@ test('counts unique accepted bookings across pages', async (t) => {
   });
   const rows = await loadStatistics('owner/test', new AbortController().signal);
   assert.deepEqual(
-    rows.map((row) => row.count),
-    [2, 2, 2, 2, 2],
+    rows.map((r) => r.status),
+    ['ACCEPTED', 'CANCELLED'],
   );
+  assert.deepEqual(rows[0].dishes, [dish]);
 });
