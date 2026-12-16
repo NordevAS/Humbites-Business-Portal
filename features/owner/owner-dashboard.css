@@ -1593,14 +1593,14 @@ span.truck-badge {
   margin-bottom:16px;
 }
 .owner-switcher { flex-wrap:wrap; gap:12px; }
-form.capacity-form {
+.owner-portal form.capacity-form {
   container-type: inline-size;
   background: var(--hb-surface);
-  border-radius: 12px;
-  padding: 18px;
+  border-radius: 24px;
+  padding: clamp(18px, 3vw, 30px);
 }
 .capacity-form h2 {
-  margin: 0 0 14px;
+  margin: 0 0 24px;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -1612,21 +1612,27 @@ form.capacity-form {
   border: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 20px;
 }
 .capacity-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
+  gap: 20px 28px;
+  align-items: start;
+}
+.capacity-grid:first-of-type {
+  align-items: end;
 }
 .capacity-form .field {
   margin: 0;
-  gap: 5px;
-  justify-content: flex-end;
+  gap: 7px;
 }
 .capacity-form .field > span:first-child {
-  font-weight: 600;
-  color: var(--hb-ink);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+  color: var(--owner-muted);
 }
 .capacity-form .capacity-info-trigger {
   display: inline-grid;
@@ -1638,7 +1644,7 @@ form.capacity-form {
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
-  color: var(--owner-secondary-text);
+  color: var(--owner-muted);
   cursor: pointer;
 }
 .capacity-form .capacity-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
@@ -1671,29 +1677,27 @@ form.capacity-form {
   background: var(--owner-highlight);
   color: var(--owner-primary-text);
 }
-.capacity-form .field :is(input, textarea) {
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid var(--hb-control);
+.capacity-form .field > :is(input, textarea, button, .capacity-tags) {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
   color: var(--hb-ink);
-  background: var(--hb-surface);
-  line-height: 1.4;
+  background: var(--hb-cream);
+  line-height: 1.5;
 }
-.capacity-tags {
+.capacity-form .field > :is(input, textarea, button, .capacity-tags):focus-within {
+  outline: 2px solid var(--hb-focus);
+  outline-offset: 2px;
+}
+.capacity-form .field > .capacity-tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  min-height: 44px;
-  padding: 6px 9px;
-  border: 1px solid var(--hb-control);
-  border-radius: 10px;
-  background: var(--hb-surface);
+  gap: 6px;
+  padding: 7px 11px;
   cursor: text;
-}
-.capacity-tags:focus-within {
-  outline: 2px solid var(--hb-focus);
-  outline-offset: 2px;
 }
 .capacity-form .field .capacity-tags input {
   flex: 1 1 110px;
@@ -1701,6 +1705,7 @@ form.capacity-form {
   min-height: 30px;
   height: 30px;
   padding: 0 3px;
+  background: transparent;
   border: none;
   outline: none;
   box-shadow: none;
@@ -1741,7 +1746,7 @@ form.capacity-form {
   margin: 0;
 }
 .capacity-form .service-actions {
-  margin: 16px 0 0;
+  margin: 24px 0 0;
   gap: 8px;
 }
 .capacity-form .service-actions span {
@@ -1767,13 +1772,13 @@ form.capacity-form {
   color: var(--owner-danger-text);
   margin-left: auto;
 }
-@container (min-width: 740px) {
-  .capacity-grid:first-of-type {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.capacity-form .field > small {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
 }
-@container (max-width: 480px) {
-  .capacity-grid:not(:first-of-type) {
+@container (max-width: 520px) {
+  .capacity-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .capacity-form .service-actions span {
@@ -1795,7 +1800,7 @@ form.capacity-form {
 }
 .request-toggle:enabled:hover, .faq-actions button:enabled:hover {background:var(--owner-highlight);}
 .request-toggle:disabled, .faq-actions button:disabled {opacity:.5;cursor:default;}
-.faq-editor {padding-top:16px; border-top:1px solid var(--owner-border); display:grid;gap:10px;}
+.faq-editor {padding-top:24px; border-top:1px solid var(--owner-border); display:grid;gap:10px;}
 .faq-editor :is(h3,p){margin:0;}
 .faq-editor, .faq-entry, .faq-details { min-width: 0; }
 .faq-editor { grid-template-columns: minmax(0, 1fr); }
@@ -1805,7 +1810,7 @@ form.capacity-form {
   align-items: center;
   padding: 8px 12px;
   border: 1px solid var(--owner-border);
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--hb-cream);
 }
 .faq-field {
@@ -1814,7 +1819,7 @@ form.capacity-form {
   gap: 6px;
   align-items: center;
 }
-.faq-entry :is(input, textarea) {
+.capacity-form .faq-entry :is(input, textarea) {
   width: 100%;
   padding: 5px;
   border: 0;

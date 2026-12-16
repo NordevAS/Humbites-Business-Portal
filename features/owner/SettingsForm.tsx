@@ -323,7 +323,7 @@ export function SettingsForm({
           <div className="field">
             <FieldInfo
               htmlFor="capacity-tags"
-              label={`Stikkord (maks ${MAX_TAGS})`}
+              label="Stikkord"
               text="Velg ord kundene bruker om maten din. Relevante stikkord kan gjøre matvognen mer synlig. Bruk komma eller Enter for å legge til et stikkord og krysset for å fjerne det."
               example={
                 <>

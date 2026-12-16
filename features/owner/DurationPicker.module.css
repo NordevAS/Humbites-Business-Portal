@@ -2,13 +2,6 @@ button.trigger {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 12px;
-  border: 1px solid var(--hb-control);
-  border-radius: 10px;
-  background: var(--hb-surface);
-  color: var(--hb-ink);
   font-size: 16px;
   font-weight: 400;
   cursor: pointer;
