@@ -26,7 +26,8 @@ export function bookingStatistics(
   const counts = { ACCEPTED: 0, CANCELLED: 0, PENDING: 0, DECLINED: 0 };
   const dishes = new Map<string, { name: string; count: number }>();
   const payments = [];
-  let available = entries.some((entry) => Array.isArray(entry.payouts));
+  let available = false;
+  let missingHistory = false;
   let completed = 0;
   let amount = 0,
     guests = 0;
@@ -35,7 +36,8 @@ export function bookingStatistics(
     if (created >= first && created <= today) counts[entry.status]++;
     const end = new Date(entry.endsAt);
     if (entry.status !== 'ACCEPTED' || !(end <= now)) continue;
-    if (!entry.payouts) available = false;
+    if (entry.payouts) available = true;
+    else missingHistory = true;
     for (const payout of entry.payouts ?? []) {
       const paid = new Date(payout.paidAt);
       if (
@@ -91,6 +93,7 @@ export function bookingStatistics(
   }));
   return {
     counts,
+    partialHistory: available && missingHistory,
     paidMinor: available ? amount : null,
     guests,
     completed,

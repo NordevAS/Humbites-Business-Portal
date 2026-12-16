@@ -90,8 +90,15 @@ test('groups by settlement time and excludes future payments', () => {
 
 test('missing settlement data differs from confirmed zero payouts', () => {
   const now = new Date('2026-04-01T00:00Z');
-  const missing = bookingStatistics(
+  const partial = bookingStatistics(
     [sample, { ...sample, payouts: undefined }],
+    30,
+    now,
+  );
+  assert.equal(partial.paidMinor, 15000);
+  assert.equal(partial.partialHistory, true);
+  const missing = bookingStatistics(
+    [{ ...sample, payouts: undefined }],
     30,
     now,
   );
@@ -130,4 +137,5 @@ test('loads all statuses once across pages without demo rows or base fees', asyn
     ['ACCEPTED', 'CANCELLED'],
   );
   assert.deepEqual(rows[0].dishes, [dish]);
+  assert.deepEqual(rows[0].payouts, sample.payouts);
 });

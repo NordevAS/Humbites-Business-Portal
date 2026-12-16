@@ -118,10 +118,16 @@ function Dashboard({
           · Norsk tid
         </small>
 
+        {stats.partialHistory && (
+          <p>
+            Historikk mangler for enkelte oppdrag. Summen og grafen viser kun
+            registrerte utbetalinger.
+          </p>
+        )}
         {paidMinor === null ? (
           <p>Utbetalingshistorikk er ikke tilgjengelig for denne trucken.</p>
         ) : paidMinor === 0 ? (
-          <p>Ingen utbetalinger i perioden.</p>
+          <p>Ingen registrerte utbetalinger i perioden.</p>
         ) : (
           <ResponsiveContainer width="100%" height={275}>
             <AreaChart data={trend} margin={{ right: 18, top: 12 }}>
