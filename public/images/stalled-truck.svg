@@ -77,8 +77,18 @@
 </path>
 <path stroke="#809b97" stroke-width="2.5" d="M309 135 321 98">
 </path>
-<path fill="#d8e3eb" d="M339 135q-10-4-4-14c-19-6-11-31 6-29-10-14 0-33 17-30-8-19 9-37 27-30-2-23 33-24 30 0q-1 10-12 14c16 16 2 39-18 35 9 18-7 33-23 28q3 15-15 17-1 12-8 9Z">
+<path class="stillSmoke" fill="#d8e3eb" d="M339 135q-10-4-4-14c-19-6-11-31 6-29-10-14 0-33 17-30-8-19 9-37 27-30-2-23 33-24 30 0q-1 10-12 14c16 16 2 39-18 35 9 18-7 33-23 28q3 15-15 17-1 12-8 9Z">
 </path>
+<g class="plume" transform="translate(339 131)" fill="#c9d7e1">
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+  <path d="M-11 5a9 9 0 0 1-2-17 13 13 0 0 1 24 2 10 10 0 0 1 0 20 14 14 0 0 1-22-5Z" />
+</g>
 </g>
 <path fill="#43b786" d="M76 68q0-8 9-8l123-5q12 0 12 11v116L76 169Z">
 </path>
@@ -191,7 +201,30 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hazards { animation: hazardFlash 850ms linear infinite; }
+  .hazards { animation: hazardFlash 1400ms linear infinite; }
+}
+
+.plume { display: none; }
+
+@keyframes smokeRise {
+  0% { opacity: 0; transform: translate(0, 0) scale(.42); }
+  6% { opacity: .95; }
+  40% { transform: translate(16px, -42px) scale(.85); }
+  65% { opacity: .8; transform: translate(42px, -70px) scale(1.08); }
+  100% { opacity: 0; transform: translate(57px, -99px) scale(1.25); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stillSmoke { display: none; }
+  .plume { display: inline; }
+  .plume path { animation: smokeRise 3.2s linear infinite; }
+  .plume path:nth-child(2) { animation-delay: -0.4s; }
+  .plume path:nth-child(3) { animation-delay: -0.8s; }
+  .plume path:nth-child(4) { animation-delay: -1.2s; }
+  .plume path:nth-child(5) { animation-delay: -1.6s; }
+  .plume path:nth-child(6) { animation-delay: -2s; }
+  .plume path:nth-child(7) { animation-delay: -2.4s; }
+  .plume path:nth-child(8) { animation-delay: -2.8s; }
 }
 </style>
 <g class="hazards" fill="#ffab12">
