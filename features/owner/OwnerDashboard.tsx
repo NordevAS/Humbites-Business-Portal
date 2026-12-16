@@ -1329,12 +1329,6 @@ function Dashboard({
         </div>
       </aside>
       <div className="owner-workspace" data-tab={tab}>
-        <header className="owner-topbar">
-          <div>
-            <span className="owner-kicker">HUMBITES FOR BEDRIFT</span>
-            <span className="owner-session">{user.email}</span>
-          </div>
-        </header>
         {approvalNotice}
         {base && (
           <>

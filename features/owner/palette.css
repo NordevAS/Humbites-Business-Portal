@@ -1,6 +1,6 @@
 /* Shared by the owner pages and their portalled confirmation dialogs. */
 body :is(.owner-portal, .confirmation-dialog[data-owner-tone]) {
-  --owner-nav: #1f202b;
+  --owner-nav: #141523;
   --owner-nav-text: #f6f6fb;
   --owner-nav-muted: #d2d3e1;
   --owner-nav-hover: #2c2e3d;
