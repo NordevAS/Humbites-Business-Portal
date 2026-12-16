@@ -1,14 +1,20 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ChevronDown } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { ChevronDown, Info } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { Settings } from '@/lib/booking/types';
 
 const formFor = (initial: Settings | null) => ({
   faq: initial?.faq ?? [],
-  maxGuests: initial ? String(initial.maxGuests) : '',
+  maxGuests: initial?.maxGuests != null ? String(initial.maxGuests) : '',
   radius: initial ? String(initial.serviceRadiusKm) : '',
   before: initial ? String(initial.bufferBeforeMinutes) : '',
   after: initial ? String(initial.bufferAfterMinutes) : '',
@@ -16,6 +22,34 @@ const formFor = (initial: Settings | null) => ({
   tags: initial?.tags.join(', ') ?? '',
   practical: initial?.practicalInfo.join('\n') ?? '',
 });
+function BufferInfo({ label, text }: { label: string; text: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <TooltipProvider>
+      <Tooltip open={open} onOpenChange={setOpen}>
+        <TooltipTrigger
+          type="button"
+          aria-label={`Om ${label}`}
+          className="inline-flex size-6 items-center justify-center rounded-full hover:bg-black/5"
+          onClick={(event) => {
+            event.preventDefault();
+            setOpen(true);
+          }}
+        >
+          <Info size={16} aria-hidden />
+        </TooltipTrigger>
+        <TooltipContent
+          sideOffset={5}
+          collisionPadding={12}
+          className="max-w-64 text-sm"
+        >
+          {text}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
+
 export function SettingsForm({
   path,
   initial,
@@ -120,13 +154,11 @@ export function SettingsForm({
     setError('');
     setSaved(false);
     try {
-      for (const key of ['maxGuests', 'radius', 'before', 'after'] as const)
+      for (const key of ['radius', 'before', 'after'] as const)
         if (form[key].trim() === '')
-          throw new Error(
-            'Fyll inn alle kapasitets-, område- og riggverdiene.',
-          );
+          throw new Error('Fyll inn kjøreradius, riggtid og ryddetid.');
       const settings = {
-        maxGuests: Number(form.maxGuests),
+        maxGuests: form.maxGuests === '' ? null : Number(form.maxGuests),
         // Legacy API field remains stable; event rentals do not reserve food portions.
         maxPortions: initial?.maxPortions ?? 100000,
         serviceRadiusKm: Number(form.radius),
@@ -195,6 +227,7 @@ export function SettingsForm({
               },
               {
                 key: 'before',
+                help: 'Vi holder av tid til å reise til arrangementet og rigge opp. Starter serveringen kl. 12 og du velger 60 minutter, er matvognen opptatt fra kl. 11.',
                 label: 'Riggtid før (min)',
                 step: '1',
                 min: 0,
@@ -202,6 +235,7 @@ export function SettingsForm({
               },
               {
                 key: 'after',
+                help: 'Vi holder av tid til å rydde, pakke ned og kjøre videre. Slutter serveringen kl. 15 og du velger 60 minutter, er matvognen opptatt til kl. 16.',
                 label: 'Ryddetid etter (min)',
                 step: '1',
                 min: 0,
@@ -209,10 +243,19 @@ export function SettingsForm({
               },
             ] as const
           ).map((item) => (
-            <label className="field" key={item.key}>
-              <span>{item.label}</span>
+            <div className="field" key={item.key}>
+              <span className="flex items-center gap-1">
+                <label htmlFor={`capacity-${item.key}`}>{item.label}</label>
+                {'help' in item && (
+                  <BufferInfo label={item.label} text={item.help} />
+                )}
+              </span>
               <input
-                required
+                id={`capacity-${item.key}`}
+                required={item.key !== 'maxGuests'}
+                placeholder={
+                  item.key === 'maxGuests' ? 'Ubegrenset' : undefined
+                }
                 type="number"
                 min={item.min}
                 max={item.max}
@@ -220,12 +263,13 @@ export function SettingsForm({
                 value={form[item.key]}
                 onChange={(e) => field(item.key, e.target.value)}
               />
-            </label>
+            </div>
           ))}
         </div>
         <p>
-          Vi setter av tid til rigg og rydding. Serveringen må være innenfor
-          åpningstidene.
+          Ryddetid og riggtid legges sammen mellom bookinger. Med 60 minutter
+          til hver kan neste servering starte tidligst kl. 17 hvis den forrige
+          slutter kl. 15.
         </p>
         <div className="capacity-grid">
           <label className="field">
@@ -371,7 +415,11 @@ export function SettingsForm({
         >
           Forkast
         </button>
-        <button data-tone="primary" disabled={busy || !dirty} className="button button-primary">
+        <button
+          data-tone="primary"
+          disabled={busy || !dirty}
+          className="button button-primary"
+        >
           {busy ? 'Lagrer …' : 'Lagre innstillinger'}
         </button>
       </div>

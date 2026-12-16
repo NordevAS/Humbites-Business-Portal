@@ -101,7 +101,7 @@ export const quantitiesSchema = z
 export const generalSettingsShape = {
   enabled: z.boolean(),
   fixedFeeMinor: z.number().int().min(0).max(100000000),
-  maxGuests: z.number().int().min(1).max(100000),
+  maxGuests: z.number().int().min(1).max(100000).nullable().default(null),
   maxPortions: z.number().int().min(1).max(100000),
   routeStops: routeStopsSchema.optional(),
   serviceRadiusKm: z.number().positive().max(3000),
@@ -347,7 +347,7 @@ export function availabilityReasons(
   if (!settings) return ['BOOKING_NOT_CONFIGURED'];
   const reasons: string[] = [];
   if (!settings.enabled) reasons.push('BOOKING_DISABLED');
-  if (event.guestCount > settings.maxGuests)
+  if (settings.maxGuests != null && event.guestCount > settings.maxGuests)
     reasons.push('GUEST_CAPACITY_EXCEEDED');
 
   const { reservedStartsAt, reservedEndsAt } = reservationRange(
