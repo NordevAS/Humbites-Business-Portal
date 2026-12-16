@@ -19,6 +19,8 @@ export const emptySchedule: ScheduleInput = {
   dateOverrides: [],
   vacationRanges: [],
   minimumNoticeHours: 0,
+  maxBookingsPerDay: null,
+  maxDurationHours: null,
   maximumAdvanceDays: null,
 };
 export function clockInput(minute: number) {

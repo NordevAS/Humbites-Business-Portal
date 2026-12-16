@@ -147,6 +147,8 @@ export function fixtureState(now = Date.now()): SandboxState {
       dateOverrides: [],
       vacationRanges: [],
       minimumNoticeHours: 0,
+      maxBookingsPerDay: null,
+      maxDurationHours: null,
       maximumAdvanceDays: null,
       cuisine: truck.cuisine,
       tags: truck.tags,
