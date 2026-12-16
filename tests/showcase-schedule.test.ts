@@ -522,3 +522,26 @@ test('D1 atomic independent editors preserve schedule and prices; overview and s
     h.close();
   }
 });
+
+test('route stops preserve separate radii and reject inclusive overlap', () => {
+  const settings = fixtureState().settings['1'];
+  const oslo = {
+    from: '2099-01-01', to: '2099-01-07', label: 'Oslo sentrum', city: 'Oslo',
+    coordinates: { latitude: 59.91, longitude: 10.75 }, serviceRadiusKm: 20,
+  };
+  const north = {
+    from: '2099-01-08', to: '2099-01-14', label: 'Torvet', city: 'Trondheim',
+    coordinates: { latitude: 63.43, longitude: 10.4 }, serviceRadiusKm: 10,
+  };
+  const early = { ...oslo, to: oslo.from, fromTime: '09:00', toTime: '12:00' };
+  const late = { ...early, fromTime: '12:00', toTime: '15:00' };
+  const valid = (fromTime: string) => settingsSchema.safeParse({
+    ...settings, routeStops: [early, { ...late, fromTime }],
+  }).success;
+  assert.equal(valid('12:00'), true);
+  assert.equal(valid('11:59'), false);
+  assert.equal(valid('15:00'), false);
+  const plan = settingsSchema.parse({ ...settings, routeStops: [oslo, north] });
+  assert.deepEqual(plan.routeStops, [oslo, north]);
+  assert.equal(settingsSchema.safeParse({ ...settings, routeStops: [oslo, { ...north, from: oslo.to }] }).success, false);
+});

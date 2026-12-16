@@ -1,0 +1,170 @@
+.period {
+  width: min(100%, 32rem);
+  margin-block: 1.25rem;
+  color: var(--hb-ink);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.fields button {
+  background: var(--hb-surface);
+  border: 1px solid var(--hb-line);
+  border-radius: 12px;
+  padding: clamp(9px, 2vw, 15px);
+  text-align: left;
+  color: inherit;
+}
+.fields button[data-active='true'] {
+  background: var(--owner-highlight);
+  border-color: var(--hb-red);
+  box-shadow: inset 0 0 0 1px var(--hb-red);
+}
+.fields span,
+.bottom,
+.bottom button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.fields span {
+  font-size: 12px;
+  color: var(--hb-muted);
+  margin-bottom: 4px;
+}
+.fields strong {
+  font-size: clamp(13px, 2vw, 17px);
+}
+.panel {
+  margin-top: 10px;
+  padding: clamp(8px, 2vw, 20px);
+  border: 1px solid var(--hb-line);
+  background: var(--hb-surface);
+  border-radius: 16px;
+}
+.panel :global(.rdp-month) {
+  position: relative;
+}
+.panel :global(.rdp-month_caption) {
+  text-align: center;
+  line-height: 42px;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.panel :global(.rdp-month_caption)::first-letter {
+  text-transform: uppercase;
+}
+.panel :global(.rdp-root) button {
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  width: 100%;
+  font-size: 15px;
+  font-weight: 600;
+}
+.panel
+  :global(.rdp-root)
+  :is(:global(.rdp-button_previous), :global(.rdp-button_next)) {
+  position: absolute;
+  top: 0;
+  width: 42px;
+  border-radius: 50%;
+  fill: currentColor;
+}
+.panel :global(.rdp-button_next) {
+  right: 0;
+}
+.panel :global(.rdp-button_previous) {
+  left: 0;
+}
+.panel table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0 4px;
+  border-collapse: separate;
+}
+.panel th {
+  font-size: 12px;
+  color: var(--hb-muted);
+  font-weight: 600;
+  text-align: center;
+  padding: 0 0 6px;
+}
+.panel td {
+  padding: 0;
+  text-align: center;
+  border: 0;
+}
+.panel :global(.rdp-range_middle) {
+  background: var(--owner-highlight);
+}
+.panel :global(.rdp-range_start),
+.panel :global(.rdp-range_end) {
+  background: var(--hb-ink);
+  color: var(--hb-surface);
+  border-radius: 10px;
+}
+.panel :global(.rdp-range_start):not(:global(.rdp-range_end)) {
+  border-radius: 10px 0 0 10px;
+}
+.panel :global(.rdp-range_end):not(:global(.rdp-range_start)) {
+  border-radius: 0 10px 10px 0;
+}
+.panel :global(.rdp-today) button {
+  text-decoration: underline 2px var(--hb-red);
+  text-underline-offset: 5px;
+}
+.panel :global(.rdp-disabled) {
+  color: var(--hb-muted);
+  background: var(--hb-cream);
+  text-decoration: line-through;
+}
+.period button:not(:disabled) {
+  cursor: pointer;
+}
+.panel :global(.rdp-root) button:enabled:hover {
+  box-shadow: inset 0 0 0 2px var(--hb-red);
+  border-radius: 9px;
+}
+.period button:focus-visible {
+  outline: 3px solid var(--hb-red);
+  outline-offset: 1px;
+}
+.reserved {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.reserved span {
+  padding: 4px 9px;
+  background: var(--hb-cream);
+  border-radius: 6px;
+}
+.bottom {
+  justify-content: space-between;
+  border-top: 1px solid var(--hb-line);
+  margin-top: 14px;
+  padding-top: 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.bottom button {
+  background: var(--hb-yellow);
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-weight: 700;
+  color: var(--hb-ink);
+}
+.bottom button:disabled {
+  background: var(--hb-cream);
+  color: var(--hb-muted);
+}

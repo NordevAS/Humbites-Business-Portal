@@ -12,7 +12,7 @@
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
-  background: #f4eee7;
+  background: var(--owner-neutral);
 }
 .options button {
   flex: 1;
@@ -21,13 +21,13 @@
   min-height: 42px;
   border: 0;
   border-radius: 10px;
-  color: #492f25;
+  color: var(--owner-text);
   background: transparent;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 .options button[aria-pressed='true'] {
-  background: #88371e;
-  color: white;
+  background: var(--owner-primary-text);
+  color: var(--hb-surface);
 }

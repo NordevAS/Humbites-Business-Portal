@@ -1,3 +1,4 @@
+import { validStops, stopWindow } from '../booking/route-time';
 import { z } from 'zod';
 import type { Settings } from '@/lib/booking/types';
 import {
@@ -24,6 +25,32 @@ export const coordinatesSchema = z
     latitude: z.number().min(-90).max(90),
   })
   .strict();
+export const routeStopsSchema = z
+  .array(
+    z
+      .object({
+        city: z.string().trim().min(1).max(100),
+        serviceRadiusKm: z.number().min(0.1).max(3000),
+        fromTime: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
+        toTime: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
+        from: z.string().date(),
+        to: z.string().date(),
+        label: z.string().trim().min(1).max(500),
+        coordinates: coordinatesSchema,
+      })
+      .strict(),
+  )
+  .max(365)
+  .refine(
+    validStops,
+    'Kontroller datoer og klokkeslett. Rutestopp kan ikke overlappe.',
+  );
 export const eventSchema = z
   .object({
     location: z
@@ -76,6 +103,7 @@ export const generalSettingsShape = {
   fixedFeeMinor: z.number().int().min(0).max(100000000),
   maxGuests: z.number().int().min(1).max(100000),
   maxPortions: z.number().int().min(1).max(100000),
+  routeStops: routeStopsSchema.optional(),
   serviceRadiusKm: z.number().positive().max(3000),
   bufferBeforeMinutes: z.number().int().min(0).max(1440),
   bufferAfterMinutes: z.number().int().min(0).max(1440),
@@ -322,8 +350,31 @@ export function availabilityReasons(
   if (event.guestCount > settings.maxGuests)
     reasons.push('GUEST_CAPACITY_EXCEEDED');
 
-  if (distanceKm(origin, event.location.coordinates) > settings.serviceRadiusKm)
-    reasons.push('OUTSIDE_SERVICE_AREA');
+  const { reservedStartsAt, reservedEndsAt } = reservationRange(
+    startsAt,
+    endsAt,
+    settings,
+  );
+  const minutes =
+    localMinutes &&
+    +reservedStartsAt === +startsAt &&
+    +reservedEndsAt === +endsAt
+      ? localMinutes
+      : localEventMinutes(reservedStartsAt, reservedEndsAt);
+  for (const { date, minute } of minutes) {
+    const stop = settings.routeStops?.find((row) => {
+      const window = stopWindow(row, date);
+      return window && window.start <= minute && minute < window.end;
+    });
+    if (
+      (!stop && settings.routeStops?.some((row) => stopWindow(row, date))) ||
+      distanceKm(stop?.coordinates ?? origin, event.location.coordinates) >
+        (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)
+    ) {
+      reasons.push('OUTSIDE_SERVICE_AREA');
+      break;
+    }
+  }
   reasons.push(
     ...scheduleReasons(settings, startsAt, endsAt),
     ...bookingWindowReasons(settings, startsAt, now),

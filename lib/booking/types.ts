@@ -81,7 +81,18 @@ export interface SchedulePreview {
     reservedEndsAt: string;
   }[];
 }
+export interface RouteStop {
+  fromTime?: string;
+  toTime?: string;
+  city: string;
+  serviceRadiusKm: number;
+  from: string;
+  to: string;
+  label: string;
+  coordinates: { latitude: number; longitude: number };
+}
 export interface Settings {
+  routeStops?: RouteStop[];
   menuBuilder?: import('../../features/owner/menu-builder').MenuPlan;
   enabled: boolean;
   fixedFeeMinor: number;
