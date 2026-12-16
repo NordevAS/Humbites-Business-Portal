@@ -2,11 +2,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
 import { ChevronDown, Info } from 'lucide-react';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { api, errorMessage } from '@/lib/booking/client';
@@ -23,30 +22,29 @@ const formFor = (initial: Settings | null) => ({
   practical: initial?.practicalInfo.join('\n') ?? '',
 });
 function BufferInfo({ label, text }: { label: string; text: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <TooltipProvider>
-      <Tooltip open={open} onOpenChange={setOpen}>
-        <TooltipTrigger
-          type="button"
-          aria-label={`Om ${label}`}
-          className="inline-flex size-6 items-center justify-center rounded-full hover:bg-black/5"
-          onClick={(event) => {
-            event.preventDefault();
-            setOpen(true);
-          }}
-        >
-          <Info size={16} aria-hidden />
-        </TooltipTrigger>
-        <TooltipContent
-          sideOffset={5}
-          collisionPadding={12}
-          className="max-w-64 text-sm"
-        >
-          {text}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <Popover>
+      <PopoverTrigger
+        type="button"
+        aria-label={`Om ${label}`}
+        className="buffer-info-trigger"
+      >
+        <Info size={17} aria-hidden />
+      </PopoverTrigger>
+      <PopoverContent
+        aria-label={label}
+        sideOffset={8}
+        collisionPadding={16}
+        className="buffer-info-panel"
+      >
+        <strong>{label}</strong>
+        <div>{text}</div>
+        <div className="buffer-info-example">
+          Med 60 minutter til rydding og 60 minutter til rigg må det gå minst to
+          timer mellom serveringene.
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -266,11 +264,6 @@ export function SettingsForm({
             </div>
           ))}
         </div>
-        <p>
-          Ryddetid og riggtid legges sammen mellom bookinger. Med 60 minutter
-          til hver kan neste servering starte tidligst kl. 17 hvis den forrige
-          slutter kl. 15.
-        </p>
         <div className="capacity-grid">
           <label className="field">
             <span>Kjøkken og matstil</span>

@@ -1628,6 +1628,45 @@ form.capacity-form {
   font-weight: 600;
   color: var(--hb-ink);
 }
+.capacity-form .buffer-info-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  color: var(--owner-secondary-text);
+  cursor: pointer;
+}
+.capacity-form .buffer-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
+  color: var(--owner-primary-text);
+  background: transparent;
+}
+.capacity-form .buffer-info-trigger:focus-visible {
+  outline: 2px solid var(--hb-focus);
+}
+.buffer-info-panel[data-slot='popover-content'] {
+  display: grid;
+  gap: 10px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 18px;
+  border: 1px solid var(--owner-border);
+  border-radius: 14px;
+  background: var(--hb-surface);
+  color: var(--hb-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  box-shadow: 0 8px 30px var(--owner-shadow);
+}
+.buffer-info-example {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--owner-highlight);
+  color: var(--owner-primary-text);
+}
 .capacity-form .field :is(input, textarea) {
   min-height: 44px;
   padding: 9px 12px;
