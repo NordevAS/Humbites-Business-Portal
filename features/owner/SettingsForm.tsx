@@ -30,7 +30,7 @@ function FieldInfo({
 }: {
   htmlFor?: string;
   label: string;
-  text: string;
+  text: React.ReactNode;
   example: React.ReactNode;
 }) {
   return (
@@ -410,7 +410,38 @@ export function SettingsForm({
         className="service-card owner-settings-form"
         aria-labelledby="faq-heading"
       >
-        <h2 id="faq-heading">Ofte stilte spørsmål</h2>
+        <div className="faq-heading">
+          <h2 id="faq-heading">Ofte stilte spørsmål</h2>
+          <FieldInfo
+            label="Tips til ofte stilte spørsmål"
+            text={
+              <ul className="faq-tips">
+                <li>
+                  Start med det kundene spør mest om, for eksempel menyvalg,
+                  reiseutgifter eller bestillingsfrister.
+                </li>
+                <li>
+                  Ta ett tema om gangen. Skriv spørsmålet slik kunden ville
+                  stilt det.
+                </li>
+                <li>
+                  Gi svaret først. Oppgi konkrete priser eller frister når det
+                  er relevant.
+                </li>
+              </ul>
+            }
+            example={
+              <>
+                <strong>Eksempel</strong>
+                <div>Når må vi bekrefte antall gjester?</div>
+                <div>
+                  Gi oss endelig antall gjester i chatten senest fem dager før
+                  arrangementet.
+                </div>
+              </>
+            }
+          />
+        </div>
         <fieldset className="faq-editor" disabled={busy}>
           <p>Rediger teksten direkte. Pilen skjuler svaret bare her.</p>
           {form.faq.map((item, i) => {

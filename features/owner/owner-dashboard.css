@@ -1675,6 +1675,8 @@ form.capacity-form {
   display: grid;
   gap: 10px;
   width: min(320px, calc(100vw - 32px));
+  max-height: var(--radix-popover-content-available-height);
+  overflow-y: auto;
   padding: 18px;
   border: 1px solid var(--owner-border);
   border-radius: 14px;
@@ -1772,6 +1774,23 @@ form.capacity-form {
 }
 .capacity-form .button-secondary {
   border-color: var(--owner-border);
+}
+.faq-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.capacity-form .faq-heading h2 {
+  margin: 0;
+}
+.faq-tips {
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+.faq-tips li + li {
+  margin-top: 8px;
 }
 .capacity-form .faq-editor {
   gap: 12px;
