@@ -3,9 +3,6 @@ form.location {
   --line: var(--owner-border);
   --focus: var(--hb-focus);
   container-type: inline-size;
-  background: var(--hb-surface);
-  padding: 18px;
-  border-radius: 12px;
 }
 .location h2 {
   margin: 0 0 6px;

@@ -120,7 +120,7 @@ export function MenuBuilder({
   }
   if (editing !== undefined)
     return (
-      <div className={s.builder}>
+      <div className={s.builder} data-owner-form="">
         <ChoiceGroupForm
           initial={groups[editing]}
           busy={busy}
@@ -147,7 +147,7 @@ export function MenuBuilder({
       </div>
     );
   return (
-    <div className={s.builder}>
+    <div className={s.builder} data-owner-form="">
       <fieldset disabled={busy}>
         <section className={s.panel}>
           <h2>Pris per oppdrag</h2>

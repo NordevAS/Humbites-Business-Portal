@@ -1598,11 +1598,8 @@ span.truck-badge {
   margin-bottom:16px;
 }
 .owner-switcher { flex-wrap:wrap; gap:12px; }
-.owner-portal form.capacity-form {
+form.capacity-form {
   container-type: inline-size;
-  background: var(--hb-surface);
-  border-radius: 24px;
-  padding: clamp(18px, 3vw, 30px);
 }
 .capacity-form h2 {
   margin: 0 0 24px;
@@ -1671,7 +1668,7 @@ span.truck-badge {
   gap: 10px;
   width: min(320px, calc(100vw - 32px));
   padding: 18px;
-  border: 1px solid var(--owner-primary);
+  border: 1px solid var(--owner-border);
   border-radius: 14px;
   background: var(--hb-surface);
   color: var(--hb-ink);
@@ -1680,10 +1677,10 @@ span.truck-badge {
   box-shadow: 0 8px 30px var(--owner-shadow);
 }
 .capacity-info-example {
-  border-left: 3px solid var(--owner-info);
+  border-left: 3px solid var(--hb-control);
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--owner-info-soft);
+  background: var(--hb-cream);
   color: var(--hb-ink);
 }
 .capacity-form .field > :is(input, textarea, button, .capacity-tags) {
@@ -1878,7 +1875,7 @@ span.truck-badge {
   background: var(--hb-surface);
 }
 .business-phone-row {position: relative;}
-.business-dialog .field input::placeholder {color:var(--hb-control);opacity:1;}
+.business-dialog .field input::placeholder {color:var(--owner-muted);opacity:1;}
 .business-dialog label.field > input:focus,
 .business-phone-row:focus-within {
   outline: none;

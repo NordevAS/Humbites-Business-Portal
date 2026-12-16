@@ -67,8 +67,63 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --focus: var(--hb-focus);
 }
 
-.owner-portal .capacity-form input::placeholder {
+/* Light forms share neutral surfaces; primary actions and feedback keep their colors. */
+body :is(
+  .owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor, .business-dialog, .wizard-card),
+  .owner-portal.account-page,
+  .capacity-info-panel,
+  [data-owner-duration]
+) {
+  --hb-ink: #202020;
+  --hb-cream: #f6f6f6;
+  --hb-line: #e6e6e6;
+  --hb-control: #d5d5d5;
+  --owner-border: var(--hb-line);
+  --owner-highlight: #ededed;
+  --owner-highlight-hover: #e2e2e2;
+  --owner-secondary: #ededed;
+  --owner-secondary-hover: #e2e2e2;
+  --owner-secondary-text: #333333;
+  --owner-neutral-soft: #f6f6f6;
+  --owner-neutral-hover: #e6e6e6;
+  --owner-text: #303030;
+  --owner-disabled: #eeeeee;
+  --hb-focus: #333333;
+  --ink: var(--hb-ink);
+  --control-line: var(--hb-control);
+  --focus: var(--hb-focus);
+}
+
+.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor, .wizard-card)
+  :is(input, textarea, select):where(
+    :not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'],
+      [aria-invalid='true'], .capacity-tags *, .faq-entry *, .business-phone-row *, .country-menu *)
+  ),
+.owner-portal .business-dialog .business-phone-row {
+  background-color: var(--hb-cream);
+  border-color: var(--owner-border);
+  border-radius: 14px;
+  color: var(--hb-ink);
+}
+.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor)
+  :is(input, textarea)::placeholder {
   color: var(--hb-muted);
+  opacity: 1;
+}
+.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor)
+  :is(input, textarea, select):focus-visible:where(:not(.capacity-tags *, .business-phone-row *)) {
+  outline: 2px solid var(--hb-focus);
+  outline-offset: 2px;
+}
+.owner-portal :is(.owner-settings-form, .wizard-card, .business-dialog),
+.owner-portal.account-page > :is(form, section) {
+  background-color: var(--hb-surface);
+  border: 1px solid var(--owner-border);
+  border-radius: 24px;
+  box-shadow: none;
+}
+.owner-portal .owner-settings-form.service-card {
+  padding: clamp(18px, 3vw, 30px);
 }
 
 /* Dark controls share the sidebar colors, including open menus. */
