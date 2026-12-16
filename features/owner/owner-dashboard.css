@@ -334,7 +334,7 @@
 }
 .owner-welcome p {
   font-size: 14px;
-  color: var(--owner-secondary-text);
+  color: var(--owner-muted);
 }
 .owner-welcome .button {
   background: var(--owner-primary-button);
@@ -383,6 +383,7 @@
   border-color: var(--owner-border);
 }
 .owner-metrics > * > span {
+  color: var(--owner-muted);
   display: flex;
   align-items: center;
   gap: 7px;
@@ -390,7 +391,11 @@
   font-weight: 700;
   line-height: 1.5;
 }
+.owner-metrics > * > span svg {
+  color: var(--owner-primary);
+}
 .owner-metrics strong {
+  color: var(--owner-heading);
   display: block;
   font-weight: 600;
   font-size: 32px;

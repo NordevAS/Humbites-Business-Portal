@@ -36,10 +36,11 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-info: #42658a;
   --owner-info-soft: #e3edf6;
 
+  --owner-heading: #000000;
   --owner-text: #202420;
   --owner-shadow: #222b271c;
   --hb-ink: #202420;
-  --hb-muted: #69736c;
+  --hb-muted: #606060;
   --hb-control: var(--owner-neutral);
   --hb-line: #d8e0db;
   --hb-cream: #f5f7f5;
@@ -93,8 +94,17 @@ body .owner-portal {
   accent-color: var(--owner-primary);
 }
 
-.owner-portal :where(.owner-workspace, .service-form) :where(p) {
-  color: var(--owner-text);
+.owner-portal .owner-workspace :is(h1, h2, h3, h4),
+.owner-portal.business-home :is(h1, h2, h3, h4),
+.confirmation-dialog[data-owner-tone] .confirmation-title,
+.capacity-info-panel > strong,
+[data-owner-duration] > strong {
+  color: var(--owner-heading);
+}
+
+.owner-portal :where(.owner-workspace, .service-form) :where(p),
+.confirmation-dialog[data-owner-tone] .confirmation-description {
+  color: var(--owner-muted);
 }
 
 :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
@@ -204,8 +214,7 @@ body .owner-portal .service-banner.error,
   border-color: var(--owner-border);
   color: var(--hb-ink);
 }
-.owner-portal .service-card dt,
-.confirmation-dialog[data-owner-tone] .confirmation-description {
+.owner-portal .service-card dt {
   color: var(--owner-muted);
 }
 .owner-portal
