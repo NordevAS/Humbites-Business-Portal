@@ -8,10 +8,13 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-nav-line: #43554b;
   --owner-dashboard: #f5f7f5;
 
-  --owner-chart-new: #e4ac46;
-  --owner-chart-upcoming: #2585ad;
-  --owner-chart-declined: #d56d50;
-  --owner-chart-refunded: #8876b6;
+  --owner-chart-new: #00afc4;
+  --owner-chart-awaiting: #f5a000;
+  --owner-chart-upcoming: #2455ef;
+  --owner-chart-declined: #e22b3d;
+  --owner-chart-refunded: #9c38d6;
+  --owner-chart-completed: #119447;
+  --owner-chart-cancelled: #374151;
   --owner-primary: #4d6b5b;
   --owner-primary-button: #4d6b5b;
   --owner-primary-hover: #3d5648;

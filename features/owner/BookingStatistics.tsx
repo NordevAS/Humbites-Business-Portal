@@ -17,6 +17,7 @@ import {
   bookingStatistics,
   periods,
 } from './booking-statistics';
+import { statusColors } from './BookingPresentation';
 import styles from './BookingStatistics.module.css';
 
 export function BookingStatistics({
@@ -95,18 +96,9 @@ function Dashboard({
   );
   const { paidMinor, completed, guests, counts, trend, dishes } = stats;
 
-  const colors: Record<InboxTab, string> = {
-    Ubesvart: 'var(--owner-chart-new)',
-    'Venter på betaling': 'var(--owner-warning)',
-    Betalt: 'var(--owner-chart-upcoming)',
-    Avslått: 'var(--owner-chart-declined)',
-    Refundert: 'var(--owner-chart-refunded)',
-    Fullført: 'var(--owner-primary)',
-    Avlyst: 'var(--owner-neutral)',
-  };
   const parts = (Object.keys(inboxTabs) as InboxTab[])
     .filter((key) => key !== 'Avlyst' || counts[key] > 0)
-    .map((key) => [inboxLabel(key), counts[key], colors[key]] as const);
+    .map((key) => [inboxLabel(key), counts[key], statusColors[key]] as const);
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   let offset = 0;
   const gradient = total

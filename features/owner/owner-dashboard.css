@@ -576,32 +576,20 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   line-height: 1.5;
   padding: 4px 8px;
-  background: var(--owner-neutral-soft);
+  background: color-mix(in srgb, var(--status-color) 16%, white);
+  color: color-mix(in srgb, var(--status-color) 52%, black);
   border-radius: 6px;
   white-space: nowrap;
 }
 .owner-status > span {
-  width: 5px;
-  height: 5px;
-  background: currentColor;
+  width: 7px;
+  height: 7px;
+  background: var(--status-color);
   border-radius: 50%;
-}
-.owner-status-pending {
-  background: var(--owner-warning-soft);
-  color: var(--owner-warning-text);
-}
-.owner-status-accepted {
-  background: var(--owner-success-soft);
-  color: var(--owner-success-text);
-}
-.owner-status-declined,
-.owner-status-cancelled {
-  background: var(--owner-danger-soft);
-  color: var(--owner-danger-text);
 }
 .owner-quick-actions {
   display: grid;

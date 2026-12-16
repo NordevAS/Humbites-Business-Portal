@@ -112,8 +112,8 @@
   margin-left: auto;
 }
 .row i {
-  width: 10px;
-  height: 10px;
+  flex: 0 0 13px;
+  height: 13px;
   border-radius: 50%;
 }
 .bar {

@@ -1,14 +1,15 @@
 import type { OwnerStatus } from '@/lib/booking/owner-status';
 
-const tones: Record<OwnerStatus, string> = {
-  Ubesvart: 'pending',
-  'Venter på betaling': 'pending',
-  Avslått: 'declined',
-  Avlyst: 'cancelled',
-  Refundert: 'refunded',
-  Betalt: 'accepted',
-  Fullført: 'accepted',
+export const statusColors: Record<OwnerStatus, string> = {
+  Ubesvart: 'var(--owner-chart-new)',
+  'Venter på betaling': 'var(--owner-chart-awaiting)',
+  Betalt: 'var(--owner-chart-upcoming)',
+  Avslått: 'var(--owner-chart-declined)',
+  Refundert: 'var(--owner-chart-refunded)',
+  Fullført: 'var(--owner-chart-completed)',
+  Avlyst: 'var(--owner-chart-cancelled)',
 };
+
 export function DateTile({ date }: { date: string }) {
   const parsed = new Date(`${date}T12:00:00Z`);
   return (
@@ -29,7 +30,10 @@ export function DateTile({ date }: { date: string }) {
 }
 export function Status({ value }: { value: OwnerStatus }) {
   return (
-    <span className={`owner-status owner-status-${tones[value]}`}>
+    <span
+      className="owner-status"
+      style={{ '--status-color': statusColors[value] } as React.CSSProperties}
+    >
       <span aria-hidden="true" />
       {value}
     </span>
