@@ -82,9 +82,13 @@
   margin: 0;
 }
 .owner-shell .owner-sidebar {
-  background: white;
+  --owner-border: #314158;
+  background: #0b1424;
   border-right: 1px solid var(--owner-border);
-  color: var(--hb-ink);
+  color: #f4f7fc;
+}
+.owner-shell .owner-sidebar > .owner-wordmark {
+  color: inherit;
 }
 .owner-sidebar {
   position: sticky;
@@ -110,7 +114,7 @@
   gap: 12px;
   text-align: left;
   background: transparent;
-  color: var(--hb-ink);
+  color: #cbd6e7;
   font-size: 15px;
   font-weight: 500;
   padding: 13px 12px;
@@ -120,11 +124,11 @@
   line-height: 1.4;
 }
 .owner-sidebar nav button:hover {
-  background: var(--hb-cream);
+  background: #17263c;
 }
 .owner-shell .owner-sidebar nav button.active {
-  background: var(--owner-highlight);
-  color: var(--hb-red);
+  background: #233d62;
+  color: white;
   border-color: transparent;
 }
 .owner-sidebar nav button > span {
@@ -173,7 +177,7 @@
   align-items: center;
   gap: 10px;
   font-size: 12px;
-  color: var(--hb-ink);
+  color: inherit;
   text-align: left;
   background: none;
   padding: 5px 10px;
@@ -1041,7 +1045,7 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    color: var(--hb-ink);
+    color: inherit;
     background: transparent;
     border: 1px solid var(--owner-border);
     border-radius: 9px;
@@ -1307,6 +1311,7 @@
   border-bottom: 1px solid var(--owner-border);
 }
 .owner-picker {
+  color: var(--hb-ink);
   position: relative;
   background: white;
   border: 1px solid var(--owner-border);
