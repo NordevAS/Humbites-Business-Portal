@@ -19,6 +19,7 @@ export type Message = {
   createdAt: string;
 };
 type History = {
+  customerAvatarUrl?: string | null;
   closedAt: string | null;
   data: Message[];
   name: string | null;
@@ -63,6 +64,7 @@ export function useConversation(path: string, refresh: number) {
           )
             return next;
           return {
+            customerAvatarUrl: next.customerAvatarUrl,
             closedAt: next.closedAt,
             name: next.name ?? prev.name,
             more: prev.more,

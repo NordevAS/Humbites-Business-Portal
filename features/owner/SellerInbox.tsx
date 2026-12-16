@@ -15,6 +15,14 @@ import { statusLabel } from '@/lib/booking/types';
 import { useConversation } from './useConversation';
 import './seller-inbox.css';
 
+function CustomerPhoto({ src }: { src?: string | null }) {
+  const [failed, setFailed] = useState<string>();
+  if (!src || failed === src) return null;
+  return (
+    <img className="customer-avatar" src={src} alt="" onError={() => setFailed(src)} />
+  );
+}
+
 type Thread = {
   id: number;
   closedAt?: string | null;
@@ -86,12 +94,13 @@ export function SellerInbox({
     const id = Number(new URLSearchParams(location.search).get('thread'));
     if (!visible || !Number.isSafeInteger(id) || id <= 0) return;
     let active = true;
-    void api<{ name: string }>(path + '/' + id)
+    void api<Pick<Thread, 'name' | 'customerAvatarUrl'>>(path + '/' + id)
       .then((item) => {
         if (active)
           setSelected({
             id,
             name: item.name,
+            customerAvatarUrl: item.customerAvatarUrl,
             preview: '',
             updatedAt: '',
             lastSender: 'guest',
@@ -113,6 +122,7 @@ export function SellerInbox({
     let active = true;
     void api<{
       name: string;
+      customerAvatarUrl?: string | null;
       data: { id: number; text: string; readAt?: string }[];
     }>(path + '/' + update.thread)
       .then((item) => {
@@ -121,6 +131,7 @@ export function SellerInbox({
           setNotice({
             id: update.thread,
             name: item.name,
+            customerAvatarUrl: item.customerAvatarUrl,
             preview: message.text.slice(0, 120),
             updatedAt: '',
             lastSender: 'guest',
@@ -199,7 +210,7 @@ export function SellerInbox({
         })
       }
     >
-      <strong>{notice.name}</strong>
+      <strong><CustomerPhoto src={notice.customerAvatarUrl} />{notice.name}</strong>
       <span>{notice.preview}</span>
     </button>
   );
@@ -276,6 +287,7 @@ export function SellerInbox({
                   onClick={() => setSelected(thread)}
                 >
                   <strong>
+                    <CustomerPhoto src={thread.customerAvatarUrl} />
                     {thread.name} · #{thread.id}{' '}
                     {thread.unread > 0 && (
                       <span className="chat-count">{thread.unread}</span>
@@ -327,8 +339,8 @@ export function SellerInbox({
 function Conversation({
   alerts,
   path,
-  customer,
-  customerAvatarUrl,
+  customer: initialName,
+  customerAvatarUrl: initialPhoto,
   text,
   setText,
   onBusy,
@@ -349,6 +361,8 @@ function Conversation({
 }) {
   const { removed, history, offline, send, feed, scroll, older, loadingOlder } =
     useConversation(path, refresh);
+  const customer = history?.name || initialName;
+  const customerAvatarUrl = history ? history.customerAvatarUrl : initialPhoto;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sending = useRef(false);
@@ -381,7 +395,7 @@ function Conversation({
         >
           <ArrowLeft size={16} /> Alle samtaler
         </button>
-        <h2>{customer}</h2>
+        <h2><CustomerPhoto src={customerAvatarUrl} />{customer}</h2>
         {alerts}
       </header>
       {offline && (
@@ -412,13 +426,7 @@ function Conversation({
             )}
             {history.data.map((item) => (
               <div key={item.id} data-mine={item.sender === 'seller'}>
-                {item.sender === 'guest' && customerAvatarUrl && (
-                  <img
-                    className="customer-avatar"
-                    src={customerAvatarUrl}
-                    alt=""
-                  />
-                )}
+                {item.sender === 'guest' && <CustomerPhoto src={customerAvatarUrl} />}
                 <small>
                   {item.sender === 'seller' ? 'Du' : customer} ·{' '}
                   {date(item.createdAt)}
