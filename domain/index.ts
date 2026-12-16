@@ -32,6 +32,7 @@ export interface FoodTruck {
   fixedFeeMinor: number | null;
   coordinates: Coordinates;
   tags: string[];
+  serviceArea?: [number, number][][][];
   serviceAreaLabel: string;
   practicalInfo: string[];
   faq?: { category: string; text: string }[];
@@ -40,7 +41,7 @@ export interface FoodTruck {
     enabled: boolean;
     maxGuests: number | null;
     maxPortions: number | null;
-    serviceRadiusKm: number | null;
+    serviceMinutes: number | null;
   };
 }
 

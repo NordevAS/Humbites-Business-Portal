@@ -117,7 +117,7 @@ export function fixtureState(now = Date.now()): SandboxState {
     ...truck,
     id: String(i + 1),
     menuCategories: [{ id: 1, name: 'Hovedrett' }],
-    serviceAreaLabel: `Demo: 150 km radius fra ${truck.city}`,
+    serviceAreaLabel: `Demo: 60 min kjøretid fra ${truck.city}`,
     menu: truck.menu.map((item, j) => ({
       ...item,
       id: String((i + 1) * 100 + j + 1),
@@ -135,7 +135,7 @@ export function fixtureState(now = Date.now()): SandboxState {
       fixedFeeMinor: truck.fixedFeeMinor!,
       maxGuests: 250,
       maxPortions: 500,
-      serviceRadiusKm: 150,
+      serviceMinutes: 60,
       bufferBeforeMinutes: 30,
       bufferAfterMinutes: 30,
       openingHours: Array.from({ length: 7 }, (_, weekday) => ({
@@ -190,6 +190,22 @@ export function assertMenu(
     );
   return item;
 }
+// Offline fixture, approximating one kilometre per minute without external requests.
+function demoArea(
+  { latitude, longitude }: FoodTruck['coordinates'],
+  minutes: number,
+): FoodTruck['serviceArea'] {
+  const ring = Array.from({ length: 64 }, (_, i): [number, number] => {
+    const angle = (i * Math.PI) / 32;
+    return [
+      longitude +
+        (Math.cos(angle) * minutes) /
+          (111.2 * Math.cos((latitude * Math.PI) / 180)),
+      latitude + (Math.sin(angle) * minutes) / 111.2,
+    ];
+  });
+  return [[[...ring, ring[0]]]];
+}
 export function publicTrucks(state: SandboxState): FoodTruck[] {
   return state.trucks.map((truck) => {
     const settings = state.settings[truck.id];
@@ -203,8 +219,9 @@ export function publicTrucks(state: SandboxState): FoodTruck[] {
           allergens: item.allergenIds.map((id) => allergens[id - 1]),
         })),
       fixedFeeMinor: settings.fixedFeeMinor,
-      // Describe the saved radius, including older/customized demo sessions.
-      serviceAreaLabel: `Demo: ${settings.serviceRadiusKm} km radius fra ${truck.city}`,
+      serviceArea: demoArea(truck.coordinates, settings.serviceMinutes),
+      // Describe the saved driving time, including older/customized demo sessions.
+      serviceAreaLabel: `Demo: ${settings.serviceMinutes} min kjøretid fra ${truck.city}`,
       cuisine: settings.cuisine,
       tags: settings.tags,
       practicalInfo: settings.practicalInfo,
@@ -213,7 +230,7 @@ export function publicTrucks(state: SandboxState): FoodTruck[] {
         enabled: settings.enabled,
         maxGuests: settings.maxGuests,
         maxPortions: settings.maxPortions,
-        serviceRadiusKm: settings.serviceRadiusKm,
+        serviceMinutes: settings.serviceMinutes,
       },
     };
   });

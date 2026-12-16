@@ -36,9 +36,10 @@ export function RoutePlanner({
   const stops = settings.routeStops ?? [];
   const [editing, setEditing] = useState<number | null>(null);
   const [city, setCity] = useState('');
-  const [radius, setRadius] = useState('');
-  const km = Number(radius);
-  const validRadius = km >= 0.1 && km <= 3000;
+  const [timeInput, setTimeInput] = useState('');
+  const minutes = Number(timeInput);
+  const validMinutes =
+    Number.isInteger(minutes) && minutes >= 1 && minutes <= 60;
   const [allDay, setAllDay] = useState(true);
   const [fromTime, setFromTime] = useState('09:00');
   const [toTime, setToTime] = useState('17:00');
@@ -70,7 +71,7 @@ export function RoutePlanner({
     const stop = index === null ? undefined : stops[index];
     setEditing(index);
     setCity(stop?.city ?? '');
-    setRadius(String(stop?.serviceRadiusKm ?? settings.serviceRadiusKm));
+    setTimeInput(String(stop?.serviceMinutes ?? settings.serviceMinutes));
     setAllDay(!stop?.fromTime);
     setFromTime(stop?.fromTime ?? '09:00');
     setToTime(stop?.toTime ?? '17:00');
@@ -114,10 +115,10 @@ export function RoutePlanner({
     <section className="service-card service-form owner-settings-form">
       <h2>Fast lokasjon · {home || 'Se innstillinger'}</h2>
       <p>
-        På dager uten rutestopp gjelder en radius på {settings.serviceRadiusKm}{' '}
-        km fra den faste lokasjonen. Hvert stopp har sin egen radius i
-        luftlinje. På stoppdager kan kunder bare bestille i de oppgitte
-        tidsrommene innenfor åpningstidene.
+        På dager uten rutestopp gjelder {settings.serviceMinutes} min kjøretid
+        fra den faste lokasjonen. Hvert stopp har sin egen kjøretidsgrense. På
+        stoppdager kan kunder bare bestille i de oppgitte tidsrommene innenfor
+        åpningstidene.
       </p>
       <div className="service-actions">
         <button
@@ -126,7 +127,7 @@ export function RoutePlanner({
           disabled={busy}
           onClick={editHome}
         >
-          Endre fast lokasjon og radius
+          Endre fast lokasjon og kjøretid
         </button>
       </div>
       <h2>Rutestopp</h2>
@@ -148,7 +149,7 @@ export function RoutePlanner({
                 <strong>{stop.label}</strong>
                 <br />
                 {format(stop.from)} {stop.fromTime} – {format(stop.to)}{' '}
-                {stop.toTime} · {stop.serviceRadiusKm} km
+                {stop.toTime} · {stop.serviceMinutes} min
               </div>
               <button
                 data-tone="secondary"
@@ -214,17 +215,19 @@ export function RoutePlanner({
             </div>
           )}
           <label className="field">
-            Kjøreradius for stoppet (km)
+            Maksimal kjøretid for stoppet (min)
             <input
               type="number"
-              min="0.1"
-              max="3000"
-              step="0.1"
-              value={radius}
-              onChange={(e) => setRadius(e.target.value)}
+              min="1"
+              max="60"
+              step="1"
+              value={timeInput}
+              onChange={(e) => setTimeInput(e.target.value)}
             />
           </label>
-          {!validRadius && <p role="alert">Velg mellom 0,1 og 3000 km.</p>}
+          {!validMinutes && (
+            <p role="alert">Velg mellom 1 og 60 hele minutter.</p>
+          )}
           {invalidTime && (
             <p role="alert">Velg et sluttidspunkt etter ankomst.</p>
           )}
@@ -238,6 +241,7 @@ export function RoutePlanner({
             )
           )}
           <TravelMap
+            serviceMinutes={minutes}
             location={location}
             onLocationChange={(next) => {
               setLocation(next);
@@ -264,7 +268,7 @@ export function RoutePlanner({
             />
           </label>
           <p>
-            Stedet, kartpunktet, radiusen og tidspunktene blir synlige for
+            Stedet, kartpunktet, kjøretiden og tidspunktene blir synlige for
             kunder.
           </p>
           <p>
@@ -299,7 +303,7 @@ export function RoutePlanner({
                 busy ||
                 resolving ||
                 !city.trim() ||
-                !validRadius ||
+                !validMinutes ||
                 !from ||
                 !to ||
                 from > to ||
@@ -315,7 +319,7 @@ export function RoutePlanner({
                     {
                       ...period,
                       city: city.trim(),
-                      serviceRadiusKm: km,
+                      serviceMinutes: minutes,
                       label: location.label,
                       coordinates: location.coordinates,
                     },

@@ -140,7 +140,7 @@ function normalizeTruck(value: unknown): FoodTruck {
           enabled: false,
           maxGuests: null,
           maxPortions: null,
-          serviceRadiusKm: null,
+          serviceMinutes: null,
         };
   const truck: FoodTruck = {
     id,
@@ -160,6 +160,7 @@ function normalizeTruck(value: unknown): FoodTruck {
         : null,
     coordinates: coordinates as FoodTruck['coordinates'],
     tags: Array.isArray(raw.tags) ? (raw.tags as string[]) : [],
+    serviceArea: Array.isArray(raw.serviceArea) ? raw.serviceArea : [],
     serviceAreaLabel: text('serviceAreaLabel', text('address', city)),
     faq: Array.isArray(raw.faq)
       ? raw.faq.filter(

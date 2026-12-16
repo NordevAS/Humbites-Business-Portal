@@ -15,7 +15,7 @@ import { MAX_TAGS, type Settings } from '@/lib/booking/types';
 const formFor = (initial: Settings | null) => ({
   faq: initial?.faq ?? [],
   maxGuests: initial?.maxGuests != null ? String(initial.maxGuests) : '',
-  radius: initial ? String(initial.serviceRadiusKm) : '',
+  serviceMinutes: initial ? String(initial.serviceMinutes) : '',
   before: String(initial?.bufferBeforeMinutes ?? 0),
   after: String(initial?.bufferAfterMinutes ?? 0),
   cuisine: initial?.cuisine ?? '',
@@ -63,12 +63,14 @@ export function SettingsForm({
   path,
   initial,
   onSaved,
+  onMinutesChange,
   onDirtyChange,
   onBusyChange,
 }: {
   path: string;
   initial: Settings | null;
   onSaved: () => void;
+  onMinutesChange?: (value: number) => void;
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
@@ -82,6 +84,9 @@ export function SettingsForm({
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const dirty = JSON.stringify(form) !== baseline;
+  useEffect(() => {
+    onMinutesChange?.(Number(form.serviceMinutes));
+  }, [form.serviceMinutes, onMinutesChange]);
   const callbacks = useRef({ onDirtyChange, onBusyChange });
   useEffect(() => {
     callbacks.current = { onDirtyChange, onBusyChange };
@@ -175,12 +180,12 @@ export function SettingsForm({
     setError('');
     setSaved(false);
     try {
-      if (!form.radius.trim()) throw new Error('Fyll inn kjøreradius.');
+      if (!form.serviceMinutes.trim()) throw new Error('Fyll inn kjøretid.');
       const settings = {
         maxGuests: form.maxGuests === '' ? null : Number(form.maxGuests),
         // Legacy API field remains stable; event rentals do not reserve food portions.
         maxPortions: initial?.maxPortions ?? 100000,
-        serviceRadiusKm: Number(form.radius),
+        serviceMinutes: Number(form.serviceMinutes),
         bufferBeforeMinutes: Number(form.before),
         bufferAfterMinutes: Number(form.after),
         cuisine: form.cuisine.trim(),
@@ -229,14 +234,14 @@ export function SettingsForm({
                   max: 100000,
                 },
                 {
-                  key: 'radius',
-                  help: 'Velg hvor langt fra utgangspunktet ditt du tar oppdrag. Avstanden måles i luftlinje.',
+                  key: 'serviceMinutes',
+                  help: 'Mapbox beregner området fra fast lokasjon langs veinettet. Kunder utenfor området kan ikke bestille.',
                   example:
-                    'Med en radius på 30 km er et arrangement 25 km unna innenfor området, selv om kjøreveien er lengre.',
-                  label: 'Kjøreradius (km)',
-                  step: '0.1',
-                  min: 0.1,
-                  max: 3000,
+                    'Velg 30 for å ta imot oppdrag innen omtrent en halvtime med bil.',
+                  label: 'Maksimal kjøretid (min)',
+                  step: '1',
+                  min: 1,
+                  max: 60,
                 },
                 {
                   key: 'before',

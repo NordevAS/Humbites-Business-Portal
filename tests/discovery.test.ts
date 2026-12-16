@@ -8,7 +8,6 @@ import type { EventDetails } from '../domain';
 import { resolvePlace, suggestPlaces } from '../features/discovery/places';
 import { servesLocation } from '../features/discovery/service-area';
 import { foodTrucks } from '../data/demo';
-import { distanceKm } from '../lib/showcase/validation';
 import { fixtureState, publicTrucks } from '../lib/showcase/store';
 
 const event: EventDetails = {
@@ -101,13 +100,13 @@ test('typed city form submission stays unresolved until the customer selects a s
 
 test('only configured and enabled trucks with validated geometry cover a destination', () => {
   const truck = {
-    ...foodTrucks[0],
+    ...publicTrucks(fixtureState())[0],
     booking: {
       configured: true,
       enabled: true,
       maxGuests: 250,
       maxPortions: 500,
-      serviceRadiusKm: 150,
+      serviceMinutes: 60,
     },
   };
   const place = resolvePlace('Oslo')!;
@@ -131,10 +130,10 @@ test('only configured and enabled trucks with validated geometry cover a destina
     ),
     false,
   );
-  for (const serviceRadiusKm of [null, NaN, -1, 0, Infinity])
+  for (const serviceMinutes of [null, NaN, -1, 0, Infinity])
     assert.equal(
       servesLocation(
-        { ...truck, booking: { ...truck.booking, serviceRadiusKm } },
+        { ...truck, booking: { ...truck.booking, serviceMinutes } },
         place,
       ),
       false,
@@ -155,39 +154,16 @@ test('only configured and enabled trucks with validated geometry cover a destina
   );
 });
 
-test('delivery radius uses the same boundary calculation as the backend', () => {
-  const place = resolvePlace('Trondheim')!;
-  const truck = {
-    ...foodTrucks[0],
-    booking: {
-      configured: true,
-      enabled: true,
-      maxGuests: 250,
-      maxPortions: 500,
-      serviceRadiusKm: 150,
-    },
-  };
-  const boundary = distanceKm(truck.coordinates, place.coordinates!);
+test('missing polygons and destinations outside the zone fail closed', () => {
+  const truck = publicTrucks(fixtureState())[0];
   assert.equal(
-    servesLocation(
-      { ...truck, booking: { ...truck.booking, serviceRadiusKm: boundary } },
-      place,
-    ),
-    true,
-  );
-  assert.equal(
-    servesLocation(
-      {
-        ...truck,
-        booking: { ...truck.booking, serviceRadiusKm: boundary - 0.001 },
-      },
-      place,
-    ),
+    servesLocation({ ...truck, serviceArea: [] }, resolvePlace('Oslo')!),
     false,
   );
+  assert.equal(servesLocation(truck, resolvePlace('Trondheim')!), false);
 });
 
-test('new demo sessions use local delivery areas while saved custom radii stay authoritative', () => {
+test('new demo sessions use local delivery areas while saved custom driving times stay authoritative', () => {
   const state = fixtureState();
   const trondheim = resolvePlace('Trondheim')!;
   assert.deepEqual(
@@ -196,8 +172,7 @@ test('new demo sessions use local delivery areas while saved custom radii stay a
       .map((truck) => truck.city),
     ['Trondheim'],
   );
-  state.settings['1'].serviceRadiusKm = 3000;
+  state.settings['1'].serviceMinutes = 15;
   const customized = publicTrucks(state).find((truck) => truck.id === '1')!;
-  assert.equal(servesLocation(customized, trondheim), true);
-  assert.match(customized.serviceAreaLabel, /3000 km/);
+  assert.match(customized.serviceAreaLabel, /15 min/);
 });
