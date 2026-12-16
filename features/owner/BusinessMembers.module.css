@@ -101,6 +101,66 @@ li.row {
   background: var(--owner-warning-soft);
   color: var(--owner-warning-text);
 }
+.skeleton span,
+.invitePlaceholder {
+  display: block;
+  max-width: 100%;
+  background: var(--owner-neutral-hover);
+}
+.skeleton .identity {
+  display: grid;
+  gap: 9px;
+}
+.nameLine,
+.emailLine,
+.skeleton .scope {
+  height: 12px;
+  border-radius: 6px;
+}
+.nameLine {
+  width: min(65%, 132px);
+}
+.skeleton li:nth-child(2) .nameLine {
+  width: min(50%, 96px);
+}
+.emailLine {
+  width: min(90%, 186px);
+  height: 10px;
+}
+.skeleton .scope {
+  width: 104px;
+  margin: 5px 0;
+}
+.skeleton .badge {
+  width: 66px;
+  height: 28px;
+}
+.skeleton .actions span,
+.invitePlaceholder {
+  height: 42px;
+  border-radius: 10px;
+}
+.invitePlaceholder {
+  width: 166px;
+}
+.transfer {
+  width: 148px;
+}
+.manage {
+  width: 114px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton .row,
+  .invitePlaceholder {
+    animation: memberPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes memberPulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
 .options label {
   display: flex;
   gap: 10px;
