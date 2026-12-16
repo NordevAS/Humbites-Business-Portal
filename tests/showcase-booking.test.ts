@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { ownerStatus } from '../lib/booking/owner-status';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createTestDb } from './showcase/sqlite';
@@ -298,11 +299,19 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).body.error.code,
       'PAYMENT_ACTION_REQUIRED',
     );
+    async function currentStatus() {
+      const list = await v.call('owner/businesses/1/trucks/1/bookings');
+      const booking = list.body.data.find(
+        (row: { id: string }) => row.id === id,
+      );
+      return ownerStatus(booking, booking.paymentSummary);
+    }
     const authorized = await Promise.all([
       v.call(`demo/payments/${id}/authorize`, 'POST'),
       v.call(`demo/payments/${id}/authorize`, 'POST'),
     ]);
     assert.ok(authorized.every((x) => x.status === 200));
+    assert.equal(await currentStatus(), 'Venter på betaling');
     const captures = await Promise.all([
       v.call(`owner/payments/${id}/capture`, 'POST'),
       v.call(`owner/payments/${id}/capture`, 'POST'),
@@ -321,6 +330,7 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).status,
       409,
     );
+    assert.equal(await currentStatus(), 'Betalt');
     const refunds = await Promise.all([
       v.call(`owner/payments/${id}/refund`, 'POST'),
       v.call(`owner/payments/${id}/refund`, 'POST'),
@@ -339,6 +349,7 @@ test('mock authorization, capture, refund, release and duplicate clicks never tr
       ).status,
       200,
     );
+    assert.equal(await currentStatus(), 'Refundert');
     const next = (await create(v, { ...event, date: '2040-06-05' })).created
       .body.data.id;
     await v.call(`owner/businesses/1/trucks/1/bookings/${next}/accept`, 'POST');

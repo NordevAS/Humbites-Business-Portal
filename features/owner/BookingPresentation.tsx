@@ -1,10 +1,13 @@
-import type { BookingStatus } from '@/lib/booking/types';
-/** Presentation only: booking transitions and permissions belong to the server. */
-export const ownerStatus: Record<BookingStatus, string> = {
-  PENDING: 'Venter på svar',
-  ACCEPTED: 'Godkjent',
-  DECLINED: 'Avslått',
-  CANCELLED: 'Avlyst',
+import type { OwnerStatus } from '@/lib/booking/owner-status';
+
+const tones: Record<OwnerStatus, string> = {
+  Ubesvart: 'pending',
+  'Venter på betaling': 'pending',
+  Avslått: 'declined',
+  Avlyst: 'cancelled',
+  Refundert: 'refunded',
+  Betalt: 'accepted',
+  Fullført: 'accepted',
 };
 export function DateTile({ date }: { date: string }) {
   const parsed = new Date(`${date}T12:00:00Z`);
@@ -24,11 +27,11 @@ export function DateTile({ date }: { date: string }) {
     </span>
   );
 }
-export function Status({ value }: { value: BookingStatus }) {
+export function Status({ value }: { value: OwnerStatus }) {
   return (
-    <span className={`owner-status owner-status-${value.toLowerCase()}`}>
+    <span className={`owner-status owner-status-${tones[value]}`}>
       <span aria-hidden="true" />
-      {ownerStatus[value]}
+      {value}
     </span>
   );
 }

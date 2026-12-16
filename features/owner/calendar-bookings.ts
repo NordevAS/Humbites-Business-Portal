@@ -109,8 +109,8 @@ export function agendaPeriod(selected: string, view: AgendaView) {
 }
 
 // Align local clock times across dates, even in weeks with a DST change.
-export function bookingTimeline(
-  rows: CalendarEntry[],
+export function bookingTimeline<T extends CalendarEntry>(
+  rows: T[],
   first: string,
   count = 7,
 ) {

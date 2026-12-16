@@ -11,7 +11,8 @@ import {
 } from './calendar-bookings';
 import { BookingTravel } from './BookingTravel';
 import { BookingPanel, type BookingActions } from './BookingPanel';
-import { Status, ownerStatus } from './BookingPresentation';
+import { useBookingStatuses } from './useBookingStatuses';
+import { Status } from './BookingPresentation';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 
 export function useCalendarBookings(path: string, revision: number) {
@@ -55,8 +56,10 @@ export function BookingAgenda({
   path,
   revision,
   home,
+  delegated,
   ...actions
 }: {
+  delegated: boolean;
   path: string;
   revision: number;
   home: import('@/domain').EventLocation;
@@ -89,6 +92,11 @@ export function BookingAgenda({
   }, [selected, today, view, loaded]);
 
   const entries = days.flatMap((day) => day.items);
+  const displayStatus = useBookingStatuses(
+    entries.map((entry) => entry.booking),
+    revision,
+    delegated,
+  );
   const current = entries.some((item) => item.id === active)
     ? rows?.find((row) => row.id === active)
     : undefined;
@@ -228,14 +236,14 @@ export function BookingAgenda({
                           ', ' +
                           row.time +
                           ', ' +
-                          ownerStatus[row.status]
+                          displayStatus(row.booking)
                         }
                         title={
                           row.name +
                           ' · ' +
                           row.interval +
                           ' · ' +
-                          ownerStatus[row.status]
+                          displayStatus(row.booking)
                         }
                         aria-pressed={active === row.id}
                         onClick={(event) => {
@@ -276,7 +284,7 @@ export function BookingAgenda({
                             <strong>{row.name}</strong>
                             <small>{row.interval}</small>
                           </span>
-                          <Status value={row.status} />
+                          <Status value={displayStatus(row.booking)} />
                         </span>
                       </button>
                     ))}
@@ -287,6 +295,7 @@ export function BookingAgenda({
             {current && (
               <BookingPanel
                 key={current.id}
+                displayStatus={displayStatus(current.booking)}
                 booking={current.booking}
                 travel={
                   <BookingTravel

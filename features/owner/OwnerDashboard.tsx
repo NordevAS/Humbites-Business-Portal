@@ -84,7 +84,16 @@ import {
   canRelease,
 } from '@/lib/booking/payment-state';
 import './owner-dashboard.css';
-import { inboxTabs, bookingTab, type InboxTab } from '../../lib/booking/inbox';
+import {
+  inboxTabs,
+  inboxLabel,
+  bookingTab,
+  paymentPage,
+  type InboxTab,
+} from '@/lib/booking/inbox';
+import { ownerStatus } from '@/lib/booking/owner-status';
+import { paymentIds, loadPayments } from '@/lib/booking/owner-payments';
+import { useBookingStatuses } from './useBookingStatuses';
 import { DateTile, Status } from './BookingPresentation';
 
 import {
@@ -302,7 +311,7 @@ function Dashboard({
   const hasUnsavedEditorChanges = dirty || locationDirty;
   const anyEditorBusy = editorBusy || locationBusy;
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState<InboxTab>('PENDING');
+  const [status, setStatus] = useState<InboxTab>('Ubesvart');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [totalPages, setTotalPages] = useState(1);
@@ -310,6 +319,9 @@ function Dashboard({
   // Separate generations prevent stale truck/filter responses from replacing current data.
   const coreSequence = useRef(0);
   const inboxSequence = useRef(0);
+  const inboxRequest = useRef<AbortController | null>(null);
+  const linkedBooking = useRef<string | null>(null);
+  const [hasUnrefunded, setHasUnrefunded] = useState<boolean>();
   const inboxHandle = useRef<InboxHandle>(null);
   const [statisticsRevision, setStatisticsRevision] = useState(0);
   const [calendarRevision, setCalendarRevision] = useState(0);
@@ -363,21 +375,83 @@ function Dashboard({
   const loadInbox = useCallback(async () => {
     if (!base) return;
     const sequence = ++inboxSequence.current;
-    const result = await api<{
-      data: BookingRecord[];
-      pagination?: { totalPages: number; total: number };
-    }>(
-      `${base}/bookings?page=${page}&limit=10&status=${status}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
-    );
+    inboxRequest.current?.abort();
+    const controller = new AbortController();
+    inboxRequest.current = controller;
+    const { signal } = controller;
+    const group = inboxTabs[status];
+    const split = group === 'UPCOMING' || group === 'CANCELLED';
+    const fetchPage = (number: number) =>
+      api<{
+        data: BookingRecord[];
+        pagination?: { totalPages: number; total: number };
+      }>(
+        `${base}/bookings?page=${number}&limit=${split ? 100 : 10}&status=${group}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
+        { signal },
+      );
+    let result = await fetchPage(split ? 1 : page);
+    if (split) {
+      const rows = result.data.slice();
+      for (let n = 2; n <= (result.pagination?.totalPages ?? 1); n++) {
+        if (signal.aborted) return;
+        rows.push(...(await fetchPage(n)).data);
+      }
+      const payments = await loadPayments(
+        delegated ? [] : paymentIds(rows, Date.now()),
+        signal,
+      );
+      const enriched = rows.map((row) => ({
+        ...row,
+        paymentSummary: row.paymentSummary ?? payments.get(row.id) ?? null,
+      }));
+      if (signal.aborted) return;
+      if (linkedBooking.current === query) {
+        const linked = enriched.find((row) => row.id === query);
+        linkedBooking.current = null;
+        if (linked) {
+          const actual = ownerStatus(linked, linked.paymentSummary);
+          if (actual !== status) {
+            setStatus(actual);
+            return;
+          }
+        }
+      }
+      const filtered = paymentPage(enriched, status, page);
+      result = filtered;
+      if (group === 'CANCELLED' && !query)
+        setHasUnrefunded(
+          enriched.some(
+            (row) => ownerStatus(row, row.paymentSummary) === 'Avlyst',
+          ),
+        );
+      if (page > filtered.pagination.totalPages)
+        setPage(filtered.pagination.totalPages);
+    }
     if (sequence !== inboxSequence.current) return;
     setBookings(result.data);
     setTotalPages(result.pagination?.totalPages ?? 1);
     setTotal(result.pagination?.total ?? result.data.length);
-  }, [base, page, status, query]);
+  }, [base, page, status, query, delegated, setPage, setStatus]);
+  const reloadCompleted = useCallback(() => {
+    void loadInbox().catch((error) => setInboxError(errorMessage(error)));
+  }, [loadInbox]);
+  const displayStatus = useBookingStatuses(
+    tab === 'inbox'
+      ? bookings
+      : tab === 'overview' && overview
+        ? [...overview.recent, ...overview.upcoming]
+        : [],
+    calendarRevision,
+    delegated,
+    tab === 'inbox' && inboxTabs[status] === 'UPCOMING'
+      ? reloadCompleted
+      : undefined,
+  );
   useEffect(() => {
     setPayment(null);
     setError('');
     setOverview(null);
+    setHasUnrefunded(undefined);
     setSettings(null);
     if (!base) return;
     let alive = true;
@@ -396,7 +470,10 @@ function Dashboard({
     };
   }, [base, loadCore]);
   useEffect(() => {
-    if (!base) return;
+    if (!base || tab !== 'inbox') {
+      setInboxLoading(false);
+      return;
+    }
     let alive = true;
     setInboxLoading(true);
     setInboxError('');
@@ -410,9 +487,10 @@ function Dashboard({
       });
     return () => {
       alive = false;
+      inboxRequest.current?.abort();
       inboxSequence.current++;
     };
-  }, [base, loadInbox]);
+  }, [base, loadInbox, tab]);
   useEffect(() => {
     if (payment) paymentHeading.current?.focus();
   }, [payment]);
@@ -421,8 +499,9 @@ function Dashboard({
       setMessageRefresh((value) => value + 1);
       return;
     }
+    setCalendarRevision((value) => value + 1);
     if (tab === 'statistics') setStatisticsRevision((value) => value + 1);
-    await Promise.all([loadCore(), loadInbox()]);
+    await Promise.all([loadCore(), tab === 'inbox' && loadInbox()]);
     setInboxError('');
   }
   // The ref blocks double clicks before React renders the disabled button state.
@@ -484,8 +563,9 @@ function Dashboard({
       setNotice('');
     });
   }
-  function showInbox(nextStatus: InboxTab = 'PENDING') {
+  function showInbox(nextStatus: InboxTab = 'Ubesvart') {
     if (busy) return;
+    linkedBooking.current = null;
     setStatus(nextStatus);
     setPage(1);
     setQuery('');
@@ -690,7 +770,7 @@ function Dashboard({
     if (!approved) return;
     await action(async () => {
       await post(`${base}/bookings/${booking.id}/${decision}`, {});
-      setCalendarRevision((value) => value + 1);
+      if (decision === 'cancel') setHasUnrefunded(undefined);
       await refresh();
       setNotice('Forespørselen er oppdatert.');
     });
@@ -747,6 +827,7 @@ function Dashboard({
         { 'Idempotency-Key': paymentKeys.current[key] },
       );
       setPayment({ ...current, value: result.data });
+      await refresh();
       setNotice('Betalingsstatus er oppdatert fra betalingsleverandøren.');
     });
   }
@@ -1518,7 +1599,7 @@ function Dashboard({
                           className="button"
                           onClick={() =>
                             overview.counts.PENDING > 0
-                              ? showInbox('PENDING')
+                              ? showInbox('Ubesvart')
                               : changeTab('hours')
                           }
                         >
@@ -1537,9 +1618,9 @@ function Dashboard({
                       </div>
                     </div>
                     <div className="owner-metrics">
-                      <button onClick={() => showInbox('PENDING')}>
+                      <button onClick={() => showInbox('Ubesvart')}>
                         <span>
-                          <Clock3 size={19} /> Venter på svar
+                          <Clock3 size={19} /> Ubesvart
                         </span>
                         <strong>{overview.counts.PENDING}</strong>
                         <small>
@@ -1547,7 +1628,15 @@ function Dashboard({
                           <ArrowUpRight size={16} />
                         </small>
                       </button>
-                      <button onClick={() => showInbox('UPCOMING')}>
+                      <button
+                        onClick={() =>
+                          showInbox(
+                            overview.upcoming.length
+                              ? displayStatus(overview.upcoming[0])
+                              : 'Fullført',
+                          )
+                        }
+                      >
                         <span>
                           <Check size={19} /> Godkjente bookinger
                         </span>
@@ -1601,7 +1690,8 @@ function Dashboard({
                               className="owner-upcoming-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox('UPCOMING');
+                                showInbox(displayStatus(booking));
+                                linkedBooking.current = booking.id;
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1648,7 +1738,8 @@ function Dashboard({
                               className="owner-recent-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox(bookingTab(booking));
+                                showInbox(displayStatus(booking));
+                                linkedBooking.current = booking.id;
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1660,7 +1751,7 @@ function Dashboard({
                                   {formatNok(booking.quote.totalMinor)}
                                 </small>
                               </span>
-                              <Status value={booking.status} />
+                              <Status value={displayStatus(booking)} />
                             </button>
                           ))
                         ) : (
@@ -1720,19 +1811,27 @@ function Dashboard({
                       role="group"
                       aria-label="Forespørsler"
                     >
-                      {(Object.keys(inboxTabs) as InboxTab[]).map((key) => (
-                        <button
-                          key={key}
-                          disabled={busy}
-                          aria-pressed={status === key}
-                          onClick={() => {
-                            setStatus(key);
-                            setPage(1);
-                          }}
-                        >
-                          {inboxTabs[key]}
-                        </button>
-                      ))}
+                      {(Object.keys(inboxTabs) as InboxTab[])
+                        .filter(
+                          (key) =>
+                            key !== 'Avlyst' ||
+                            status === key ||
+                            (overview?.counts.CANCELLED &&
+                              hasUnrefunded !== false),
+                        )
+                        .map((key) => (
+                          <button
+                            key={key}
+                            disabled={busy}
+                            aria-pressed={status === key}
+                            onClick={() => {
+                              setStatus(key);
+                              setPage(1);
+                            }}
+                          >
+                            {inboxLabel(key)}
+                          </button>
+                        ))}
                     </div>
                     <div className="owner-inbox-tools">
                       <form
@@ -1823,7 +1922,7 @@ function Dashboard({
                               <summary className="owner-booking-header">
                                 <span className="owner-request-info">
                                   <strong>{booking.contact.name}</strong>
-                                  <Status value={booking.status} />
+                                  <Status value={displayStatus(booking)} />
                                   <span>
                                     {dateLabel(booking.event.date)} · kl.{' '}
                                     {booking.event.startTime} ·{' '}
@@ -2023,6 +2122,7 @@ function Dashboard({
                 )}
                 {tab === 'calendar' && (
                   <BookingAgenda
+                    delegated={delegated}
                     key={base + '/bookings'}
                     path={base + '/bookings'}
                     revision={calendarRevision}

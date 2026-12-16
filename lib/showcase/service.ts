@@ -330,6 +330,18 @@ export async function transitionShowcaseBooking(
     return bookingDTO(booking);
   });
 }
+function ownerBooking(state: SandboxState, booking: StoredBooking) {
+  const payment = state.payments[booking.id];
+  const paymentSummary = payment
+    ? {
+        amountMinor: payment.amountMinor,
+        capturedMinor: payment.capturedMinor,
+        refundedMinor: payment.refundedMinor,
+      }
+    : null;
+  return { ...bookingDTO(booking), paymentSummary };
+}
+
 export function ownerPage(
   state: SandboxState,
   truckId: string,
@@ -362,7 +374,9 @@ export function ownerPage(
         b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
     );
   return {
-    data: list.slice((page - 1) * limit, page * limit).map(bookingDTO),
+    data: list
+      .slice((page - 1) * limit, page * limit)
+      .map((booking) => ownerBooking(state, booking)),
     pagination: {
       page,
       limit,
@@ -404,14 +418,14 @@ export function ownerOverview(
       )
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
       .slice(0, 5)
-      .map(bookingDTO),
+      .map((booking) => ownerBooking(state, booking)),
     recent: [...records]
       .sort(
         (a, b) =>
           b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id),
       )
       .slice(0, 5)
-      .map(bookingDTO),
+      .map((booking) => ownerBooking(state, booking)),
   };
 }
 export async function setSettings(
