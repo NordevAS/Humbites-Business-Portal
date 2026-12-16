@@ -311,10 +311,6 @@
   min-height: 230px;
   color: var(--owner-muted);
 }
-.owner-loading-mark {
-  font-size: 38px;
-  color: var(--owner-primary-text);
-}
 .owner-shell .owner-welcome {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

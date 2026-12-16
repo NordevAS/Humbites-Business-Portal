@@ -1,0 +1,37 @@
+.truckBody {
+  animation: bounce 420ms ease-in-out infinite alternate;
+}
+
+.wheel {
+  animation: spin 450ms linear infinite;
+}
+
+.road {
+  animation: drive 180ms linear infinite;
+}
+
+@keyframes drive {
+  to {
+    stroke-dashoffset: 40;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bounce {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .truckBody,
+  .wheel,
+  .road {
+    animation: none;
+  }
+}

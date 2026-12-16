@@ -1,4 +1,5 @@
 'use client';
+import { useTruckLoader } from './TruckLoader';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -318,7 +319,8 @@ function Dashboard({
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [coreLoading, setLoading] = useState(false);
-  const loading = coreLoading || (!!business && !hasFleet && !error);
+  const loading =
+    (!!truck && coreLoading) || (!!business && !hasFleet && !error);
   const [inboxLoading, setInboxLoading] = useState(false);
   const [inboxError, setInboxError] = useState('');
   const [notice, setNotice] = useState('');
@@ -913,12 +915,18 @@ function Dashboard({
       )}
     </>
   );
-  if (checking)
+  const loader = useTruckLoader(
+    checking || loading,
+    checking || !business
+      ? translate('Gjør klart eierverktøyet …')
+      : truck
+        ? translate('Henter truckens opplysninger …')
+        : translate('Henter matvogner …'),
+  );
+  if (checking || (loader && !business))
     return (
       <main id="main" className="owner-portal business-home">
-        <div className="owner-loading" role="status">
-          {translate('Gjør klart eierverktøyet …')}
-        </div>
+        {loader}
       </main>
     );
   if (!user)
@@ -1371,10 +1379,8 @@ function Dashboard({
           </div>
           {approvalNotice}
           {notices}
-          {loading ? (
-            <p role="status">{translate('Henter matvogner …')}</p>
-          ) : (
-            !error && (
+          {loader ??
+            (!error && (
               <>
                 {route.truck && (
                   <p role="alert">
@@ -1439,9 +1445,8 @@ function Dashboard({
                   user={user}
                 />
               </>
-            )
-          )}
-          {!delegated && !loading && (
+            ))}
+          {!delegated && !loader && (
             <footer className="business-delete">
               <button
                 data-tone="danger"
@@ -1670,15 +1675,8 @@ function Dashboard({
         {notices}
 
         {base && (
-          <div className="owner-content" aria-busy={loading}>
-            {loading ? (
-              <div className="owner-loading" role="status">
-                <span className="owner-loading-mark" aria-hidden="true">
-                  ✳
-                </span>
-                {translate('Henter truckens opplysninger …')}
-              </div>
-            ) : (
+          <div className="owner-content" aria-busy={!!loader}>
+            {loader ?? (
               <>
                 {tab === 'overview' && overview && (
                   <>
