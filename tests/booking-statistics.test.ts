@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
   bookingStatistics,
   loadStatistics,
-  estimateProfit,
   periods,
 } from '../features/owner/booking-statistics';
 
@@ -41,7 +40,7 @@ const sample = {
   status: 'ACCEPTED' as const,
   createdAt: '2026-01-01T00:00Z',
   endsAt: '2026-03-30T09:00Z',
-  amount: 15000,
+  payouts: [{ paidAt: '2026-03-30T09:30Z', amountMinor: 15000 }],
   guests: 4,
   dishes: [dish, dish],
 };
@@ -60,7 +59,7 @@ test('separates creation and completion and excludes cancellations and future jo
   assert.equal(stats.counts.ACCEPTED, 0);
   assert.equal(stats.completed, 1);
   assert.equal(stats.guests, 4);
-  assert.equal(stats.amount, 15000);
+  assert.equal(stats.paidMinor, 15000);
   assert.equal(
     stats.trend.reduce((sum, p) => sum + p.value, 0),
     150,
@@ -68,11 +67,40 @@ test('separates creation and completion and excludes cancellations and future jo
   assert.deepEqual(stats.dishes, [{ name: 'Taco', count: 1 }]);
 });
 
-test('profit requires a cost and supports losses and Norwegian decimals', () => {
-  assert.equal(estimateProfit(15000, ''), null);
-  assert.equal(estimateProfit(15000, '-1'), null);
-  assert.equal(estimateProfit(15000, '200,50'), -5050);
-  assert.equal(estimateProfit(15000, '0'), 15000);
+test('groups by settlement time and excludes future payments', () => {
+  const result = bookingStatistics(
+    [
+      {
+        ...sample,
+        endsAt: '2026-02-20T10:00Z',
+        payouts: [
+          ...sample.payouts,
+          { paidAt: '2026-03-30T11:00Z', amountMinor: 5000 },
+          { paidAt: '2026-03-29T21:59Z', amountMinor: 1000 },
+        ],
+      },
+    ],
+    1,
+    new Date('2026-03-30T10:00Z'),
+  );
+  assert.equal(result.completed, 0);
+  assert.equal(result.paidMinor, 15000);
+  assert.equal(result.trend.find((p) => p.label === '11:00')?.value, 150);
+});
+
+test('missing settlement data differs from confirmed zero payouts', () => {
+  const now = new Date('2026-04-01T00:00Z');
+  const missing = bookingStatistics(
+    [sample, { ...sample, payouts: undefined }],
+    30,
+    now,
+  );
+  assert.equal(missing.paidMinor, null);
+  assert.deepEqual(missing.trend, []);
+  assert.equal(
+    bookingStatistics([{ ...sample, payouts: [] }], 30, now).paidMinor,
+    0,
+  );
 });
 
 test('loads all statuses once across pages without demo rows or base fees', async (t) => {

@@ -14,7 +14,6 @@ import { errorMessage } from '@/lib/booking/client';
 import {
   loadStatistics,
   bookingStatistics,
-  estimateProfit,
   periods,
 } from './booking-statistics';
 import styles from './BookingStatistics.module.css';
@@ -63,13 +62,13 @@ function Dashboard({
   entries: Awaited<ReturnType<typeof loadStatistics>>;
 }) {
   const [days, setDays] = useState(30);
-  const [cost, setCost] = useState('');
+
   const stats = useMemo(
     () => bookingStatistics(entries, days),
     [entries, days],
   );
-  const { amount, completed, guests, counts, trend, dishes } = stats;
-  const profit = estimateProfit(amount, cost);
+  const { paidMinor, completed, guests, counts, trend, dishes } = stats;
+
   const parts = [
     ['Godkjent', counts.ACCEPTED, '#46755e'],
     ['Venter på svar', counts.PENDING, '#e4ac46'],
@@ -89,36 +88,92 @@ function Dashboard({
     : '';
   return (
     <div className={styles.dashboard}>
-      <div className={styles.filters} role="group" aria-label="Periode">
-        {periods.map((p) => (
-          <button
-            key={p.days}
-            aria-pressed={days === p.days}
-            onClick={() => {
-              setDays(p.days);
-              setCost('');
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-      <small>
-        {days === 0
-          ? 'Hele historikken'
-          : days === 1
-            ? 'I dag'
-            : 'Siste ' + days + ' dager, inkludert i dag'}{' '}
-        · Norsk tid
-      </small>
+      <section className={styles.earnings}>
+        <div className={styles.header}>
+          <div>
+            <h2>Estimert fortjeneste</h2>
+            <strong>{paidMinor === null ? '–' : formatNok(paidMinor)}</strong>
+          </div>
+          <div className={styles.filters} role="group" aria-label="Periode">
+            {periods.map((p) => (
+              <button
+                key={p.days}
+                aria-pressed={days === p.days}
+                onClick={() => {
+                  setDays(p.days);
+                }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <small>
+          Utbetalt til bedriften for fullførte oppdrag ·{' '}
+          {days === 0
+            ? 'Hele historikken'
+            : days === 1
+              ? 'I dag'
+              : 'Siste ' + days + ' dager, inkludert i dag'}{' '}
+          · Norsk tid
+        </small>
+
+        {paidMinor === null ? (
+          <p>Utbetalingshistorikk er ikke tilgjengelig for denne trucken.</p>
+        ) : paidMinor === 0 ? (
+          <p>Ingen utbetalinger i perioden.</p>
+        ) : (
+          <ResponsiveContainer width="100%" height={275}>
+            <AreaChart data={trend} margin={{ right: 18, top: 12 }}>
+              <defs>
+                <linearGradient id="payoutShade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#46755e" stopOpacity={0.24} />
+                  <stop offset="100%" stopColor="#46755e" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid vertical={false} stroke="#e5ede8" />
+              <XAxis
+                dataKey="label"
+                tickLine={false}
+                axisLine={false}
+                fontSize={12}
+                minTickGap={18}
+              />
+              <YAxis
+                width={55}
+                tickLine={false}
+                axisLine={false}
+                fontSize={12}
+                tickFormatter={(n) =>
+                  n.toLocaleString('nb-NO', { notation: 'compact' })
+                }
+              />
+              <Tooltip
+                cursor={{ stroke: 'var(--owner-highlight)', strokeWidth: 24 }}
+                formatter={(v) => formatNok(Math.round(Number(v) * 100))}
+              />
+              <Area
+                type="linear"
+                dataKey="value"
+                name="Utbetalt"
+                stroke="#46755e"
+                fill="url(#payoutShade)"
+                strokeWidth={2.5}
+                dot={trend.length === 1}
+                isAnimationActive={false}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
+      </section>{' '}
       <div className={styles.metrics}>
         {[
-          ['Bookingverdi', formatNok(amount)],
+          ['Forespørsler', total],
           ['Gjennomført', completed],
           ['Gjester', guests],
           [
-            'Snitt per oppdrag',
-            completed ? formatNok(Math.round(amount / completed)) : '–',
+            'Gjester per oppdrag',
+            completed ? Math.round(guests / completed) : '–',
           ],
         ].map(([label, value]) => (
           <div key={label}>
@@ -129,73 +184,10 @@ function Dashboard({
       </div>
       <small>
         Gjennomførte oppdrag er godkjente bookinger med planlagt sluttid i
-        perioden som har passert. Beløpene er basert på tilbud, ikke bekreftede
-        betalinger.
+        perioden som har passert.
       </small>
       <div className={styles.grid}>
-        <section>
-          <h2>Bookingverdi i kroner</h2>
-          {completed ? (
-            <ResponsiveContainer width="100%" height={220}>
-              <AreaChart data={trend} margin={{ right: 18, top: 12 }}>
-                <CartesianGrid vertical={false} stroke="#e5ede8" />
-                <XAxis
-                  dataKey="label"
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={12}
-                  minTickGap={18}
-                />
-                <YAxis
-                  width={55}
-                  tickLine={false}
-                  axisLine={false}
-                  fontSize={12}
-                  tickFormatter={(n) =>
-                    n.toLocaleString('nb-NO', { notation: 'compact' })
-                  }
-                />
-                <Tooltip
-                  formatter={(v) => formatNok(Math.round(Number(v) * 100))}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="value"
-                  name="Bookingverdi"
-                  stroke="#46755e"
-                  fill="#e5ede8"
-                  strokeWidth={2.5}
-                  dot={trend.length === 1}
-                  isAnimationActive={false}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          ) : (
-            <p>Ingen gjennomførte oppdrag i perioden.</p>
-          )}
-        </section>
-        <section>
-          <h2>Estimert fortjeneste</h2>
-          <label>
-            Samlede kostnader (kr)
-            <input
-              inputMode="decimal"
-              placeholder="Oppgi beløp"
-              value={cost}
-              onChange={(e) => setCost(e.target.value)}
-            />
-          </label>
-          <strong aria-live="polite">
-            {profit === null
-              ? '–'
-              : (profit < 0 ? '−' : '') + formatNok(Math.abs(profit))}
-          </strong>
-          <small>
-            {cost && profit === null
-              ? 'Skriv et positivt beløp eller 0 med maks to desimaler.'
-              : 'Bookingverdi minus kostnadene du oppgir. Beløpet lagres ikke og nullstilles ved periodebytte.'}
-          </small>
-        </section>
+        {' '}
         <section>
           <h2>Forespørsler</h2>
           <small>Dagens status for forespørsler opprettet i perioden.</small>

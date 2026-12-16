@@ -11,7 +11,7 @@ export const periods = [
 ] as const;
 
 type Entry = Pick<BookingRecord, 'status' | 'createdAt' | 'endsAt'> & {
-  amount: number;
+  payouts?: BookingRecord['payouts'];
   guests: number;
   dishes: { itemId: string; name: string }[];
 };
@@ -25,7 +25,9 @@ export function bookingStatistics(
   const first = days ? addCalendarDays(today, 1 - days) : '';
   const counts = { ACCEPTED: 0, CANCELLED: 0, PENDING: 0, DECLINED: 0 };
   const dishes = new Map<string, { name: string; count: number }>();
-  const completed = [];
+  const payments = [];
+  let available = entries.some((entry) => Array.isArray(entry.payouts));
+  let completed = 0;
   let amount = 0,
     guests = 0;
   for (const entry of entries) {
@@ -33,10 +35,22 @@ export function bookingStatistics(
     if (created >= first && created <= today) counts[entry.status]++;
     const end = new Date(entry.endsAt);
     if (entry.status !== 'ACCEPTED' || !(end <= now)) continue;
-    const { date, minute } = osloTime(end);
-    if (date < first) continue;
-    completed.push({ date, minute, amount: entry.amount });
-    amount += entry.amount;
+    if (!entry.payouts) available = false;
+    for (const payout of entry.payouts ?? []) {
+      const paid = new Date(payout.paidAt);
+      if (
+        !(paid <= now) ||
+        !Number.isSafeInteger(payout.amountMinor) ||
+        payout.amountMinor < 0
+      )
+        continue;
+      const { date, minute } = osloTime(paid);
+      if (date < first) continue;
+      payments.push({ date, minute, amount: payout.amountMinor });
+      amount += payout.amountMinor;
+    }
+    if (osloTime(end).date < first) continue;
+    completed++;
     guests += entry.guests;
     const unique = new Map(entry.dishes.map((d) => [d.itemId, d.name]));
     for (const [id, name] of unique) {
@@ -45,7 +59,7 @@ export function bookingStatistics(
   }
   const start =
     first ||
-    completed.reduce((min, row) => (row.date < min ? row.date : min), today);
+    payments.reduce((min, row) => (row.date < min ? row.date : min), today);
   const monthly = days === 365 || !days;
   const buckets = new Map<string, number>();
   if (days === 1) {
@@ -62,7 +76,7 @@ export function bookingStatistics(
     for (let day = start; day <= today; day = addCalendarDays(day, 1))
       buckets.set(day, 0);
   }
-  for (const row of completed) {
+  for (const row of payments) {
     const key =
       days === 1
         ? String(Math.floor(row.minute / 60)).padStart(2, '0') + ':00'
@@ -77,20 +91,14 @@ export function bookingStatistics(
   }));
   return {
     counts,
-    amount,
+    paidMinor: available ? amount : null,
     guests,
-    completed: completed.length,
-    trend,
+    completed,
+    trend: available ? trend : [],
     dishes: [...dishes.values()]
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'nb'))
       .slice(0, 5),
   };
-}
-
-export function estimateProfit(amount: number, cost: string) {
-  if (!/^\d+(?:[.,]\d{1,2})?$/.test(cost.trim())) return null;
-  const minor = Math.round(Number(cost.replace(',', '.')) * 100);
-  return Number.isSafeInteger(minor) ? amount - minor : null;
 }
 
 export async function loadStatistics(base: string, signal: AbortSignal) {
@@ -100,13 +108,21 @@ export async function loadStatistics(base: string, signal: AbortSignal) {
       data: BookingRecord[];
       pagination?: { totalPages: number };
     }>(`${base}/bookings?limit=100&page=${page}`, { signal });
-    for (const { id, status, createdAt, endsAt, quote, event } of result.data) {
+    for (const {
+      id,
+      status,
+      createdAt,
+      endsAt,
+      quote,
+      event,
+      payouts,
+    } of result.data) {
       if (quote.isDemo) continue;
       entries.set(id, {
         status,
         createdAt,
         endsAt,
-        amount: quote.totalMinor,
+        payouts,
         guests: event.guestCount,
         dishes: quote.lines
           .filter((line) => line.itemId !== 'menu-base')
