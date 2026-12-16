@@ -178,7 +178,7 @@
 .owner-workspace {
   min-width: 0;
   padding: 0 clamp(60px, 5.2vw, 80px) 32px;
-  background: var(--hb-cream);
+  background: var(--owner-dashboard);
 }
 .owner-topbar {
   display: flex;
