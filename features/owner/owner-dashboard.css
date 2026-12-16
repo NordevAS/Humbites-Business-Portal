@@ -1644,8 +1644,11 @@ span.truck-badge {
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
-  color: var(--owner-muted);
+  color: var(--owner-primary);
   cursor: pointer;
+}
+.capacity-form .capacity-info-trigger svg {
+  stroke-width: 2.5;
 }
 .capacity-form .capacity-info-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   color: var(--owner-primary-text);
@@ -1663,19 +1666,23 @@ span.truck-badge {
   gap: 10px;
   width: min(320px, calc(100vw - 32px));
   padding: 18px;
-  border: 1px solid var(--owner-border);
+  border: 1px solid var(--owner-primary);
   border-radius: 14px;
-  background: var(--hb-surface);
+  background: var(--owner-highlight);
   color: var(--hb-ink);
   font-size: 15px;
   line-height: 1.5;
   box-shadow: 0 8px 30px var(--owner-shadow);
 }
+.capacity-info-panel > strong {
+  color: var(--owner-primary-text);
+}
 .capacity-info-example {
+  border-left: 3px solid var(--owner-primary);
   padding: 10px 12px;
   border-radius: 8px;
-  background: var(--owner-highlight);
-  color: var(--owner-primary-text);
+  background: var(--hb-surface);
+  color: var(--hb-ink);
 }
 .capacity-form .field > :is(input, textarea, button, .capacity-tags) {
   width: 100%;
