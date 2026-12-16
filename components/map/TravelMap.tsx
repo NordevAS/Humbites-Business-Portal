@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type mapboxgl from 'mapbox-gl';
@@ -58,10 +59,10 @@ const openStreetMapStyle = {
     },
   ],
 };
-function createTruckLocationPin() {
+function createTruckLocationPin(label: string) {
   const element = document.createElement('div');
   element.className = styles.truckLocationPin;
-  element.setAttribute('aria-label', 'Truckens valgte posisjon');
+  element.setAttribute('aria-label', label);
   element.innerHTML = `<svg viewBox="0 0 48 60" aria-hidden="true" focusable="false"><path class="${styles.pinShape}" d="M24 1C11.3 1 1 11.3 1 24c0 16 23 34 23 34s23-18 23-34C47 11.3 36.7 1 24 1Z"/><g transform="translate(12 10) scale(1)" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v13H3zM15 10h4l3 4v4h-7M6 8h6v4H6"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></g></svg>`;
   return element;
 }
@@ -89,8 +90,10 @@ function journeyLabel(
     Extract<MatrixJourney, { status: 'ready' }>,
     'durationSeconds' | 'distanceMeters'
   >,
+  locale: string,
+  translate: (source: string) => string,
 ) {
-  const distance = new Intl.NumberFormat('nb-NO', {
+  const distance = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 1,
   }).format(journey.distanceMeters / 1000);
   const minutes = Math.round(journey.durationSeconds / 60);
@@ -99,8 +102,8 @@ function journeyLabel(
       ? 'under 1 min'
       : minutes < 60
         ? `${minutes} min`
-        : `${Math.floor(minutes / 60)} t ${minutes % 60} min`;
-  return `${distance} km · ca. ${time}`;
+        : `${Math.floor(minutes / 60)} ${translate('t')} ${minutes % 60} min`;
+  return `${distance} km · ${translate('ca.')} ${time}`;
 }
 
 export function TravelMap({
@@ -118,6 +121,7 @@ export function TravelMap({
   searchProvider = 'kartverket',
   onLocationLookupPending,
 }: TravelMapProps) {
+  const { translate, locale } = usePortalLanguage();
   const { showcase } = useDemo();
   const fieldId = useId();
   const [mapSelection] = useState(() =>
@@ -129,6 +133,10 @@ export function TravelMap({
     ),
   );
   const [reverseMessage, setReverseMessage] = useState('');
+  const distanceMessage =
+    /^Nærmeste adresse er (\d+) meter unna\. Ditt kartpunkt er beholdt\.$/.exec(
+      reverseMessage,
+    );
   const [locating, setLocating] = useState(false);
   const [lookupPending, setLookupPending] = useState(false);
   const pendingPoint = useRef<EventLocation['coordinates']>(undefined);
@@ -207,12 +215,12 @@ export function TravelMap({
     selectedLocationMarker.current?.remove();
     const element =
       reverseProvider === 'osm'
-        ? createTruckLocationPin()
+        ? createTruckLocationPin(translate('Truckens valgte posisjon'))
         : document.createElement('div');
     if (reverseProvider !== 'osm') {
       element.className = styles.eventMarker;
       element.textContent = '●';
-      element.setAttribute('aria-label', 'Stedets posisjon');
+      element.setAttribute('aria-label', translate('Stedets posisjon'));
     }
     selectedLocationMarker.current = new gl.Marker({
       element,
@@ -260,12 +268,15 @@ export function TravelMap({
     selectedLocationMarker.current?.remove();
     const element =
       reverseProvider === 'osm'
-        ? createTruckLocationPin()
+        ? createTruckLocationPin(translate('Truckens valgte posisjon'))
         : document.createElement('div');
     if (reverseProvider !== 'osm') {
       element.className = styles.eventMarker;
       element.textContent = '●';
-      element.setAttribute('aria-label', 'Ny posisjon som kontrolleres');
+      element.setAttribute(
+        'aria-label',
+        translate('Ny posisjon som kontrolleres'),
+      );
     }
     previewMarker.current = new gl.Marker({ element, anchor: 'bottom' })
       .setLngLat([point.longitude, point.latitude])
@@ -479,7 +490,12 @@ export function TravelMap({
         routeOrigin.latitude,
       ];
       markers.current.push(
-        new gl.Marker({ element: createTruckLocationPin(), anchor: 'bottom' })
+        new gl.Marker({
+          element: createTruckLocationPin(
+            translate('Truckens valgte posisjon'),
+          ),
+          anchor: 'bottom',
+        })
           .setLngLat(point)
           .addTo(instance),
       );
@@ -496,14 +512,17 @@ export function TravelMap({
       const element = document.createElement('div');
       element.className = styles.truckMarker;
       element.textContent = 'H';
-      element.setAttribute('aria-label', `${item.name}, registrert base`);
+      element.setAttribute(
+        'aria-label',
+        translate('{0}, registrert base', item.name),
+      );
       element.addEventListener('click', (event) => event.stopPropagation());
       markers.current.push(
         new gl.Marker({ element })
           .setLngLat(point)
           .setPopup(
             new gl.Popup({ offset: 20 }).setText(
-              `${item.name} · registrert base i ${item.city}`,
+              translate('{0} · registrert base i {1}', item.name, item.city),
             ),
           )
           .addTo(instance),
@@ -550,6 +569,7 @@ export function TravelMap({
       });
   }, [
     catalogue,
+    translate,
     mapState,
     longitude,
     latitude,
@@ -748,7 +768,7 @@ export function TravelMap({
   return (
     <section
       className={`${styles.root} ${compact ? styles.compact : ''} ${separateSearch ? styles.separateSearch : ''}`}
-      aria-label="Sted og kjøreinformasjon"
+      aria-label={translate('Sted og kjøreinformasjon')}
     >
       {onLocationChange && showLocationSearch && (
         <div className={styles.searchArea}>
@@ -758,7 +778,7 @@ export function TravelMap({
             searchProvider={searchProvider}
             standalone={separateSearch}
             showPresets={!separateSearch}
-            label={separateSearch ? 'Søk etter adresse' : undefined}
+            label={separateSearch ? translate('Søk etter adresse') : undefined}
             onUseMyLocation={
               reverseProvider === 'osm' && !placementMode
                 ? useMyPosition
@@ -775,15 +795,15 @@ export function TravelMap({
         mapState === 'ready' && (
           <p role="status">
             {areaError || mapProvider !== 'mapbox'
-              ? 'Kunne ikke vise kjøretidssonen. Prøv igjen senere.'
-              : `Estimert kjøretid opptil ${serviceMinutes} min`}
+              ? translate('Kunne ikke vise kjøretidssonen. Prøv igjen senere.')
+              : translate('Estimert kjøretid opptil {0} min', serviceMinutes)}
           </p>
         )}
       <div className={styles.mapFrame}>
         <div
           ref={container}
           className={styles.map}
-          aria-label="Kart med startpunkt og arrangementssted"
+          aria-label={translate('Kart med startpunkt og arrangementssted')}
         />
         {mapState !== 'ready' && (
           <div className={styles.mapMessage}>
@@ -815,17 +835,21 @@ export function TravelMap({
             </svg>
             <strong>
               {mapState === 'loading'
-                ? 'Åpner kartet…'
+                ? translate('Åpner kartet…')
                 : mapState === 'unconfigured'
-                  ? 'Kartet mangler konfigurasjon'
-                  : 'Kartet kunne ikke lastes'}
+                  ? translate('Kartet mangler konfigurasjon')
+                  : translate('Kartet kunne ikke lastes')}
             </strong>
             <span>
               {mapState === 'loading'
-                ? 'Laster kartdata.'
+                ? translate('Laster kartdata.')
                 : mapState === 'unconfigured'
-                  ? 'Du kan fortsatt søke etter adressen, men kartvalg krever at karttjenesten konfigureres.'
-                  : 'Kontroller internettforbindelsen og prøv igjen. Du kan fortsatt søke etter en adresse.'}
+                  ? translate(
+                      'Du kan fortsatt søke etter adressen, men kartvalg krever at karttjenesten konfigureres.',
+                    )
+                  : translate(
+                      'Kontroller internettforbindelsen og prøv igjen. Du kan fortsatt søke etter en adresse.',
+                    )}
             </span>
           </div>
         )}
@@ -837,24 +861,29 @@ export function TravelMap({
           onClick={useMyPosition}
           disabled={locating || lookupPending}
         >
-          Bruk min nåværende posisjon
+          {translate('Bruk min nåværende posisjon')}
         </button>
       )}
       {reverseMessage && (
         <p role="status" className={styles.help}>
-          {reverseMessage}
+          {distanceMessage
+            ? translate(
+                'Nærmeste adresse er {0} meter unna. Ditt kartpunkt er beholdt.',
+                distanceMessage[1],
+              )
+            : translate(reverseMessage)}
         </p>
       )}
       {reverseProvider !== 'osm' && (
         <p className={styles.caption}>
           {mapProvider === 'openstreetmap' ? (
             <a href="https://www.openstreetmap.org/copyright">
-              © OpenStreetMap-bidragsytere
+              {translate('© OpenStreetMap-bidragsytere')}
             </a>
           ) : (
             <a href="https://www.mapbox.com/about/maps/">© Mapbox</a>
-          )}
-          {' · adresse © '}
+          )}{' '}
+          {translate('· adresse ©')}{' '}
           <a href="https://www.kartverket.no/api-og-data/eiendomsdata/brukarrettleiing-adresse-api">
             Kartverket
           </a>
@@ -863,16 +892,21 @@ export function TravelMap({
       {reverseProvider !== 'osm' && (
         <>
           <p id={`${fieldId}-map-help`} className={styles.caption}>
-            Zoom med musehjul eller styreflate, eller knip med to fingre. Bla
-            utenfor kartet for å rulle videre på siden.
+            {translate(
+              'Zoom med musehjul eller styreflate, eller knip med to fingre. Bla utenfor kartet for å rulle videre på siden.',
+            )}
           </p>
           {!routeOrigin && (
             <p className={styles.caption}>
               {showcase
-                ? 'Truckene og basene er eksempler. Kart, kjørerute og reisetid beregnes av Mapbox når tjenesten er tilgjengelig.'
-                : 'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.'}
+                ? translate(
+                    'Truckene og basene er eksempler. Kart, kjørerute og reisetid beregnes av Mapbox når tjenesten er tilgjengelig.',
+                  )
+                : translate(
+                    'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.',
+                  )}
               {mapState === 'ready' && onLocationChange
-                ? ' Du kan også velge sted i kartet.'
+                ? ' ' + translate('Du kan også velge sted i kartet.')
                 : ''}
             </p>
           )}
@@ -884,33 +918,37 @@ export function TravelMap({
           directions &&
           (directions.status === 'ready' && directions.metrics ? (
             <strong>
-              Estimert kjøretid · {journeyLabel(directions.metrics)}
+              {translate('Estimert kjøretid ·')}{' '}
+              {journeyLabel(directions.metrics, locale, translate)}
             </strong>
           ) : (
             <div className={styles.unavailable}>
               <span>
                 {directions.status === 'unreachable'
-                  ? 'Ingen kjørerute funnet'
-                  : 'Kjøretid er ikke tilgjengelig akkurat nå.'}
+                  ? translate('Ingen kjørerute funnet')
+                  : translate('Kjøretid er ikke tilgjengelig akkurat nå.')}
               </span>
               {directions.status === 'error' && (
                 <button
                   type="button"
                   onClick={() => setRetry((value) => value + 1)}
                 >
-                  Prøv igjen
+                  {translate('Prøv igjen')}
                 </button>
               )}
             </div>
           ))}
         {catalogue.length > 24 && (
           <p className={styles.help}>
-            Kjøring vises for de første 24 truckene. Åpne en truck for
-            detaljene.
+            {translate(
+              'Kjøring vises for de første 24 truckene. Åpne en truck for detaljene.',
+            )}
           </p>
         )}
         {calculating && (
-          <p className={styles.help}>Beregner kjøring til valgt sted…</p>
+          <p className={styles.help}>
+            {translate('Beregner kjøring til valgt sted…')}
+          </p>
         )}
         {matrix?.status === 'ready' && (
           <ul className={styles.journeys}>
@@ -922,8 +960,8 @@ export function TravelMap({
                 </span>
                 <strong>
                   {journey.status === 'ready'
-                    ? journeyLabel(journey)
-                    : 'Ingen kjørerute funnet'}
+                    ? journeyLabel(journey, locale, translate)
+                    : translate('Ingen kjørerute funnet')}
                 </strong>
               </li>
             ))}
@@ -932,22 +970,25 @@ export function TravelMap({
         {matrix && matrix.status !== 'ready' && (
           <div className={styles.unavailable}>
             <span>
-              Reisetid og kjøreavstand er ikke tilgjengelig akkurat nå.
+              {translate(
+                'Reisetid og kjøreavstand er ikke tilgjengelig akkurat nå.',
+              )}
             </span>
             {matrix.status === 'error' && (
               <button
                 type="button"
                 onClick={() => setRetry((value) => value + 1)}
               >
-                Prøv igjen
+                {translate('Prøv igjen')}
               </button>
             )}
           </div>
         )}
         {!calculating && !location?.coordinates && (
           <p className={styles.help}>
-            Velg et treff fra adressesøket, et punkt i kartet for å beregne
-            kjøring.
+            {translate(
+              'Velg et treff fra adressesøket, et punkt i kartet for å beregne kjøring.',
+            )}
           </p>
         )}
         {directions &&
@@ -955,13 +996,14 @@ export function TravelMap({
           directions.status !== 'unconfigured' &&
           matrix?.status === 'ready' && (
             <p className={styles.help}>
-              Vi kunne ikke tegne kjøreruten i kartet.
+              {translate('Vi kunne ikke tegne kjøreruten i kartet.')}
             </p>
           )}
         {matrix?.status === 'ready' && (
           <p className={styles.caption}>
-            Beregnet med Mapbox fra truckens eksempelbase. Kjøretiden er et
-            anslag. Fast leiepris, inkludert transport og rigg, endres ikke.
+            {translate(
+              'Beregnet med Mapbox fra truckens eksempelbase. Kjøretiden er et anslag. Fast leiepris, inkludert transport og rigg, endres ikke.',
+            )}
           </p>
         )}
       </div>

@@ -1,4 +1,8 @@
 'use client';
+import {
+  LanguagePicker,
+  usePortalLanguage,
+} from '@/features/owner/i18n/Language';
 
 import { useEffect, useRef, useState } from 'react';
 import { TravelMap } from '@/components/map/TravelMap';
@@ -9,7 +13,13 @@ import { saveTruckPhotos } from './truck-photos';
 import { detailsFromLocation } from './TruckLocationForm';
 import './truck-wizard.css';
 
-type Draft = { uuid: string; id: number; name: string; isDraft: boolean; city: string };
+type Draft = {
+  uuid: string;
+  id: number;
+  name: string;
+  isDraft: boolean;
+  city: string;
+};
 const labels = {
   address: 'Adresse',
   postalCode: 'Postnummer',
@@ -30,6 +40,7 @@ function PhotoSlot({
   index: number;
   onChange: (file?: File) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const preview = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!file || !preview.current) return;
@@ -37,7 +48,7 @@ function PhotoSlot({
     preview.current.src = url;
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  const label = main ? 'hovedbilde' : `bilde ${index}`;
+  const label = main ? 'hovedbilde' : translate('bilde {0}', index);
   return (
     <div
       className={main ? 'wizard-slot cover' : 'wizard-slot'}
@@ -51,7 +62,7 @@ function PhotoSlot({
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          aria-label={`Velg ${label}`}
+          aria-label={translate('Velg {0}', translate(label))}
           onChange={(e) => {
             const next = e.target.files?.[0];
             if (next) onChange(next);
@@ -59,22 +70,27 @@ function PhotoSlot({
           }}
         />
         {file ? (
-          <img alt={`Forhåndsvisning av ${label}`} ref={preview} />
+          <img
+            alt={translate('Forhåndsvisning av {0}', translate(label))}
+            ref={preview}
+          />
         ) : main ? (
           <>
-            <strong>Last opp hovedbilde</strong>
-            <span>Dra og slipp et bilde her, eller velg en fil.</span>
-            <b>Velg bilde · JPG, PNG eller WebP · maks 5 MiB</b>
+            <strong>{translate('Last opp hovedbilde')}</strong>
+            <span>
+              {translate('Dra og slipp et bilde her, eller velg en fil.')}
+            </span>
+            <b>{translate('Velg bilde · JPG, PNG eller WebP · maks 5 MiB')}</b>
           </>
         ) : (
-          '+ Legg til'
+          translate('+ Legg til')
         )}
       </label>
       {file && (
         <button
           data-tone="danger"
           type="button"
-          aria-label={`Fjern ${label}`}
+          aria-label={translate('Fjern {0}', translate(label))}
           onClick={() => onChange()}
         >
           ×
@@ -95,6 +111,7 @@ export function TruckWizard({
   onSaved: (truck: Draft, warning?: string) => void;
   onCancel: () => void;
 }) {
+  const { translate } = usePortalLanguage();
   const confirm = useConfirmation();
   const [step, setStep] = useState(0);
   const [name, setName] = useState('');
@@ -124,10 +141,12 @@ export function TruckWizard({
     if (
       (!name && !description && !location.label && !files.some(Boolean)) ||
       (await confirm({
-        title: 'Avbryt opprettelsen?',
-        message: 'Opplysningene og bildene du har valgt, blir ikke lagret.',
+        title: translate('Avbryt opprettelsen?'),
+        message: translate(
+          'Opplysningene og bildene du har valgt, blir ikke lagret.',
+        ),
         tone: 'danger',
-        confirmLabel: 'Avbryt opprettelsen',
+        confirmLabel: translate('Avbryt opprettelsen'),
       }))
     )
       onCancel();
@@ -156,10 +175,10 @@ export function TruckWizard({
       skip &&
       files.some(Boolean) &&
       !(await confirm({
-        title: 'Hopp over bildene?',
-        message: 'Matvognen lagres uten bildene du har valgt.',
+        title: translate('Hopp over bildene?'),
+        message: translate('Matvognen lagres uten bildene du har valgt.'),
         tone: 'warning',
-        confirmLabel: 'Lagre uten bilder',
+        confirmLabel: translate('Lagre uten bilder'),
       }))
     )
       return;
@@ -219,15 +238,29 @@ export function TruckWizard({
   }
   const actions = (
     <div className="wizard-actions">
-      {error && <div role="alert">{error}</div>}
-      <button data-tone="primary" className="primary" type="submit" disabled={busy || pending}>
+      {error && <div role="alert">{translate(error)}</div>}
+      <button
+        data-tone="primary"
+        className="primary"
+        type="submit"
+        disabled={busy || pending}
+      >
         {busy
-          ? 'Lagrer utkast …'
-          : ['Neste – Lokasjon', 'Neste – Bilder', 'Opprett som utkast'][step]}
+          ? translate('Lagrer utkast …')
+          : [
+              translate('Neste – Lokasjon'),
+              translate('Neste – Bilder'),
+              translate('Opprett som utkast'),
+            ][step]}
       </button>
       {step === 2 && (
-        <button data-tone="neutral" type="button" disabled={busy} onClick={() => void save(true)}>
-          Hopp over bilder
+        <button
+          data-tone="neutral"
+          type="button"
+          disabled={busy}
+          onClick={() => void save(true)}
+        >
+          {translate('Hopp over bilder')}
         </button>
       )}
       <button
@@ -236,20 +269,27 @@ export function TruckWizard({
         disabled={busy || pending}
         onClick={() => (step ? go(step - 1) : void cancel())}
       >
-        {['Avbryt', 'Tilbake', 'Tilbake til lokasjon'][step]}
+        {
+          [
+            translate('Avbryt'),
+            translate('Tilbake'),
+            translate('Tilbake til lokasjon'),
+          ][step]
+        }
       </button>
     </div>
   );
   return (
     <main id="main" className="owner-portal truck-wizard">
       <div className="wizard-inner">
+        <LanguagePicker />
         <button
           type="button"
           className="wizard-crumb"
           disabled={busy}
           onClick={() => void cancel()}
         >
-          {businessName} &nbsp;/&nbsp; Matvogner
+          {businessName} &nbsp;/&nbsp; {translate('Matvogner')}
         </button>
         <form
           onSubmit={next}
@@ -257,25 +297,26 @@ export function TruckWizard({
         >
           <section className="wizard-card">
             <b className="wizard-progress">
-              {step + 1} av 3 · {steps[step]}
+              {step + 1} {translate('av 3 ·')} {translate(steps[step])}
             </b>
             <h1 tabIndex={-1} ref={heading}>
               {
                 [
-                  'Om matvognen',
-                  'Hvor står matvognen?',
-                  'Vis frem matvognen din',
+                  translate('Om matvognen'),
+                  translate('Hvor står matvognen?'),
+                  translate('Vis frem matvognen din'),
                 ][step]
               }
             </h1>
             {step === 0 && (
               <>
                 <p>
-                  Gi matvognen et navn. Du kan publisere den når profilen er
-                  klar.
+                  {translate(
+                    'Gi matvognen et navn. Du kan publisere den når profilen er klar.',
+                  )}
                 </p>
                 <label>
-                  Navn på matvognen
+                  {translate('Navn på matvognen')}
                   <input
                     required
                     maxLength={100}
@@ -284,7 +325,7 @@ export function TruckWizard({
                   />
                 </label>
                 <label>
-                  Beskrivelse (valgfritt)
+                  {translate('Beskrivelse (valgfritt)')}
                   <textarea
                     rows={4}
                     maxLength={500}
@@ -296,15 +337,17 @@ export function TruckWizard({
             )}
             {step === 1 && (
               <p>
-                Velg plassering på kartet. Du kan oppdatere lokasjonen når
-                matvognen flytter seg.
+                {translate(
+                  'Velg plassering på kartet. Du kan oppdatere lokasjonen når matvognen flytter seg.',
+                )}
               </p>
             )}
             {step === 2 && (
               <>
                 <p>
-                  Legg til bilder som gjør det enklere for kunder å kjenne igjen
-                  matvognen.
+                  {translate(
+                    'Legg til bilder som gjør det enklere for kunder å kjenne igjen matvognen.',
+                  )}
                 </p>
                 <fieldset disabled={busy}>
                   <PhotoSlot
@@ -313,7 +356,7 @@ export function TruckWizard({
                     file={files[0]}
                     onChange={(file) => select(0, file)}
                   />
-                  <strong>Flere bilder (valgfritt)</strong>
+                  <strong>{translate('Flere bilder (valgfritt)')}</strong>
                   <div className="wizard-extras">
                     {[1, 2, 3].map((i) => (
                       <PhotoSlot
@@ -332,10 +375,11 @@ export function TruckWizard({
           </section>
           {step === 1 && (
             <section className="wizard-card wizard-map">
-              <h2>Matvognens lokasjon</h2>
+              <h2>{translate('Matvognens lokasjon')}</h2>
               <p>
-                Søk etter en adresse eller velg posisjon på kartet. Du kan endre
-                lokasjonen senere.
+                {translate(
+                  'Søk etter en adresse eller velg posisjon på kartet. Du kan endre lokasjonen senere.',
+                )}
               </p>
               <TravelMap
                 placementMode
@@ -352,16 +396,20 @@ export function TruckWizard({
               />
               {location.coordinates && (
                 <>
-                  <strong>Valgt posisjon: {location.label}</strong>
-                  <p>Flytt markøren for å justere plasseringen.</p>
+                  <strong>
+                    {translate('Valgt posisjon:')} {location.label}
+                  </strong>
+                  <p>
+                    {translate('Flytt markøren for å justere plasseringen.')}
+                  </p>
                   <details
                     open={Object.values(fields).some((value) => !value?.trim())}
                   >
-                    <summary>Kontroller adressefeltene</summary>
+                    <summary>{translate('Kontroller adressefeltene')}</summary>
                     {(Object.keys(labels) as (keyof typeof labels)[]).map(
                       (key) => (
                         <label key={key}>
-                          {labels[key]}
+                          {translate(labels[key])}
                           <input
                             value={fields[key] ?? ''}
                             onChange={(e) =>

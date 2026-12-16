@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { ArrowLeft, Building2, Check, ChevronDown, Truck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -25,6 +26,7 @@ export function OwnerContext({
   truck: Omit<Picker, 'label' | 'backLabel' | 'icon'>;
   disabled: boolean;
 }) {
+  const { translate } = usePortalLanguage();
   const [open, setOpen] = useState<string>();
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -80,7 +82,7 @@ export function OwnerContext({
             >
               <Icon size={18} aria-hidden="true" />
               <span>
-                <small>{label}</small>
+                <small>{translate(label)}</small>
                 {current?.label}
               </span>
               <ChevronDown size={16} aria-hidden="true" />
@@ -93,7 +95,7 @@ export function OwnerContext({
                   onClick={() => choose(back)}
                 >
                   <ArrowLeft size={16} aria-hidden="true" />
-                  {backLabel}
+                  {translate(backLabel)}
                 </button>
                 {choices.map((item, index) => (
                   <button

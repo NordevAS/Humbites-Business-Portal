@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 
 import { useEffect, useRef, useState } from 'react';
 import type { Coordinates, EventLocation } from '@/domain';
@@ -141,6 +142,7 @@ export function TruckLocationForm({
   onDirtyChange?: (dirty: boolean) => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const [location, setLocation] = useState(() => initialLocation(initial));
   const [fields, setFields] = useState(() => fieldsFor(initial));
   const savedLocation = useRef({
@@ -280,10 +282,10 @@ export function TruckLocationForm({
       className={`service-form service-card owner-settings-form ${styles.location}`}
       onSubmit={submit}
     >
-      <h2>Adresse og kartposisjon</h2>
+      <h2>{translate('Adresse og kartposisjon')}</h2>
       {error && (
         <div role="alert" className="service-banner error">
-          {error}
+          {translate(error)}
         </div>
       )}
       <TravelMap
@@ -301,7 +303,7 @@ export function TruckLocationForm({
         className={styles.address}
         aria-busy={resolvingLocation || fieldsUpdating}
       >
-        <strong>Valgt adresse</strong>
+        <strong>{translate('Valgt adresse')}</strong>
         <address>
           {[
             fields.address,
@@ -309,16 +311,16 @@ export function TruckLocationForm({
             fields.country,
           ]
             .filter(Boolean)
-            .join(', ') || 'Ingen adresse valgt'}
+            .join(', ') || translate('Ingen adresse valgt')}
         </address>
       </div>
       <div className={`service-actions ${styles.actions}`}>
         <span role="status">
           {resolvingLocation
-            ? 'Henter adresse fra kartet …'
+            ? translate('Henter adresse fra kartet …')
             : dirty
-              ? 'Ulagrede endringer'
-              : 'Ingen ulagrede endringer'}
+              ? translate('Ulagrede endringer')
+              : translate('Ingen ulagrede endringer')}
         </span>
         <button
           data-tone="danger"
@@ -330,7 +332,7 @@ export function TruckLocationForm({
             setError('');
           }}
         >
-          Forkast
+          {translate('Forkast')}
         </button>
         <button
           data-tone="primary"
@@ -338,10 +340,10 @@ export function TruckLocationForm({
           className="button button-primary"
         >
           {busy
-            ? 'Lagrer …'
+            ? translate('Lagrer …')
             : resolvingLocation
-              ? 'Henter adresse …'
-              : 'Lagre plassering'}
+              ? translate('Henter adresse …')
+              : translate('Lagre plassering')}
         </button>
       </div>
     </form>

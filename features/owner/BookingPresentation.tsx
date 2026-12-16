@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import type { OwnerStatus } from '@/lib/booking/owner-status';
 
 export const statusColors: Record<OwnerStatus, string> = {
@@ -11,6 +12,7 @@ export const statusColors: Record<OwnerStatus, string> = {
 };
 
 export function DateTile({ date }: { date: string }) {
+  const { translate, locale } = usePortalLanguage();
   const parsed = new Date(`${date}T12:00:00Z`);
   return (
     <span className="owner-date-tile">
@@ -19,8 +21,8 @@ export function DateTile({ date }: { date: string }) {
       </strong>
       <span>
         {Number.isNaN(parsed.getTime())
-          ? 'Dato'
-          : new Intl.DateTimeFormat('nb-NO', {
+          ? translate('Dato')
+          : new Intl.DateTimeFormat(locale, {
               month: 'short',
               timeZone: 'UTC',
             }).format(parsed)}
@@ -29,13 +31,14 @@ export function DateTile({ date }: { date: string }) {
   );
 }
 export function Status({ value }: { value: OwnerStatus }) {
+  const { translate } = usePortalLanguage();
   return (
     <span
       className="owner-status"
       style={{ '--status-color': statusColors[value] } as React.CSSProperties}
     >
       <span aria-hidden="true" />
-      {value}
+      {translate(value)}
     </span>
   );
 }

@@ -2161,3 +2161,26 @@ form.capacity-form {
     width: 100%;
   }
 }
+
+.owner-portal .portal-language {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.owner-entry-form > .portal-language {
+  display: flex;
+  margin: 0 0 16px auto;
+}
+.wizard-inner > .portal-language,
+.account-page > .portal-language {
+  float: right;
+}
+.business-home-header {
+  flex-wrap: wrap;
+  column-gap: 12px;
+}

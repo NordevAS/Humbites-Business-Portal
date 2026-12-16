@@ -1,4 +1,8 @@
 'use client';
+import {
+  LanguagePicker,
+  usePortalLanguage,
+} from '@/features/owner/i18n/Language';
 import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { publishTruck } from './publish-truck';
 import { OwnerContext } from './OwnerContext';
@@ -148,7 +152,8 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
   statistics: {
     title: 'Statistikk',
-    description: 'Følg bookingene, se hvilke retter som er populære og beregn fortjenesten.',
+    description:
+      'Følg bookingene, se hvilke retter som er populære og beregn fortjenesten.',
   },
   hours: {
     title: 'Åpningstider',
@@ -173,7 +178,17 @@ const tabTitles: Record<Tab, { title: string; description: string }> = {
   },
 };
 export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
+  const { language } = usePortalLanguage();
   const pathname = usePathname();
+  useEffect(() => {
+    const original = document.title;
+    document.documentElement.lang = language;
+    if (language === 'en') document.title = 'Business dashboard | Humbites';
+    return () => {
+      document.documentElement.lang = 'nb';
+      document.title = original;
+    };
+  }, [language, pathname]);
   const { user, checking } = useOwnerSession();
   const router = useRouter();
   const params = useSearchParams();
@@ -209,6 +224,7 @@ function Dashboard({
   appleEnabled: boolean;
   route: ReturnType<typeof ownerRoute>;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const confirm = useConfirmation();
   const router = useRouter();
   const { reloadCatalogue, catalogue } = useDemo();
@@ -263,8 +279,10 @@ function Dashboard({
   const pendingApproval = selectedBusiness?.approvedAt === null;
   const approvalNotice = pendingApproval && (
     <div className="business-approval" role="status">
-      <strong>Bedriften venter på godkjenning</strong>
-      Du kan legge til matvogner og gjøre klar menyen mens du venter.
+      <strong>{translate('Bedriften venter på godkjenning')}</strong>
+      {translate(
+        'Du kan legge til matvogner og gjøre klar menyen mens du venter.',
+      )}
     </div>
   );
   const business = selectedBusiness ? String(selectedBusiness.id) : '';
@@ -337,7 +355,8 @@ function Dashboard({
     business && truck ? `owner/businesses/${business}/trucks/${truck}` : '';
   const selectedTruck = catalogue.find((item) => item.id === truck);
   const truckName =
-    trucks.find((item) => String(item.id) === truck)?.name ?? 'Din foodtruck';
+    trucks.find((item) => String(item.id) === truck)?.name ??
+    translate('Din foodtruck');
   useEffect(() => {
     if (!business || hasFleet) return;
     let alive = true;
@@ -527,11 +546,12 @@ function Dashboard({
     if (
       hasUnsavedEditorChanges &&
       !(await confirm({
-        title: 'Forkaste endringene?',
-        message:
+        title: translate('Forkaste endringene?'),
+        message: translate(
           'Du har endringer som ikke er lagret. Bli her for å lagre, eller forkast dem og gå videre.',
+        ),
         tone: 'danger',
-        confirmLabel: 'Forkast og gå videre',
+        confirmLabel: translate('Forkast og gå videre'),
       }))
     )
       return;
@@ -631,7 +651,9 @@ function Dashboard({
     if (!base || !selectedBusiness || truckActionDisabled) return;
     const deleting = change === 'delete';
     const disabling = change === 'deactivate';
-    const verb = deleting ? 'Slett' : disabling ? 'Deaktiver' : 'Aktiver';
+    const verb = translate(
+      deleting ? 'Slett' : disabling ? 'Deaktiver' : 'Aktiver',
+    );
     const message = deleting
       ? 'Matvognen fjernes fra portalen og skjules for kundene med én gang. Den slettes permanent etter 30 dager. Bedriften og de andre matvognene beholdes.'
       : disabling
@@ -641,10 +663,10 @@ function Dashboard({
           : 'Matvognen blir synlig for kundene igjen. Innstillingene for forespørsler beholdes.';
     if (
       !(await confirm({
-        title: `${verb} «${truckName}»?`,
+        title: translate('{0} «{1}»?', verb, truckName),
         message,
         tone: deleting ? 'danger' : disabling ? 'warning' : 'success',
-        confirmLabel: `${verb} matvogn`,
+        confirmLabel: translate('{0} matvogn', verb),
       }))
     )
       return;
@@ -676,14 +698,17 @@ function Dashboard({
   async function deleteBusiness() {
     if (!selectedBusiness || busy || loading) return;
     const name =
-      selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften';
+      selectedBusiness.name ??
+      selectedBusiness.businessName ??
+      translate('bedriften');
     if (
       !(await confirm({
-        title: `Slette «${name}»?`,
-        message:
+        title: translate('Slette «{0}»?', name),
+        message: translate(
           'Alle matvognene deaktiveres med én gang. Bedriften og matvognene forsvinner fra portalen og slettes permanent etter 30 dager.',
+        ),
         tone: 'danger',
-        confirmLabel: 'Slett bedrift',
+        confirmLabel: translate('Slett bedrift'),
       }))
     )
       return;
@@ -727,7 +752,7 @@ function Dashboard({
         { ...data, approvedAt: data.approvedAt ?? null, foodtruckCount: 0 },
       ]);
       selectBusiness(data);
-      setNotice(`${data.name} er opprettet.`);
+      setNotice(translate('{0} er opprettet.', data.name));
     });
   }
   async function logout() {
@@ -761,11 +786,14 @@ function Dashboard({
         : {
             title:
               decision === 'accept'
-                ? 'Godkjenne denne forespørselen?'
-                : 'Avslå denne forespørselen?',
-            message: `${booking.contact.name} · ${dateLabel(booking.event.date)}.`,
+                ? translate('Godkjenne denne forespørselen?')
+                : translate('Avslå denne forespørselen?'),
+            message: `${booking.contact.name} · ${dateLabel(booking.event.date, locale)}.`,
             tone: decision === 'accept' ? 'success' : 'danger',
-            confirmLabel: decision === 'accept' ? 'Ja, godkjenn' : 'Ja, avslå',
+            confirmLabel:
+              decision === 'accept'
+                ? translate('Ja, godkjenn')
+                : translate('Ja, avslå'),
           },
     );
     if (!approved) return;
@@ -808,13 +836,16 @@ function Dashboard({
     if (
       busy ||
       !(await confirm({
-        title: 'Bekreft betalingshandling',
-        message: `${labels[kind]} for denne forespørselen.`,
+        title: translate('Bekreft betalingshandling'),
+        message: translate(
+          '{0} for denne forespørselen.',
+          translate(labels[kind]),
+        ),
         tone: kind === 'capture' ? 'success' : 'danger',
         confirmLabel: {
-          capture: 'Belast beløpet',
-          cancel: 'Frigi beløpet',
-          refund: 'Refunder beløpet',
+          capture: translate('Belast beløpet'),
+          cancel: translate('Frigi beløpet'),
+          refund: translate('Refunder beløpet'),
         }[kind],
       }))
     )
@@ -863,19 +894,21 @@ function Dashboard({
         })
       }
     >
-      {settings.enabled ? 'Slå av forespørsler' : 'Slå på forespørsler'}
+      {settings.enabled
+        ? translate('Slå av forespørsler')
+        : translate('Slå på forespørsler')}
     </button>
   );
   const notices = (
     <>
       {(error || sessionError) && (
         <div role="alert" className="service-banner error">
-          {error || sessionError}
+          {translate(error || sessionError)}
         </div>
       )}
       {notice && (
         <div role="status" className="service-banner">
-          {notice}
+          {translate(notice)}
         </div>
       )}
     </>
@@ -884,7 +917,7 @@ function Dashboard({
     return (
       <main id="main" className="owner-portal business-home">
         <div className="owner-loading" role="status">
-          Gjør klart eierverktøyet …
+          {translate('Gjør klart eierverktøyet …')}
         </div>
       </main>
     );
@@ -892,6 +925,7 @@ function Dashboard({
     return (
       <main id="main" className="owner-entry owner-portal">
         <div className="owner-entry-form">
+          <LanguagePicker />
           <Link
             href={resetting ? '/login' : '/'}
             replace={resetting}
@@ -904,12 +938,14 @@ function Dashboard({
           ) : resetting ? (
             <form key={resetStep} onSubmit={reset}>
               <h1>
-                {resetStep === 'request' ? 'Glemt passord?' : 'Nytt passord'}
+                {resetStep === 'request'
+                  ? translate('Glemt passord?')
+                  : translate('Nytt passord')}
               </h1>
               {notices}
               {resetStep === 'request' ? (
                 <label className="field">
-                  <span>E-post</span>
+                  <span>{translate('E-post')}</span>
                   <input
                     required
                     autoComplete="username"
@@ -922,7 +958,9 @@ function Dashboard({
               ) : (
                 <>
                   <label className="field">
-                    <span>Kode sendt til {email}</span>
+                    <span>
+                      {translate('Kode sendt til')} {email}
+                    </span>
                     <span className="reset-digits">
                       <span className="reset-boxes" aria-hidden="true">
                         {Array.from({ length: 6 }, (_, index) => (
@@ -960,11 +998,11 @@ function Dashboard({
                       />
                     </span>
                     <small id="reset-tip">
-                      Skriv inn eller lim inn alle seks sifrene.
+                      {translate('Skriv inn eller lim inn alle seks sifrene.')}
                     </small>
                   </label>
                   <label className="field">
-                    <span>Nytt passord (6–64 tegn)</span>
+                    <span>{translate('Nytt passord (6–64 tegn)')}</span>
                     <input
                       required
                       type="password"
@@ -979,10 +1017,10 @@ function Dashboard({
               )}
               <button data-tone="primary" className="button" disabled={busy}>
                 {busy
-                  ? 'Vent litt …'
+                  ? translate('Vent litt …')
                   : resetStep === 'request'
-                    ? 'Send kode'
-                    : 'Endre passord'}
+                    ? translate('Send kode')
+                    : translate('Endre passord')}
               </button>
               {resetStep === 'confirm' && (
                 <button
@@ -992,29 +1030,31 @@ function Dashboard({
                   disabled={busy}
                   onClick={() => void sendCode()}
                 >
-                  Send ny kode
+                  {translate('Send ny kode')}
                 </button>
               )}
               <Link href="/login" replace className="partner-reset">
-                Tilbake til innlogging
+                {translate('Tilbake til innlogging')}
               </Link>
             </form>
           ) : (
             <>
               <h1>
                 {registering
-                  ? 'Registrer deg som bedriftspartner'
-                  : 'Logg inn som bedriftspartner'}
+                  ? translate('Registrer deg som bedriftspartner')
+                  : translate('Logg inn som bedriftspartner')}
               </h1>
               {notices}
               {!registering && params.get('passwordChanged') === '1' && (
                 <p role="status" className="partner-message">
-                  Passordet er endret. Logg inn med det nye passordet.
+                  {translate(
+                    'Passordet er endret. Logg inn med det nye passordet.',
+                  )}
                 </p>
               )}
               {params.has('registered') && (
                 <p role="status" className="partner-message">
-                  Kontoen er opprettet. Logg inn for å fortsette.
+                  {translate('Kontoen er opprettet. Logg inn for å fortsette.')}
                 </p>
               )}
               <AcceptInvitation />
@@ -1027,7 +1067,7 @@ function Dashboard({
                 {registering && (
                   <>
                     <label className="field">
-                      <span>Fornavn</span>
+                      <span>{translate('Fornavn')}</span>
                       <input
                         required
                         name="firstName"
@@ -1037,7 +1077,7 @@ function Dashboard({
                       />
                     </label>
                     <label className="field">
-                      <span>Etternavn</span>
+                      <span>{translate('Etternavn')}</span>
                       <input
                         required
                         name="lastName"
@@ -1049,7 +1089,7 @@ function Dashboard({
                   </>
                 )}
                 <label className="field">
-                  <span>E-post</span>
+                  <span>{translate('E-post')}</span>
                   <input
                     required
                     autoComplete="username"
@@ -1059,7 +1099,11 @@ function Dashboard({
                   />
                 </label>
                 <label className="field">
-                  <span>{registering ? 'Passord (6–64 tegn)' : 'Passord'}</span>
+                  <span>
+                    {registering
+                      ? translate('Passord (6–64 tegn)')
+                      : translate('Passord')}
+                  </span>
                   <input
                     required
                     autoComplete={
@@ -1080,21 +1124,23 @@ function Dashboard({
                       if (busy) event.preventDefault();
                     }}
                   >
-                    Glemt passord?
+                    {translate('Glemt passord?')}
                   </Link>
                 )}
                 <button data-tone="primary" disabled={busy} className="button">
                   {registering
                     ? busy
-                      ? 'Oppretter konto …'
-                      : 'Opprett konto'
+                      ? translate('Oppretter konto …')
+                      : translate('Opprett konto')
                     : busy
-                      ? 'Logger inn …'
-                      : 'Logg inn'}
+                      ? translate('Logger inn …')
+                      : translate('Logg inn')}
                 </button>
               </form>
               <p className="partner-switch">
-                {registering ? 'Har du konto? ' : 'Ny bedriftspartner? '}
+                {registering
+                  ? translate('Har du konto?') + ' '
+                  : translate('Ny bedriftspartner?') + ' '}
                 <Link
                   href={registering ? '/login' : '/register'}
                   onClick={(event) => {
@@ -1104,7 +1150,9 @@ function Dashboard({
                     setNotice('');
                   }}
                 >
-                  {registering ? 'Logg inn' : 'Registrer deg'}
+                  {registering
+                    ? translate('Logg inn')
+                    : translate('Registrer deg')}
                 </Link>
               </p>
             </>
@@ -1120,7 +1168,7 @@ function Dashboard({
       disabled={busy || anyEditorBusy}
       onClick={() => void guard(() => router.push('/account'))}
     >
-      <AccountAvatar /> Min konto
+      <AccountAvatar /> {translate('Min konto')}
     </button>
   );
   if (!selectedBusiness) {
@@ -1131,19 +1179,22 @@ function Dashboard({
             <Link href="/" className="owner-wordmark">
               Humbites
             </Link>
+            <LanguagePicker />
             {accountButton}
             <button disabled={busy} onClick={() => void logout()}>
-              <LogOut size={17} /> Logg ut
+              <LogOut size={17} /> {translate('Logg ut')}
             </button>
           </header>
-          <h1>Velg bedrift</h1>
+          <h1>{translate('Velg bedrift')}</h1>
           <AcceptInvitation email={user.email} switchAccount={logout} />
           {!busy && !error && route.business && (
-            <p role="alert">Bedriften finnes ikke, eller du mangler tilgang.</p>
+            <p role="alert">
+              {translate('Bedriften finnes ikke, eller du mangler tilgang.')}
+            </p>
           )}
           {notices}
           {busy ? (
-            <p role="status">Henter bedrifter …</p>
+            <p role="status">{translate('Henter bedrifter …')}</p>
           ) : (
             <div className="business-grid">
               {businesses.map((item) => (
@@ -1151,10 +1202,12 @@ function Dashboard({
                   <Building2 size={24} aria-hidden="true" />
                   <span className="business-details">
                     <strong>
-                      {item.name ?? item.businessName ?? `Bedrift ${item.id}`}
+                      {item.name ??
+                        item.businessName ??
+                        translate('Bedrift {0}', item.id)}
                     </strong>
                     <span>
-                      Org.nr.{' '}
+                      {translate('Org.nr.')}{' '}
                       {item.organizationNumber?.replace(
                         /^(\d{3})(\d{3})(\d{3})$/,
                         '$1 $2 $3',
@@ -1162,20 +1215,28 @@ function Dashboard({
                     </span>
                     <span>
                       {item.foodtruckCount === 1
-                        ? '1 matvogn'
-                        : `${item.foodtruckCount ?? '–'} matvogner`}
+                        ? translate('1 matvogn')
+                        : translate(
+                            '{0} matvogner',
+                            item.foodtruckCount ?? '–',
+                          )}
                     </span>
                     {item.approvedAt === null && (
                       <span className="business-approval">
-                        Venter på godkjenning
+                        {translate('Venter på godkjenning')}
                       </span>
                     )}
                   </span>
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
               ))}
-              <button data-tone="primary" className="business-add" onClick={openBusinessForm}>
-                <Plus size={22} aria-hidden="true" /> Opprett Bedrift
+              <button
+                data-tone="primary"
+                className="business-add"
+                onClick={openBusinessForm}
+              >
+                <Plus size={22} aria-hidden="true" />{' '}
+                {translate('Opprett Bedrift')}
               </button>
             </div>
           )}
@@ -1200,8 +1261,12 @@ function Dashboard({
               if (error) setError('');
             }}
           >
-            <h2 id="create-business-title">Opprett bedrift</h2>
-            <p>Humbites må godkjenne bedriften før den vises for kunder.</p>
+            <h2 id="create-business-title">{translate('Opprett bedrift')}</h2>
+            <p>
+              {translate(
+                'Humbites må godkjenne bedriften før den vises for kunder.',
+              )}
+            </p>
             <BusinessFields key={businessFormKey} error={error} />
             <div className="business-dialog-actions">
               <button
@@ -1214,7 +1279,7 @@ function Dashboard({
                   businessDialog.current?.close();
                 }}
               >
-                Avbryt
+                {translate('Avbryt')}
               </button>
               <button
                 data-tone="primary"
@@ -1222,7 +1287,7 @@ function Dashboard({
                 className="button button-primary"
                 disabled={busy}
               >
-                {busy ? 'Oppretter …' : 'Opprett bedrift'}
+                {busy ? translate('Oppretter …') : translate('Opprett bedrift')}
               </button>
             </div>
           </form>
@@ -1248,7 +1313,9 @@ function Dashboard({
           );
           setTrucks((current) => [...current, created]);
           setCreatingTruck(false);
-          setNotice(warning || `${created.name} er lagret som utkast.`);
+          setNotice(
+            warning || translate('{0} er lagret som utkast.', created.name),
+          );
         }}
       />
     );
@@ -1266,21 +1333,22 @@ function Dashboard({
                 })
               }
             >
-              <ArrowLeft size={18} /> Alle bedrifter
+              <ArrowLeft size={18} /> {translate('Alle bedrifter')}
             </button>
+            <LanguagePicker />
             {accountButton}
             <button
               disabled={busy || anyEditorBusy}
               onClick={() => void guard(() => void logout())}
             >
-              <LogOut size={17} /> Logg ut
+              <LogOut size={17} /> {translate('Logg ut')}
             </button>
           </header>
           <div className="business-title-row">
             <h1>
               {selectedBusiness.name ??
                 selectedBusiness.businessName ??
-                `Bedrift ${business}`}
+                translate('Bedrift {0}', business)}
             </h1>
             {!delegated && (
               <EditBusiness
@@ -1304,19 +1372,23 @@ function Dashboard({
           {approvalNotice}
           {notices}
           {loading ? (
-            <p role="status">Henter matvogner …</p>
+            <p role="status">{translate('Henter matvogner …')}</p>
           ) : (
             !error && (
               <>
                 {route.truck && (
                   <p role="alert">
-                    Matvognen finnes ikke, eller du mangler tilgang.
+                    {translate(
+                      'Matvognen finnes ikke, eller du mangler tilgang.',
+                    )}
                   </p>
                 )}
                 <h2 className="truck-grid-title">
                   {trucks.length
-                    ? 'Velg matvogn'
-                    : delegated ? 'Ingen tilgjengelige matvogner' : 'Opprett din første matvogn'}
+                    ? translate('Velg matvogn')
+                    : delegated
+                      ? translate('Ingen tilgjengelige matvogner')
+                      : translate('Opprett din første matvogn')}
                 </h2>
                 <div className="business-grid truck-grid">
                   {trucks.map((item) => (
@@ -1326,14 +1398,16 @@ function Dashboard({
                     >
                       <TruckBadge url={item.logoUrl} />
                       <span className="business-details">
-                        <strong>{item.name ?? `Matvogn ${item.id}`}</strong>
+                        <strong>
+                          {item.name ?? translate('Matvogn {0}', item.id)}
+                        </strong>
                         {item.city && <span>{item.city}</span>}
                         {item.isSuspended ? (
-                          <span>Sperret av Humbites</span>
+                          <span>{translate('Sperret av Humbites')}</span>
                         ) : item.isDeactivated ? (
-                          <span>Deaktivert</span>
+                          <span>{translate('Deaktivert')}</span>
                         ) : (
-                          item.isDraft && <span>Utkast</span>
+                          item.isDraft && <span>{translate('Utkast')}</span>
                         )}
                       </span>
                       <ArrowRight size={20} aria-hidden="true" />
@@ -1348,14 +1422,19 @@ function Dashboard({
                         setCreatingTruck(true);
                       }}
                     >
-                      <Plus size={22} aria-hidden="true" /> Opprett matvogn
+                      <Plus size={22} aria-hidden="true" />{' '}
+                      {translate('Opprett matvogn')}
                     </button>
                   )}
                 </div>
                 <BusinessMembers
                   key={business}
                   business={business}
-                  businessName={selectedBusiness.name ?? selectedBusiness.businessName ?? 'bedriften'}
+                  businessName={
+                    selectedBusiness.name ??
+                    selectedBusiness.businessName ??
+                    translate('bedriften')
+                  }
                   trucks={trucks}
                   user={user}
                 />
@@ -1370,7 +1449,8 @@ function Dashboard({
                 disabled={busy}
                 onClick={() => void deleteBusiness()}
               >
-                <Trash2 size={17} aria-hidden="true" /> Slett bedrift
+                <Trash2 size={17} aria-hidden="true" />{' '}
+                {translate('Slett bedrift')}
               </button>
             </footer>
           )}
@@ -1387,7 +1467,7 @@ function Dashboard({
           href="/"
           onClick={(e) => linkGuard(e, '/')}
           className="owner-wordmark"
-          aria-label="Humbites bedriftsdashboard"
+          aria-label={translate('Humbites bedriftsdashboard')}
         >
           Humbites
         </Link>
@@ -1396,9 +1476,12 @@ function Dashboard({
           business={{
             back: () => switchContext(),
             choices: businesses.map((item) => ({
-              label: item.name ?? item.businessName ?? `Bedrift ${item.id}`,
+              label:
+                item.name ??
+                item.businessName ??
+                translate('Bedrift {0}', item.id),
               detail: item.organizationNumber
-                ? `Org.nr. ${item.organizationNumber}`
+                ? translate('Org.nr. {0}', item.organizationNumber)
                 : undefined,
               current: item === selectedBusiness,
               select: () => switchContext(item),
@@ -1407,13 +1490,13 @@ function Dashboard({
           truck={{
             back: () => switchContext(selectedBusiness),
             choices: trucks.map((item) => ({
-              label: item.name ?? `Matvogn ${item.id}`,
+              label: item.name ?? translate('Matvogn {0}', item.id),
               detail: item.isSuspended
-                ? 'Sperret av Humbites'
+                ? translate('Sperret av Humbites')
                 : item.isDeactivated
-                  ? 'Deaktivert'
+                  ? translate('Deaktivert')
                   : item.isDraft
-                    ? 'Utkast'
+                    ? translate('Utkast')
                     : (item.city ?? undefined),
               current: item === routedTruck,
               select: () => switchContext(selectedBusiness, item),
@@ -1423,38 +1506,43 @@ function Dashboard({
         <button
           type="button"
           className="owner-mobile-menu-toggle"
-          aria-label={mobileMenuOpen ? 'Lukk meny' : 'Åpne meny'}
+          aria-label={
+            mobileMenuOpen ? translate('Lukk meny') : translate('Åpne meny')
+          }
           aria-expanded={mobileMenuOpen}
           aria-controls="owner-navigation"
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
           {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-        <nav id="owner-navigation" aria-label="Bedriftsmeny">
-          {navigation.filter(item => !limited || item.id !== 'messages').map(({ id, label, icon: NavIcon }) => (
-            <button
-              key={id}
-              disabled={busy || anyEditorBusy}
-              className={tab === id ? 'active' : ''}
-              aria-current={tab === id ? 'page' : undefined}
-              onClick={() => changeTab(id)}
-            >
-              <NavIcon size={20} />
-              <span>{label}</span>
-              {id === 'messages' && waiting > 0 && <b>{waiting}</b>}
-              {id === 'inbox' && Boolean(overview?.counts.PENDING) && (
-                <b>{overview!.counts.PENDING}</b>
-              )}
-            </button>
-          ))}
+        <nav id="owner-navigation" aria-label={translate('Bedriftsmeny')}>
+          {navigation
+            .filter((item) => !limited || item.id !== 'messages')
+            .map(({ id, label, icon: NavIcon }) => (
+              <button
+                key={id}
+                disabled={busy || anyEditorBusy}
+                className={tab === id ? 'active' : ''}
+                aria-current={tab === id ? 'page' : undefined}
+                onClick={() => changeTab(id)}
+              >
+                <NavIcon size={20} />
+                <span>{translate(label)}</span>
+                {id === 'messages' && waiting > 0 && <b>{waiting}</b>}
+                {id === 'inbox' && Boolean(overview?.counts.PENDING) && (
+                  <b>{overview!.counts.PENDING}</b>
+                )}
+              </button>
+            ))}
         </nav>
         <div className="owner-sidebar-bottom">
+          <LanguagePicker />
           {accountButton}
           <button
             disabled={busy || anyEditorBusy}
             onClick={() => void guard(() => void logout())}
           >
-            <LogOut size={18} /> Logg ut
+            <LogOut size={18} /> {translate('Logg ut')}
           </button>
         </div>
       </aside>
@@ -1464,8 +1552,10 @@ function Dashboard({
           <>
             {suspended && (
               <div className="business-approval" role="status">
-                <strong>Matvognen er sperret av Humbites</strong>
-                Den er skjult for kunder. Bare Humbites kan oppheve sperren.
+                <strong>{translate('Matvognen er sperret av Humbites')}</strong>
+                {translate(
+                  'Den er skjult for kunder. Bare Humbites kan oppheve sperren.',
+                )}
               </div>
             )}
             {routedTruck?.isDraft && (
@@ -1473,16 +1563,26 @@ function Dashboard({
                 <div className="owner-draft-copy">
                   <Info size={22} aria-hidden="true" />
                   <div>
-                    <strong>Matvognen er et utkast</strong>
+                    <strong>{translate('Matvognen er et utkast')}</strong>
                     <p>
                       {suspended || deactivated
-                        ? 'Matvognen må være aktiv og uten sperrer før den kan publiseres.'
+                        ? translate(
+                            'Matvognen må være aktiv og uten sperrer før den kan publiseres.',
+                          )
                         : pendingApproval
-                          ? 'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.'
-                          : 'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.'}
+                          ? translate(
+                              'Etter publisering blir matvognen synlig og åpen for forespørsler så snart bedriften er godkjent.',
+                            )
+                          : translate(
+                              'Når du publiserer, blir matvognen synlig og åpen for forespørsler med én gang.',
+                            )}
                     </p>
                     {hasUnsavedEditorChanges && (
-                      <p>Lagre eller forkast endringene før du publiserer.</p>
+                      <p>
+                        {translate(
+                          'Lagre eller forkast endringene før du publiserer.',
+                        )}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -1498,6 +1598,7 @@ function Dashboard({
                           truckName,
                           pendingApproval,
                           confirm,
+                          translate,
                         );
                         if (!published) return;
                         setSettings(published);
@@ -1517,7 +1618,8 @@ function Dashboard({
                       })
                     }
                   >
-                    Publiser matvogn <ArrowRight size={17} aria-hidden="true" />
+                    {translate('Publiser matvogn')}{' '}
+                    <ArrowRight size={17} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -1525,21 +1627,21 @@ function Dashboard({
             {(!routedTruck?.isDraft || suspended || deactivated) && (
               <section
                 className="owner-switcher"
-                aria-label="Status for forespørsler"
+                aria-label={translate('Status for forespørsler')}
               >
                 <span className={`owner-bookable ${bookable ? 'open' : ''}`}>
                   <i />
                   {loading
-                    ? 'Henter status'
+                    ? translate('Henter status')
                     : suspended
-                      ? 'Sperret av Humbites'
+                      ? translate('Sperret av Humbites')
                       : pendingApproval
-                        ? 'Venter på godkjenning av bedriften'
+                        ? translate('Venter på godkjenning av bedriften')
                         : deactivated
-                          ? 'Matvognen er deaktivert'
+                          ? translate('Matvognen er deaktivert')
                           : bookable
-                            ? 'Åpen for forespørsler'
-                            : 'Forespørsler er slått av'}
+                            ? translate('Åpen for forespørsler')
+                            : translate('Forespørsler er slått av')}
                 </span>
                 {requestToggle}
               </section>
@@ -1547,10 +1649,10 @@ function Dashboard({
             <div className="owner-page-heading">
               <div>
                 <span className="owner-kicker">
-                  {truckName.toLocaleUpperCase('nb-NO')}
+                  {truckName.toLocaleUpperCase(locale)}
                 </span>
-                <h1>{tabTitles[tab].title}</h1>
-                <p>{tabTitles[tab].description}</p>
+                <h1>{translate(tabTitles[tab].title)}</h1>
+                <p>{translate(tabTitles[tab].description)}</p>
               </div>
               <button
                 data-tone="secondary"
@@ -1560,7 +1662,7 @@ function Dashboard({
                 }
                 onClick={() => void action(refresh)}
               >
-                <RefreshCw size={18} /> Oppdater
+                <RefreshCw size={18} /> {translate('Oppdater')}
               </button>
             </div>
           </>
@@ -1574,7 +1676,7 @@ function Dashboard({
                 <span className="owner-loading-mark" aria-hidden="true">
                   ✳
                 </span>
-                Henter truckens opplysninger …
+                {translate('Henter truckens opplysninger …')}
               </div>
             ) : (
               <>
@@ -1583,17 +1685,27 @@ function Dashboard({
                     <div className="owner-welcome">
                       <div>
                         <span className="owner-kicker">
-                          KLAR FOR NESTE SERVERING?
+                          {translate('KLAR FOR NESTE SERVERING?')}
                         </span>
                         <h2>
                           {overview.counts.PENDING > 0
-                            ? `${overview.counts.PENDING} ${overview.counts.PENDING === 1 ? 'forespørsel venter' : 'forespørsler venter'} på deg.`
-                            : 'En god dag starter med god oversikt.'}
+                            ? translate(
+                                '{0} {1} på deg.',
+                                overview.counts.PENDING,
+                                overview.counts.PENDING === 1
+                                  ? translate('forespørsel venter')
+                                  : translate('forespørsler venter'),
+                              )
+                            : translate('En god dag starter med god oversikt.')}
                         </h2>
                         <p>
                           {overview.counts.PENDING > 0
-                            ? 'Ta en titt på detaljene, sjekk kalenderen og gi kunden et svar.'
-                            : 'Oppdater åpningstidene og menyen, så er trucken klar når neste forespørsel kommer.'}
+                            ? translate(
+                                'Ta en titt på detaljene, sjekk kalenderen og gi kunden et svar.',
+                              )
+                            : translate(
+                                'Oppdater åpningstidene og menyen, så er trucken klar når neste forespørsel kommer.',
+                              )}
                         </p>
                         <button
                           data-tone="primary"
@@ -1605,8 +1717,8 @@ function Dashboard({
                           }
                         >
                           {overview.counts.PENDING > 0
-                            ? 'Se forespørslene'
-                            : 'Endre åpningstider'}
+                            ? translate('Se forespørslene')
+                            : translate('Endre åpningstider')}
                           <ArrowRight size={19} />
                         </button>
                       </div>
@@ -1621,11 +1733,11 @@ function Dashboard({
                     <div className="owner-metrics">
                       <button onClick={() => showInbox('Ubesvart')}>
                         <span>
-                          <Clock3 size={19} /> Ubesvart
+                          <Clock3 size={19} /> {translate('Ubesvart')}
                         </span>
                         <strong>{overview.counts.PENDING}</strong>
                         <small>
-                          Forespørsler som trenger deg{' '}
+                          {translate('Forespørsler som trenger deg')}{' '}
                           <ArrowUpRight size={16} />
                         </small>
                       </button>
@@ -1639,17 +1751,17 @@ function Dashboard({
                         }
                       >
                         <span>
-                          <Check size={19} /> Godkjente bookinger
+                          <Check size={19} /> {translate('Godkjente bookinger')}
                         </span>
                         <strong>{overview.counts.ACCEPTED}</strong>
                         <small>
-                          Alle lagrede, godkjente oppdrag{' '}
+                          {translate('Alle lagrede, godkjente oppdrag')}{' '}
                           <ArrowUpRight size={16} />
                         </small>
                       </button>
                       <button onClick={() => showInbox()}>
                         <span>
-                          <Inbox size={19} /> Alle forespørsler
+                          <Inbox size={19} /> {translate('Alle forespørsler')}
                         </span>
                         <strong>
                           {Object.values(overview.counts).reduce(
@@ -1658,31 +1770,36 @@ function Dashboard({
                           )}
                         </strong>
                         <small>
-                          Samlet for denne trucken <ArrowUpRight size={16} />
+                          {translate('Samlet for denne trucken')}{' '}
+                          <ArrowUpRight size={16} />
                         </small>
                       </button>
                       <div className="owner-metric-value">
                         <span>
-                          <Coins size={19} /> Godkjent ordreverdi
+                          <Coins size={19} /> {translate('Godkjent ordreverdi')}
                         </span>
                         <strong>
-                          {formatNok(overview.acceptedQuotedMinor)}
+                          {formatNok(overview.acceptedQuotedMinor, locale)}
                         </strong>
-                        <small>Prisgrunnlag, ikke innbetalt beløp</small>
+                        <small>
+                          {translate('Prisgrunnlag, ikke innbetalt beløp')}
+                        </small>
                       </div>
                     </div>
                     <div className="owner-overview-grid">
                       <section className="owner-panel">
                         <div className="owner-panel-heading">
                           <div>
-                            <span className="owner-kicker">DET SOM SKJER</span>
-                            <h2>Kommende oppdrag</h2>
+                            <span className="owner-kicker">
+                              {translate('DET SOM SKJER')}
+                            </span>
+                            <h2>{translate('Kommende oppdrag')}</h2>
                           </div>
                           <button
                             className="owner-inline-link"
                             onClick={() => changeTab('calendar')}
                           >
-                            Kalender <ArrowUpRight size={17} />
+                            {translate('Kalender')} <ArrowUpRight size={17} />
                           </button>
                         </div>
                         {overview.upcoming.length ? (
@@ -1702,7 +1819,8 @@ function Dashboard({
                                 <strong>{booking.contact.name}</strong>
                                 <small>
                                   {booking.event.startTime} ·{' '}
-                                  {booking.event.guestCount} gjester
+                                  {booking.event.guestCount}{' '}
+                                  {translate('gjester')}
                                 </small>
                                 <small>
                                   <MapPin size={14} />
@@ -1715,22 +1833,28 @@ function Dashboard({
                         ) : (
                           <div className="owner-empty compact">
                             <CalendarDays size={30} />
-                            <h3>Plass til noe godt.</h3>
-                            <p>Fremtidige, godkjente bookinger vises her.</p>
+                            <h3>{translate('Plass til noe godt.')}</h3>
+                            <p>
+                              {translate(
+                                'Fremtidige, godkjente bookinger vises her.',
+                              )}
+                            </p>
                           </div>
                         )}
                       </section>
                       <section className="owner-panel">
                         <div className="owner-panel-heading">
                           <div>
-                            <span className="owner-kicker">SIST INNKOMMET</span>
-                            <h2>Forespørsler</h2>
+                            <span className="owner-kicker">
+                              {translate('SIST INNKOMMET')}
+                            </span>
+                            <h2>{translate('Forespørsler')}</h2>
                           </div>
                           <button
                             className="owner-inline-link"
                             onClick={() => showInbox()}
                           >
-                            Se alle <ArrowUpRight size={17} />
+                            {translate('Se alle')} <ArrowUpRight size={17} />
                           </button>
                         </div>
                         {overview.recent.length ? (
@@ -1748,8 +1872,8 @@ function Dashboard({
                               <span>
                                 <strong>{booking.contact.name}</strong>
                                 <small>
-                                  {dateLabel(booking.event.date)} ·{' '}
-                                  {formatNok(booking.quote.totalMinor)}
+                                  {dateLabel(booking.event.date, locale)} ·{' '}
+                                  {formatNok(booking.quote.totalMinor, locale)}
                                 </small>
                               </span>
                               <Status value={displayStatus(booking)} />
@@ -1758,10 +1882,11 @@ function Dashboard({
                         ) : (
                           <div className="owner-empty compact">
                             <Inbox size={30} />
-                            <h3>Innboksen er klar.</h3>
+                            <h3>{translate('Innboksen er klar.')}</h3>
                             <p>
-                              Nye kundeforespørsler vises her når
-                              bookingtjenesten er tilkoblet.
+                              {translate(
+                                'Nye kundeforespørsler vises her når bookingtjenesten er tilkoblet.',
+                              )}
                             </p>
                           </div>
                         )}
@@ -1771,13 +1896,13 @@ function Dashboard({
                       <button onClick={() => changeTab('menu')}>
                         <UtensilsCrossed size={25} />
                         <span>
-                          <strong>En meny som frister</strong>
+                          <strong>{translate('En meny som frister')}</strong>
                           <small>
                             {settings?.menuBuilder?.groups.length ?? 0}{' '}
                             {settings?.menuBuilder?.groups.length === 1
-                              ? 'valggruppe'
-                              : 'valggrupper'}{' '}
-                            · rediger menyen
+                              ? translate('valggruppe')
+                              : translate('valggrupper')}{' '}
+                            {translate('· rediger menyen')}
                           </small>
                         </span>
                         <ArrowUpRight size={20} />
@@ -1785,16 +1910,20 @@ function Dashboard({
                       <button onClick={() => changeTab('hours')}>
                         <Clock3 size={25} />
                         <span>
-                          <strong>Planlegg neste uke</strong>
-                          <small>Åpningstider, pauser og unntak</small>
+                          <strong>{translate('Planlegg neste uke')}</strong>
+                          <small>
+                            {translate('Åpningstider, pauser og unntak')}
+                          </small>
                         </span>
                         <ArrowUpRight size={20} />
                       </button>
                       <button onClick={() => changeTab('settings')}>
                         <Settings2 size={25} />
                         <span>
-                          <strong>Rammene rundt maten</strong>
-                          <small>Priser, kapasitet og riggtid</small>
+                          <strong>{translate('Rammene rundt maten')}</strong>
+                          <small>
+                            {translate('Priser, kapasitet og riggtid')}
+                          </small>
                         </span>
                         <ArrowUpRight size={20} />
                       </button>
@@ -1804,12 +1933,12 @@ function Dashboard({
                 {tab === 'inbox' && (
                   <section>
                     <div className="inbox-toggle">
-                      <strong>Nye forespørsler</strong>
+                      <strong>{translate('Nye forespørsler')}</strong>
                     </div>
                     <div
                       className="owner-request-tabs"
                       role="group"
-                      aria-label="Forespørsler"
+                      aria-label={translate('Forespørsler')}
                     >
                       {(Object.keys(inboxTabs) as InboxTab[])
                         .filter(
@@ -1829,7 +1958,7 @@ function Dashboard({
                               setPage(1);
                             }}
                           >
-                            {inboxLabel(key)}
+                            {translate(inboxLabel(key))}
                           </button>
                         ))}
                     </div>
@@ -1845,9 +1974,9 @@ function Dashboard({
                       >
                         <Search size={19} />
                         <input
-                          aria-label="Søk i forespørsler"
+                          aria-label={translate('Søk i forespørsler')}
                           disabled={busy}
-                          placeholder="Navn, sted eller referanse"
+                          placeholder={translate('Navn, sted eller referanse')}
                           maxLength={100}
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
@@ -1857,7 +1986,7 @@ function Dashboard({
                           type="submit"
                           disabled={busy}
                         >
-                          Søk
+                          {translate('Søk')}
                         </button>
                       </form>
                       {query && (
@@ -1871,45 +2000,55 @@ function Dashboard({
                             setQuery('');
                           }}
                         >
-                          Nullstill søk
+                          {translate('Nullstill søk')}
                         </button>
                       )}
                     </div>
                     <div className="owner-inbox-meta">
                       <span role="status" aria-live="polite">
                         {inboxError
-                          ? 'Forespørslene kunne ikke hentes'
+                          ? translate('Forespørslene kunne ikke hentes')
                           : inboxLoading
-                            ? 'Henter forespørsler …'
-                            : `${total} ${total === 1 ? 'forespørsel' : 'forespørsler'}`}
+                            ? translate('Henter forespørsler …')
+                            : `${total} ${total === 1 ? translate('forespørsel') : translate('forespørsler')}`}
                       </span>
-                      <span>Ventende forespørsler reserverer ikke tid.</span>
+                      <span>
+                        {translate(
+                          'Ventende forespørsler reserverer ikke tid.',
+                        )}
+                      </span>
                     </div>
                     {inboxError ? (
                       <div role="alert" className="service-banner error">
-                        {inboxError}
+                        {translate(inboxError)}
                         <button
                           data-tone="secondary"
                           className="owner-inline-link"
                           disabled={busy}
                           onClick={() => void action(refresh)}
                         >
-                          Prøv igjen
+                          {translate('Prøv igjen')}
                         </button>
                       </div>
                     ) : inboxLoading ? (
                       <div className="owner-loading" role="status">
-                        Oppdaterer innboksen …
+                        {translate('Oppdaterer innboksen …')}
                       </div>
                     ) : bookings.length === 0 ? (
                       <div className="owner-empty">
                         <Inbox size={36} />
                         <h2>
                           {query
-                            ? 'Ingen treff i denne kategorien.'
-                            : 'Ingen forespørsler her ennå.'}
+                            ? translate('Ingen treff i denne kategorien.')
+                            : translate('Ingen forespørsler her ennå.')}
                         </h2>
-                        {query && <p>Prøv et annet søk eller bytt kategori.</p>}
+                        {query && (
+                          <p>
+                            {translate(
+                              'Prøv et annet søk eller bytt kategori.',
+                            )}
+                          </p>
+                        )}
                       </div>
                     ) : (
                       <div className="owner-booking-list">
@@ -1924,13 +2063,15 @@ function Dashboard({
                                   <strong>{booking.contact.name}</strong>
                                   <Status value={displayStatus(booking)} />
                                   <span>
-                                    {dateLabel(booking.event.date)} · kl.{' '}
+                                    {dateLabel(booking.event.date, locale)}{' '}
+                                    {translate('· kl.')}{' '}
                                     {booking.event.startTime} ·{' '}
-                                    {booking.event.guestCount} gjester
+                                    {booking.event.guestCount}{' '}
+                                    {translate('gjester')}
                                   </span>
                                 </span>
                                 <strong className="owner-booking-price">
-                                  {formatNok(booking.quote.totalMinor)}
+                                  {formatNok(booking.quote.totalMinor, locale)}
                                 </strong>
                                 <ChevronRight size={20} />
                               </summary>
@@ -1941,22 +2082,26 @@ function Dashboard({
                                 </span>
                                 <span>
                                   <Users size={18} />
-                                  {booking.event.guestCount} gjester ·{' '}
+                                  {booking.event.guestCount}{' '}
+                                  {translate('gjester ·')}{' '}
                                   {booking.quote.pricingModel === 'rental-v1'
                                     ? booking.quote.lines.length
                                     : booking.quote.portionCount}{' '}
                                   {booking.quote.pricingModel === 'rental-v1'
-                                    ? 'retter valgt'
-                                    : 'porsjoner (tidligere modell)'}
+                                    ? translate('retter valgt')
+                                    : translate('porsjoner (tidligere modell)')}
                                 </span>
                                 <span>
                                   <Clock3 size={18} />
-                                  {booking.event.durationHours} timers servering
+                                  {booking.event.durationHours}{' '}
+                                  {translate('timers servering')}
                                 </span>
                                 <span>
                                   {booking.quote.pricingModel === 'rental-v1'
-                                    ? 'Leiepris inkl. transport/rigg'
-                                    : 'Prisgrunnlag (tidligere modell)'}
+                                    ? translate('Leiepris inkl. transport/rigg')
+                                    : translate(
+                                        'Prisgrunnlag (tidligere modell)',
+                                      )}
                                 </span>
                               </div>
                               <BookingTravelDetails
@@ -1972,13 +2117,15 @@ function Dashboard({
                               <div className="owner-booking-details">
                                 <div>
                                   <dl>
-                                    <dt>E-post</dt>
+                                    <dt>{translate('E-post')}</dt>
                                     <dd>
-                                      <a href={`mailto:${booking.contact.email}`}>
+                                      <a
+                                        href={`mailto:${booking.contact.email}`}
+                                      >
                                         {booking.contact.email}
                                       </a>
                                     </dd>
-                                    <dt>Telefon</dt>
+                                    <dt>{translate('Telefon')}</dt>
                                     <dd>
                                       <a href={`tel:${booking.contact.phone}`}>
                                         {booking.contact.phone}
@@ -1986,11 +2133,11 @@ function Dashboard({
                                     </dd>
                                     {booking.contact.companyName && (
                                       <>
-                                        <dt>Bedrift</dt>
+                                        <dt>{translate('Bedrift')}</dt>
                                         <dd>{booking.contact.companyName}</dd>
                                       </>
                                     )}
-                                    <dt>Referanse</dt>
+                                    <dt>{translate('Referanse')}</dt>
                                     <dd className="owner-reference">
                                       {booking.id}
                                     </dd>
@@ -2007,7 +2154,10 @@ function Dashboard({
                                         {booking.quote.pricingModel !==
                                           'rental-v1' && (
                                           <strong>
-                                            {formatNok(line.lineTotalMinor)}
+                                            {formatNok(
+                                              line.lineTotalMinor,
+                                              locale,
+                                            )}
                                           </strong>
                                         )}
                                       </li>
@@ -2032,7 +2182,7 @@ function Dashboard({
                                       void decide(booking, 'accept')
                                     }
                                   >
-                                    <Check size={18} /> Godkjenn
+                                    <Check size={18} /> {translate('Godkjenn')}
                                   </button>
                                   <button
                                     data-tone="danger"
@@ -2042,7 +2192,7 @@ function Dashboard({
                                       void decide(booking, 'decline')
                                     }
                                   >
-                                    Avslå
+                                    {translate('Avslå')}
                                   </button>
                                 </>
                               )}
@@ -2053,7 +2203,7 @@ function Dashboard({
                                   className="owner-inline-link"
                                   onClick={() => void decide(booking, 'cancel')}
                                 >
-                                  Avlys
+                                  {translate('Avlys')}
                                 </button>
                               )}
                               <button
@@ -2062,7 +2212,8 @@ function Dashboard({
                                 className="owner-payment-link"
                                 onClick={() => void inspectPayment(booking)}
                               >
-                                <Coins size={17} /> Betalingsstatus
+                                <Coins size={17} />{' '}
+                                {translate('Betalingsstatus')}
                               </button>
                             </div>
                           </article>
@@ -2072,26 +2223,28 @@ function Dashboard({
                     <div className="owner-pagination">
                       <button
                         data-tone="neutral"
-                        aria-label="Forrige side"
+                        aria-label={translate('Forrige side')}
                         disabled={busy || inboxLoading || page <= 1}
                         onClick={() => setPage((current) => current - 1)}
                       >
-                        <ChevronLeft size={19} /> Forrige
+                        <ChevronLeft size={19} /> {translate('Forrige')}
                       </button>
                       <span>
-                        Side {page} av {Math.max(1, totalPages)}
+                        {translate('Side')} {page} {translate('av')}{' '}
+                        {Math.max(1, totalPages)}
                       </span>
                       <button
                         data-tone="neutral"
                         disabled={busy || inboxLoading || page >= totalPages}
                         onClick={() => setPage((current) => current + 1)}
                       >
-                        Neste <ChevronRight size={19} />
+                        {translate('Neste')} <ChevronRight size={19} />
                       </button>
                     </div>
                     <p className="owner-subtle">
-                      Ved godkjenning kontrolleres åpningstid, kapasitet og
-                      andre bookinger på nytt.
+                      {translate(
+                        'Ved godkjenning kontrolleres åpningstid, kapasitet og andre bookinger på nytt.',
+                      )}
                     </p>
                   </section>
                 )}
@@ -2205,16 +2358,22 @@ function Dashboard({
                       }}
                     />
                     <section className="owner-panel truck-management">
-                      <h2>Administrer matvognen</h2>
+                      <h2>{translate('Administrer matvognen')}</h2>
                       {hasUnsavedEditorChanges && (
-                        <p>Lagre eller forkast endringene først.</p>
+                        <p>
+                          {translate('Lagre eller forkast endringene først.')}
+                        </p>
                       )}
                       {!suspended && !routedTruck?.isDraft && (
                         <div>
                           <p>
                             {deactivated
-                              ? 'Matvognen er skjult for kundene. Innstillingene er bevart.'
-                              : 'Skjul matvognen for kundene til du aktiverer den igjen.'}
+                              ? translate(
+                                  'Matvognen er skjult for kundene. Innstillingene er bevart.',
+                                )
+                              : translate(
+                                  'Skjul matvognen for kundene til du aktiverer den igjen.',
+                                )}
                           </p>
                           <button
                             data-tone={deactivated ? 'success' : 'warning'}
@@ -2228,16 +2387,17 @@ function Dashboard({
                             }
                           >
                             {deactivated
-                              ? 'Aktiver matvogn'
-                              : 'Deaktiver matvogn'}
+                              ? translate('Aktiver matvogn')
+                              : translate('Deaktiver matvogn')}
                           </button>
                         </div>
                       )}
                       {!delegated && (
                         <div className="business-delete">
                           <p>
-                            Fjern matvognen fra portalen nå og slett den permanent
-                            etter 30 dager.
+                            {translate(
+                              'Fjern matvognen fra portalen nå og slett den permanent etter 30 dager.',
+                            )}
                           </p>
                           <button
                             data-tone="danger"
@@ -2245,7 +2405,8 @@ function Dashboard({
                             disabled={truckActionDisabled}
                             onClick={() => void changeTruckState('delete')}
                           >
-                            <Trash2 size={17} aria-hidden="true" /> Slett matvogn
+                            <Trash2 size={17} aria-hidden="true" />{' '}
+                            {translate('Slett matvogn')}
                           </button>
                         </div>
                       )}
@@ -2282,7 +2443,7 @@ function Dashboard({
           <section className="owner-payment-panel service-card">
             <div className="owner-panel-heading">
               <div>
-                <span className="owner-kicker">BETALING</span>
+                <span className="owner-kicker">{translate('BETALING')}</span>
                 <h2 ref={paymentHeading} tabIndex={-1}>
                   {payment.booking.contact.name}
                 </h2>
@@ -2293,28 +2454,28 @@ function Dashboard({
                 disabled={busy}
                 onClick={() => setPayment(null)}
               >
-                Lukk
+                {translate('Lukk')}
               </button>
             </div>
             {payment.value ? (
               <>
                 <p className="owner-payment-state">
-                  {paymentLabel(payment.value)}
+                  {translate(paymentLabel(payment.value))}
                 </p>
                 <dl>
-                  <dt>Autorisert</dt>
-                  <dd>{formatNok(payment.value.authorizedMinor)}</dd>
-                  <dt>Belastet</dt>
-                  <dd>{formatNok(payment.value.capturedMinor)}</dd>
-                  <dt>Frigitt</dt>
-                  <dd>{formatNok(payment.value.cancelledMinor)}</dd>
-                  <dt>Refundert</dt>
-                  <dd>{formatNok(payment.value.refundedMinor)}</dd>
+                  <dt>{translate('Autorisert')}</dt>
+                  <dd>{formatNok(payment.value.authorizedMinor, locale)}</dd>
+                  <dt>{translate('Belastet')}</dt>
+                  <dd>{formatNok(payment.value.capturedMinor, locale)}</dd>
+                  <dt>{translate('Frigitt')}</dt>
+                  <dd>{formatNok(payment.value.cancelledMinor, locale)}</dd>
+                  <dt>{translate('Refundert')}</dt>
+                  <dd>{formatNok(payment.value.refundedMinor, locale)}</dd>
                 </dl>
                 <p>
-                  Handlingene gjelder gjenværende beløp hos
-                  betalingsleverandøren. Avlysning av en booking utfører ikke
-                  automatisk refusjon.
+                  {translate(
+                    'Handlingene gjelder gjenværende beløp hos betalingsleverandøren. Avlysning av en booking utfører ikke automatisk refusjon.',
+                  )}
                 </p>
                 <div className="service-actions">
                   {canCapture(payment.value) && (
@@ -2324,7 +2485,7 @@ function Dashboard({
                       className="button button-primary"
                       onClick={() => void paymentAction('capture')}
                     >
-                      Belast gjenværende beløp
+                      {translate('Belast gjenværende beløp')}
                     </button>
                   )}
                   {canRelease(payment.value) && (
@@ -2335,8 +2496,8 @@ function Dashboard({
                       onClick={() => void paymentAction('cancel')}
                     >
                       {payment.value.state === 'CREATED'
-                        ? 'Avbryt betalingsforsøk'
-                        : 'Frigi reservasjon'}
+                        ? translate('Avbryt betalingsforsøk')
+                        : translate('Frigi reservasjon')}
                     </button>
                   )}
                   {payment.value.capturedMinor >
@@ -2347,13 +2508,17 @@ function Dashboard({
                       className="button button-secondary"
                       onClick={() => void paymentAction('refund')}
                     >
-                      Refunder gjenværende beløp
+                      {translate('Refunder gjenværende beløp')}
                     </button>
                   )}
                 </div>
               </>
             ) : (
-              <p>Ingen betaling er opprettet for denne forespørselen.</p>
+              <p>
+                {translate(
+                  'Ingen betaling er opprettet for denne forespørselen.',
+                )}
+              </p>
             )}
           </section>
         )}

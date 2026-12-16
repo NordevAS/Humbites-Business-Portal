@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { Icon } from '@/components/Icon';
 import type { OpeningInterval } from '@/lib/booking/types';
 import { clockInput, parseClock } from './schedule-helpers';
@@ -16,8 +17,12 @@ export function TimeRanges({
   onChange: (rows: OpeningInterval[]) => void;
   onRemove: (index: number) => void;
   disabled: boolean;
-  errorFor?: (index: number, field: 'startMinute' | 'endMinute') => string | undefined;
+  errorFor?: (
+    index: number,
+    field: 'startMinute' | 'endMinute',
+  ) => string | undefined;
 }) {
+  const { translate } = usePortalLanguage();
   const update = (index: number, row: OpeningInterval) =>
     onChange(value.map((item, i) => (i === index ? row : item)));
   return (
@@ -25,12 +30,12 @@ export function TimeRanges({
       {value.map((row, index) => (
         <div className="schedule-range" key={index}>
           <label>
-            <span>Fra</span>
+            <span>{translate('Fra')}</span>
             <input
               type="time"
               required
               disabled={disabled}
-              aria-label={`${label}, tidsrom ${index + 1}, fra`}
+              aria-label={translate('{0}, tidsrom {1}, fra', label, index + 1)}
               aria-invalid={!!errorFor?.(index, 'startMinute')}
               value={clockInput(row.startMinute)}
               onChange={(e) =>
@@ -40,18 +45,20 @@ export function TimeRanges({
                 })
               }
             />
-            <small className="schedule-field-warning" aria-live="polite">{errorFor?.(index, 'startMinute') ?? ''}</small>
+            <small className="schedule-field-warning" aria-live="polite">
+              {errorFor?.(index, 'startMinute') ?? ''}
+            </small>
           </label>
           <span className="schedule-range-dash" aria-hidden="true">
             –
           </span>
           <label>
-            <span>Til</span>
+            <span>{translate('Til')}</span>
             <input
               type="time"
               required
               disabled={disabled}
-              aria-label={`${label}, tidsrom ${index + 1}, til`}
+              aria-label={translate('{0}, tidsrom {1}, til', label, index + 1)}
               aria-invalid={!!errorFor?.(index, 'endMinute')}
               value={clockInput(row.endMinute)}
               onChange={(e) => {
@@ -65,7 +72,9 @@ export function TimeRanges({
                 });
               }}
             />
-            <small className="schedule-field-warning" aria-live="polite">{errorFor?.(index, 'endMinute') ?? ''}</small>
+            <small className="schedule-field-warning" aria-live="polite">
+              {errorFor?.(index, 'endMinute') ?? ''}
+            </small>
           </label>
           <label className="schedule-checkbox">
             <input
@@ -80,14 +89,18 @@ export function TimeRanges({
                 })
               }
             />
-            <span>Slutter neste dag</span>
+            <span>{translate('Slutter neste dag')}</span>
           </label>
           <button
             data-tone="danger"
             type="button"
             disabled={disabled}
             className="schedule-remove"
-            aria-label={`Fjern tidsrom ${index + 1} for ${label}`}
+            aria-label={translate(
+              'Fjern tidsrom {0} for {1}',
+              index + 1,
+              label,
+            )}
             onClick={() => onRemove(index)}
           >
             <Icon name="close" size={17} />
@@ -103,7 +116,7 @@ export function TimeRanges({
           onChange([...value, { startMinute: 660, endMinute: 1200 }])
         }
       >
-        + Legg til tidsrom
+        {translate('+ Legg til tidsrom')}
       </button>
     </div>
   );

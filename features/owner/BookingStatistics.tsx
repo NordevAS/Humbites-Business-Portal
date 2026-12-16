@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import {
   AreaChart,
   Area,
@@ -29,6 +30,7 @@ export function BookingStatistics({
   delegated: boolean;
   revision: number;
 }) {
+  const { translate } = usePortalLanguage();
   const [rows, setRows] =
     useState<Awaited<ReturnType<typeof loadStatistics>>>();
   const [error, setError] = useState('');
@@ -53,7 +55,7 @@ export function BookingStatistics({
   if (error)
     return (
       <div role="alert">
-        {error}{' '}
+        {translate(error)}{' '}
         <button
           className="button"
           onClick={() => {
@@ -61,11 +63,11 @@ export function BookingStatistics({
             setAttempt((n) => n + 1);
           }}
         >
-          Prøv igjen
+          {translate('Prøv igjen')}
         </button>
       </div>
     );
-  if (!rows) return <p role="status">Henter statistikk …</p>;
+  if (!rows) return <p role="status">{translate('Henter statistikk …')}</p>;
   return <Dashboard entries={rows} />;
 }
 
@@ -74,6 +76,7 @@ function Dashboard({
 }: {
   entries: Awaited<ReturnType<typeof loadStatistics>>;
 }) {
+  const { translate, locale } = usePortalLanguage();
   const [days, setDays] = useState(0);
 
   const [now, setNow] = useState(Date.now);
@@ -115,10 +118,16 @@ function Dashboard({
       <section className={styles.earnings}>
         <div className={styles.header}>
           <div>
-            <h2>Estimert fortjeneste</h2>
-            <strong>{paidMinor === null ? '–' : formatNok(paidMinor)}</strong>
+            <h2>{translate('Estimert fortjeneste')}</h2>
+            <strong>
+              {paidMinor === null ? '–' : formatNok(paidMinor, locale)}
+            </strong>
           </div>
-          <div className={styles.filters} role="group" aria-label="Periode">
+          <div
+            className={styles.filters}
+            role="group"
+            aria-label={translate('Periode')}
+          >
             {periods.map((p) => (
               <button
                 key={p.days}
@@ -127,31 +136,40 @@ function Dashboard({
                   setDays(p.days);
                 }}
               >
-                {p.label}
+                {translate(p.label)}
               </button>
             ))}
           </div>
         </div>
         <small>
-          Utbetalt til bedriften for fullførte oppdrag ·{' '}
+          {translate('Utbetalt til bedriften for fullførte oppdrag ·')}{' '}
           {days === 0
-            ? 'Hele historikken'
+            ? translate('Hele historikken')
             : days === 1
-              ? 'I dag'
-              : 'Siste ' + days + ' dager, inkludert i dag'}{' '}
-          · Norsk tid
+              ? translate('I dag')
+              : translate('Siste') +
+                ' ' +
+                days +
+                ' ' +
+                translate('dager, inkludert i dag')}{' '}
+          {translate('· Norsk tid')}
         </small>
 
         {stats.partialHistory && (
           <p>
-            Historikk mangler for enkelte oppdrag. Summen og grafen viser kun
-            registrerte utbetalinger.
+            {translate(
+              'Historikk mangler for enkelte oppdrag. Summen og grafen viser kun registrerte utbetalinger.',
+            )}
           </p>
         )}
         {paidMinor === null ? (
-          <p>Utbetalingshistorikk er ikke tilgjengelig for denne trucken.</p>
+          <p>
+            {translate(
+              'Utbetalingshistorikk er ikke tilgjengelig for denne trucken.',
+            )}
+          </p>
         ) : paidMinor === 0 ? (
-          <p>Ingen registrerte utbetalinger i perioden.</p>
+          <p>{translate('Ingen registrerte utbetalinger i perioden.')}</p>
         ) : (
           <ResponsiveContainer width="100%" height={275}>
             <AreaChart data={trend} margin={{ right: 18, top: 12 }}>
@@ -183,17 +201,19 @@ function Dashboard({
                 axisLine={false}
                 fontSize={12}
                 tickFormatter={(n) =>
-                  n.toLocaleString('nb-NO', { notation: 'compact' })
+                  n.toLocaleString(locale, { notation: 'compact' })
                 }
               />
               <Tooltip
                 cursor={{ stroke: 'var(--owner-highlight)', strokeWidth: 24 }}
-                formatter={(v) => formatNok(Math.round(Number(v) * 100))}
+                formatter={(v) =>
+                  formatNok(Math.round(Number(v) * 100), locale)
+                }
               />
               <Area
                 type="linear"
                 dataKey="value"
-                name="Utbetalt"
+                name={translate('Utbetalt')}
                 stroke="var(--owner-primary)"
                 fill="url(#payoutShade)"
                 strokeWidth={2.5}
@@ -212,20 +232,25 @@ function Dashboard({
           ['Gjester', guests],
         ].map(([label, value]) => (
           <div key={label}>
-            <span>{label}</span>
+            <span>{translate(String(label))}</span>
             <strong>{value}</strong>
           </div>
         ))}
       </div>
       <small>
-        «Venter på betaling» og «Kommende» gjelder forespørsler opprettet i
-        perioden. Kommende oppdrag er betalt. Fullførte oppdrag og gjester
-        telles etter oppdragets sluttidspunkt.
+        {translate(
+          '«Venter på betaling» og «Kommende» gjelder forespørsler opprettet i perioden. Kommende oppdrag er betalt. Fullførte oppdrag og gjester telles etter oppdragets sluttidspunkt.',
+        )}
       </small>
       <div className={styles.grid}>
         <section>
-          <h2>Forespørsler ({total})</h2>
-          <small>Dagens status for forespørsler opprettet i perioden.</small>
+          <h2>
+            {translate('Forespørsler (')}
+            {total})
+          </h2>
+          <small>
+            {translate('Dagens status for forespørsler opprettet i perioden.')}
+          </small>
           <div className={styles.status}>
             <div
               className={styles.ring}
@@ -241,7 +266,7 @@ function Dashboard({
               {parts.map(([label, count, color]) => (
                 <div className={styles.row} key={label}>
                   <i style={{ background: color }} />
-                  {label}
+                  {translate(String(label))}
                   <b>{count}</b>
                 </div>
               ))}
@@ -249,12 +274,19 @@ function Dashboard({
           </div>
         </section>
         <section>
-          <h2>Mest populære retter</h2>
+          <h2>{translate('Mest populære retter')}</h2>
           {completed > 0 && (
-            <p>{Math.round(guests / completed)} gjester per oppdrag i snitt</p>
+            <p>
+              {Math.round(guests / completed)}{' '}
+              {translate('gjester per oppdrag i snitt')}
+            </p>
           )}
-          <small>Antall gjennomførte oppdrag der retten ble valgt.</small>
-          {!dishes.length && <p>Ingen registrerte retter i perioden.</p>}
+          <small>
+            {translate('Antall gjennomførte oppdrag der retten ble valgt.')}
+          </small>
+          {!dishes.length && (
+            <p>{translate('Ingen registrerte retter i perioden.')}</p>
+          )}
           {dishes.map(({ name, count }, index) => (
             <div key={index}>
               <div className={styles.row}>

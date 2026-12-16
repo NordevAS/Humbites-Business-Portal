@@ -1,4 +1,5 @@
 'use client';
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -6,6 +7,7 @@ import { useDemo } from './DemoProvider';
 import { post, errorMessage } from '@/lib/booking/client';
 
 export function ShowcaseBar() {
+  const { translate } = usePortalLanguage();
   const { showcase } = useDemo();
   const pathname = usePathname();
   const confirm = useConfirmation();
@@ -38,20 +40,21 @@ export function ShowcaseBar() {
     }
   }
   return (
-    <aside className="showcase-bar" aria-label="Demonstrasjon">
+    <aside className="showcase-bar" aria-label={translate('Demonstrasjon')}>
       <div>
-        <strong>Bedriftsdashboard · Demo</strong>
+        <strong>{translate('Bedriftsdashboard · Demo')}</strong>
         <span>
-          Ditt eget demoområde · ingen ekte bestillinger, betalinger eller
-          e-post.
+          {translate(
+            'Ditt eget demoområde · ingen ekte bestillinger, betalinger eller e-post.',
+          )}
         </span>
       </div>
-      <nav aria-label="Demoverktøy">
+      <nav aria-label={translate('Demoverktøy')}>
         <button disabled={busy} onClick={() => void reset()}>
-          {busy ? 'Nullstiller …' : 'Start på nytt'}
+          {busy ? translate('Nullstiller …') : translate('Start på nytt')}
         </button>
       </nav>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{translate(error)}</p>}
     </aside>
   );
 }

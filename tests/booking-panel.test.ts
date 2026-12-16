@@ -6,7 +6,13 @@ import { ownerStatus } from '../lib/booking/owner-status';
 import { BookingPanel } from '../features/owner/BookingPanel';
 import type { BookingRecord } from '../lib/booking/types';
 
-function panel(status: BookingRecord['status'], threadId?: number) {
+import { LanguageContext } from '../features/owner/i18n/Language';
+
+function panel(
+  status: BookingRecord['status'],
+  threadId?: number,
+  language: 'nb' | 'en' = 'nb',
+) {
   const booking: BookingRecord = {
     foodtruckId: '7',
     businessId: '9',
@@ -48,16 +54,20 @@ function panel(status: BookingRecord['status'], threadId?: number) {
     },
   };
   return renderToStaticMarkup(
-    createElement(BookingPanel, {
-      booking,
-      displayStatus: ownerStatus(booking),
-      time: '12:00–14:00',
-      busy: false,
-      close: () => {},
-      message: () => {},
-      decide: async () => {},
-      inspectPayment: async () => {},
-    }),
+    createElement(
+      LanguageContext.Provider,
+      { value: { language, change: () => {} } },
+      createElement(BookingPanel, {
+        booking,
+        displayStatus: ownerStatus(booking),
+        time: '12:00–14:00',
+        busy: false,
+        close: () => {},
+        message: () => {},
+        decide: async () => {},
+        inspectPayment: async () => {},
+      }),
+    ),
   );
 }
 
@@ -90,5 +100,29 @@ test('order summary keeps the total visible and the reference inside the disclos
   assert.match(
     html,
     /<details><summary>.*Bestilling.*150.*kr.*agenda-toggle.*<\/summary>.*Referanse b1.*<\/details>/,
+  );
+});
+
+test('English panel preserves customer details and available booking actions', () => {
+  const html = panel('ACCEPTED', 42, 'en');
+  for (const text of [
+    'Eksempel AS',
+    'Torvet',
+    '3 guests',
+    'Send message',
+    'Cancel booking',
+    'Payment status',
+    'Reference b1',
+    'NOK',
+  ])
+    assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /Godkjenn|Avslå|Avlys booking|Accept<|Decline</);
+  assert.match(
+    panel('PENDING', undefined, 'en'),
+    /Unanswered.*Accept.*Decline/,
+  );
+  assert.doesNotMatch(
+    panel('CANCELLED', undefined, 'en'),
+    /Accept<|Decline<|Cancel booking/,
   );
 });

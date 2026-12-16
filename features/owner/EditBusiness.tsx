@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { api, errorMessage } from '@/lib/booking/client';
@@ -13,6 +14,7 @@ export function EditBusiness({
   disabled: boolean;
   onSaved: (updated: BusinessOption) => void;
 }) {
+  const { translate } = usePortalLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [initial, setInitial] = useState<BusinessContact>();
   const [busy, setBusy] = useState(false);
@@ -68,7 +70,7 @@ export function EditBusiness({
         disabled={disabled}
         onClick={open}
       >
-        <Pencil size={16} aria-hidden="true" /> Rediger bedrift
+        <Pencil size={16} aria-hidden="true" /> {translate('Rediger bedrift')}
       </button>
       <dialog
         className="business-dialog"
@@ -88,9 +90,9 @@ export function EditBusiness({
             }}
           >
             <div>
-              <h2 id="edit-business-title">Rediger bedrift</h2>
+              <h2 id="edit-business-title">{translate('Rediger bedrift')}</h2>
               <p className="business-org">
-                Org.nr.{' '}
+                {translate('Org.nr.')}{' '}
                 {business.organizationNumber?.replace(
                   /^(\d{3})(\d{3})(\d{3})$/,
                   '$1 $2 $3',
@@ -108,7 +110,7 @@ export function EditBusiness({
                 disabled={busy}
                 onClick={() => dialog.current?.close()}
               >
-                Avbryt
+                {translate('Avbryt')}
               </button>
               <button
                 data-tone="primary"
@@ -116,7 +118,7 @@ export function EditBusiness({
                 className="button button-primary"
                 disabled={busy}
               >
-                {busy ? 'Lagrer …' : 'Lagre endringer'}
+                {busy ? translate('Lagrer …') : translate('Lagre endringer')}
               </button>
             </div>
           </form>

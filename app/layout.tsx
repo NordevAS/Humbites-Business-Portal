@@ -1,3 +1,5 @@
+import { LanguageProvider, SkipLink } from '@/features/owner/i18n/Language';
+import { cookies } from 'next/headers';
 import { OwnerSessionProvider } from '@/features/owner/OwnerSession';
 import type { Metadata } from 'next';
 import { DemoProvider } from '@/components/DemoProvider';
@@ -22,26 +24,28 @@ export const metadata: Metadata = {
   description: 'Bedriftsdashboard for Humbites.',
   robots: { index: false, follow: false },
 };
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const language =
+    (await cookies()).get('hb_portal_language')?.value === 'en' ? 'en' : 'nb';
   return (
     <html lang="nb">
       <body>
-        <ConfirmationProvider>
-          <DemoProvider
-            mode={isShowcase() ? 'live' : getMode()}
-            showcase={isShowcase()}
-          >
-            <a className="skip-link" href="#main">
-              Hopp til innhold
-            </a>
-            <ShowcaseBar />
-            <OwnerSessionProvider>{children}</OwnerSessionProvider>
-          </DemoProvider>
-        </ConfirmationProvider>
+        <LanguageProvider initialLanguage={language}>
+          <ConfirmationProvider>
+            <DemoProvider
+              mode={isShowcase() ? 'live' : getMode()}
+              showcase={isShowcase()}
+            >
+              <SkipLink />
+              <ShowcaseBar />
+              <OwnerSessionProvider>{children}</OwnerSessionProvider>
+            </DemoProvider>
+          </ConfirmationProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

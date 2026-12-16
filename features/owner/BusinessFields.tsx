@@ -1,3 +1,4 @@
+import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useState } from 'react';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import { z } from 'zod';
@@ -41,6 +42,7 @@ export function BusinessFields({
   error: string;
   initial?: BusinessContact;
 }) {
+  const { translate } = usePortalLanguage();
   const [feedback, setFeedback] = useState<Record<string, string>>({});
   const duplicate =
     error === 'A business with this organization number already exists.';
@@ -54,7 +56,7 @@ export function BusinessFields({
             : feedback[name];
         function check(input: HTMLInputElement) {
           const issue = validate(input.value);
-          input.setCustomValidity(issue);
+          input.setCustomValidity(translate(issue));
           setFeedback((current) => ({ ...current, [name]: issue }));
         }
         return (
@@ -64,7 +66,7 @@ export function BusinessFields({
             data-valid={message === undefined ? undefined : !message}
           >
             <span className="business-field-title">
-              {label}
+              {translate(label)}
               <span
                 className="field-result"
                 id={name + '-result'}
@@ -74,7 +76,7 @@ export function BusinessFields({
                   (message ? (
                     <>
                       <CircleAlert size={15} />
-                      {message}
+                      {translate(message)}
                     </>
                   ) : (
                     <CircleCheck size={16} />
@@ -92,13 +94,15 @@ export function BusinessFields({
               }
               required
               autoComplete="off"
-              placeholder={placeholder}
+              placeholder={translate(placeholder)}
               maxLength={maxLength}
               type={name === 'email' ? 'email' : 'text'}
               inputMode={name === 'organizationNumber' ? 'numeric' : undefined}
               pattern={name === 'organizationNumber' ? '[0-9]{9}' : undefined}
               aria-label={
-                name === 'organizationNumber' ? 'Organisasjonsnummer' : label
+                name === 'organizationNumber'
+                  ? translate('Organisasjonsnummer')
+                  : translate(label)
               }
               aria-invalid={!!message}
               aria-describedby={name + '-result'}
@@ -111,7 +115,9 @@ export function BusinessFields({
       <BusinessPhoneField
         initial={initial?.phoneNumber}
         serverError={
-          duplicate ? 'Organisasjonsnummeret er allerede registrert.' : error
+          duplicate
+            ? translate('Organisasjonsnummeret er allerede registrert.')
+            : translate(error)
         }
       />
     </>
