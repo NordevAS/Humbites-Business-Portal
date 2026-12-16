@@ -1648,6 +1648,10 @@ form.capacity-form {
 .capacity-form .capacity-info-trigger:focus-visible {
   outline: 2px solid var(--hb-focus);
 }
+/* Radix copies the panel's stacking level to its portal wrapper. */
+[data-slot='popover-content']:is([data-owner-duration], .capacity-info-panel) {
+  z-index: 50;
+}
 .capacity-info-panel[data-slot='popover-content'] {
   display: grid;
   gap: 10px;
