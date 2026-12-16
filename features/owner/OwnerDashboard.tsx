@@ -60,11 +60,9 @@ import Link from '@/components/AppLink';
 import { useDemo } from '@/components/DemoProvider';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
 import {
-  statusLabel,
   type BookingRecord,
   type Settings,
   type Payment,
-  type BookingStatus,
   type OwnerOverview,
 } from '@/lib/booking/types';
 import { formatNok } from '@/domain';
@@ -86,7 +84,8 @@ import {
   canRelease,
 } from '@/lib/booking/payment-state';
 import './owner-dashboard.css';
-import { DateTile, Status, ownerStatus } from './BookingPresentation';
+import { inboxTabs, bookingTab, type InboxTab } from '../../lib/booking/inbox';
+import { DateTile, Status } from './BookingPresentation';
 
 import {
   useOwnerSession,
@@ -303,7 +302,7 @@ function Dashboard({
   const hasUnsavedEditorChanges = dirty || locationDirty;
   const anyEditorBusy = editorBusy || locationBusy;
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<InboxTab>('PENDING');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
   const [totalPages, setTotalPages] = useState(1);
@@ -368,7 +367,7 @@ function Dashboard({
       data: BookingRecord[];
       pagination?: { totalPages: number; total: number };
     }>(
-      `${base}/bookings?page=${page}&limit=10${status ? `&status=${status}` : ''}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
+      `${base}/bookings?page=${page}&limit=10&status=${status}${query ? `&q=${encodeURIComponent(query)}` : ''}`,
     );
     if (sequence !== inboxSequence.current) return;
     setBookings(result.data);
@@ -485,7 +484,7 @@ function Dashboard({
       setNotice('');
     });
   }
-  function showInbox(nextStatus = '') {
+  function showInbox(nextStatus: InboxTab = 'PENDING') {
     if (busy) return;
     setStatus(nextStatus);
     setPage(1);
@@ -1548,7 +1547,7 @@ function Dashboard({
                           <ArrowUpRight size={16} />
                         </small>
                       </button>
-                      <button onClick={() => showInbox('ACCEPTED')}>
+                      <button onClick={() => showInbox('UPCOMING')}>
                         <span>
                           <Check size={19} /> Godkjente bookinger
                         </span>
@@ -1602,7 +1601,7 @@ function Dashboard({
                               className="owner-upcoming-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox('ACCEPTED');
+                                showInbox('UPCOMING');
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1649,7 +1648,7 @@ function Dashboard({
                               className="owner-recent-row"
                               key={booking.id}
                               onClick={() => {
-                                showInbox();
+                                showInbox(bookingTab(booking));
                                 setQuery(booking.id);
                                 setSearch(booking.id);
                               }}
@@ -1716,6 +1715,25 @@ function Dashboard({
                       <strong>Nye forespørsler</strong>
                       {requestToggle}
                     </div>
+                    <div
+                      className="owner-request-tabs"
+                      role="group"
+                      aria-label="Forespørsler"
+                    >
+                      {(Object.keys(inboxTabs) as InboxTab[]).map((key) => (
+                        <button
+                          key={key}
+                          disabled={busy}
+                          aria-pressed={status === key}
+                          onClick={() => {
+                            setStatus(key);
+                            setPage(1);
+                          }}
+                        >
+                          {inboxTabs[key]}
+                        </button>
+                      ))}
+                    </div>
                     <div className="owner-inbox-tools">
                       <form
                         onSubmit={(e) => {
@@ -1735,41 +1753,26 @@ function Dashboard({
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                         />
-                        <button data-tone="primary" type="submit" disabled={busy}>
+                        <button
+                          data-tone="primary"
+                          type="submit"
+                          disabled={busy}
+                        >
                           Søk
                         </button>
                       </form>
-                      <label className="owner-status-filter">
-                        <span>Status</span>
-                        <select
-                          disabled={busy}
-                          value={status}
-                          onChange={(e) => {
-                            setPage(1);
-                            setStatus(e.target.value);
-                          }}
-                        >
-                          <option value="">Alle statuser</option>
-                          {Object.keys(statusLabel).map((value) => (
-                            <option key={value} value={value}>
-                              {ownerStatus[value as BookingStatus]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {(query || status) && (
+                      {query && (
                         <button
                           data-tone="neutral"
                           className="owner-inline-link"
                           disabled={busy}
                           onClick={() => {
                             setPage(1);
-                            setStatus('');
                             setSearch('');
                             setQuery('');
                           }}
                         >
-                          Nullstill filter
+                          Nullstill søk
                         </button>
                       )}
                     </div>
@@ -1803,15 +1806,11 @@ function Dashboard({
                       <div className="owner-empty">
                         <Inbox size={36} />
                         <h2>
-                          {query || status
-                            ? 'Ingen treff denne gangen.'
-                            : 'Her starter neste samling.'}
+                          {query
+                            ? 'Ingen treff i denne kategorien.'
+                            : 'Ingen forespørsler her ennå.'}
                         </h2>
-                        <p>
-                          {query || status
-                            ? 'Prøv et annet navn eller fjern filtrene.'
-                            : 'Når en kunde sender en forespørsel til denne trucken, dukker den opp her.'}
-                        </p>
+                        {query && <p>Prøv et annet søk eller bytt kategori.</p>}
                       </div>
                     ) : (
                       <div className="owner-booking-list">

@@ -222,7 +222,15 @@ export function permittedQuery(
     return null;
   if (
     status &&
-    !['PENDING', 'ACCEPTED', 'DECLINED', 'CANCELLED'].includes(status)
+    ![
+      'PENDING',
+      'ACCEPTED',
+      'DECLINED',
+      'CANCELLED',
+      'UPCOMING',
+      'COMPLETED',
+      'CLOSED',
+    ].includes(status)
   )
     return null;
   if (search && (search.length > 120 || /[\u0000-\u001f]/.test(search)))

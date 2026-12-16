@@ -678,19 +678,25 @@
   padding: 8px 13px;
   border-radius: 5px;
 }
-.owner-status-filter {
+.owner-request-tabs {
   display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 12px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--owner-border);
+  margin: 16px 0;
 }
-.owner-status-filter select {
-  border: 1px solid var(--hb-control);
-  border-radius: 7px;
-  background: var(--hb-surface);
-  padding: 11px 30px 11px 10px;
-  font-size: 13px;
+.owner-request-tabs button {
+  flex: 1;
   min-height: 44px;
+  padding: 10px 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.owner-request-tabs button[aria-pressed='true'] {
+  font-weight: 700;
+  border-color: currentColor;
 }
 .owner-inbox-meta {
   display: flex;
@@ -1189,16 +1195,12 @@
     min-width: 100%;
     flex: 1;
   }
-  .owner-search input,
-  .owner-status-filter select {
+  .owner-search input {
     font-size: 16px;
   }
-  .owner-status-filter {
-    flex: 1;
-  }
-  .owner-status-filter select {
-    flex: 1;
-    min-width: 0;
+  .owner-request-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
   }
   .owner-inbox-meta {
     font-size: 11px;

@@ -1,3 +1,4 @@
+import { bookingTab } from '../booking/inbox';
 import { z } from 'zod';
 import type {
   BookingStatus,
@@ -331,12 +332,13 @@ export function ownerPage(
   requireOwner(state);
   assertTruck(state, truckId);
   const { page, limit, status, q } = ownerBookingListSchema.parse(query);
+  const now = Date.now();
   const search = q?.toLocaleLowerCase('nb-NO');
   const list = Object.values(state.bookings)
     .filter(
       (x) =>
         x.foodtruckId === truckId &&
-        (!status || x.status === status) &&
+        (!status || x.status === status || bookingTab(x, now) === status) &&
         (!search ||
           [
             x.id,
