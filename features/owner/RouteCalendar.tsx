@@ -128,6 +128,7 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
                   : 'Velg første dag'}
             </span>
             <button
+              data-tone="primary"
               type="button"
               disabled={!days}
               onClick={() => {

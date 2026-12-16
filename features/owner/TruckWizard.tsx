@@ -72,6 +72,7 @@ function PhotoSlot({
       </label>
       {file && (
         <button
+          data-tone="danger"
           type="button"
           aria-label={`Fjern ${label}`}
           onClick={() => onChange()}
@@ -125,6 +126,7 @@ export function TruckWizard({
       (await confirm({
         title: 'Avbryt opprettelsen?',
         message: 'Opplysningene og bildene du har valgt, blir ikke lagret.',
+        tone: 'danger',
         confirmLabel: 'Avbryt opprettelsen',
       }))
     )
@@ -156,6 +158,7 @@ export function TruckWizard({
       !(await confirm({
         title: 'Hopp over bildene?',
         message: 'Matvognen lagres uten bildene du har valgt.',
+        tone: 'warning',
         confirmLabel: 'Lagre uten bilder',
       }))
     )
@@ -217,17 +220,18 @@ export function TruckWizard({
   const actions = (
     <div className="wizard-actions">
       {error && <div role="alert">{error}</div>}
-      <button className="primary" type="submit" disabled={busy || pending}>
+      <button data-tone="primary" className="primary" type="submit" disabled={busy || pending}>
         {busy
           ? 'Lagrer utkast …'
           : ['Neste – Lokasjon', 'Neste – Bilder', 'Opprett som utkast'][step]}
       </button>
       {step === 2 && (
-        <button type="button" disabled={busy} onClick={() => void save(true)}>
+        <button data-tone="neutral" type="button" disabled={busy} onClick={() => void save(true)}>
           Hopp over bilder
         </button>
       )}
       <button
+        data-tone="neutral"
         type="button"
         disabled={busy || pending}
         onClick={() => (step ? go(step - 1) : void cancel())}

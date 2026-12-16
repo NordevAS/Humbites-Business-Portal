@@ -9,7 +9,7 @@
   gap: 8px;
 }
 .fields button {
-  background: white;
+  background: var(--hb-surface);
   border: 1px solid var(--hb-line);
   border-radius: 12px;
   padding: clamp(9px, 2vw, 15px);
@@ -40,7 +40,7 @@
   margin-top: 10px;
   padding: clamp(8px, 2vw, 20px);
   border: 1px solid var(--hb-line);
-  background: white;
+  background: var(--hb-surface);
   border-radius: 16px;
 }
 .panel :global(.rdp-month) {
@@ -107,7 +107,7 @@
 .panel :global(.rdp-range_start),
 .panel :global(.rdp-range_end) {
   background: var(--hb-ink);
-  color: white;
+  color: var(--hb-surface);
   border-radius: 10px;
 }
 .panel :global(.rdp-range_start):not(:global(.rdp-range_end)) {

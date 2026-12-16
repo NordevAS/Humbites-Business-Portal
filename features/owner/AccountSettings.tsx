@@ -159,6 +159,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
             void confirm({
               title: 'Forlate Min konto?',
               message: 'Endringer som ikke er lagret, vil gå tapt.',
+              tone: 'warning',
               confirmLabel: 'Gå videre',
             }).then((ok) => {
               if (ok) router.push('/portal');
@@ -257,12 +258,13 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     }}
                   />
                   <div className="account-buttons">
-                    <button type="button" onClick={() => file.current?.click()}>
+                    <button data-tone="secondary" type="button" onClick={() => file.current?.click()}>
                       <Camera size={17} />{' '}
                       {draft.image ? 'Bytt bilde' : 'Last opp bilde'}
                     </button>
                     {draft.image && (
                       <button
+                        data-tone="danger"
                         type="button"
                         onClick={() => setDraft({ ...draft, image: null })}
                       >
@@ -299,6 +301,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                 </label>
               </div>
               <button
+                data-tone="primary"
                 className="account-primary"
                 disabled={!dirty || !draft.firstName?.trim()}
               >
@@ -380,8 +383,9 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                     </label>
                   </div>
                   <div className="account-buttons">
-                    <button className="account-primary">Bekreft endring</button>
+                    <button data-tone="success" className="account-primary">Bekreft endring</button>
                     <button
+                      data-tone="neutral"
                       type="button"
                       onClick={() => {
                         setSent(false);
@@ -394,6 +398,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                 </>
               ) : (
                 <button
+                  data-tone="primary"
                   disabled={
                     !email.trim() ||
                     email.trim().toLowerCase() === saved.email.toLowerCase()
@@ -450,6 +455,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                   </div>
                   {linked ? (
                     <button
+                      data-tone="danger"
                       disabled={busy || last}
                       onClick={async () => {
                         if (
@@ -457,6 +463,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                             title: 'Koble fra ' + name + '?',
                             message:
                               'Du kan ikke lenger logge inn med denne kontoen.',
+                            tone: 'danger',
                             confirmLabel: 'Koble fra',
                           })
                         )
@@ -483,7 +490,7 @@ export function AccountSettings({ appleEnabled }: { appleEnabled: boolean }) {
                         }
                         method="post"
                       >
-                        <button disabled={busy || !!dirty || sent}>
+                        <button data-tone="secondary" disabled={busy || !!dirty || sent}>
                           Koble til
                         </button>
                       </form>

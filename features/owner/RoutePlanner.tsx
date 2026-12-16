@@ -121,6 +121,7 @@ export function RoutePlanner({
       </p>
       <div className="service-actions">
         <button
+          data-tone="secondary"
           className="button button-secondary"
           disabled={busy}
           onClick={editHome}
@@ -150,6 +151,7 @@ export function RoutePlanner({
                 {stop.toTime} · {stop.serviceRadiusKm} km
               </div>
               <button
+                data-tone="secondary"
                 className="button button-secondary"
                 onClick={() => edit(i)}
               >
@@ -158,6 +160,7 @@ export function RoutePlanner({
             </div>
           ))}
           <button
+            data-tone="primary"
             className="button button-primary"
             onClick={() => edit(stops.length)}
           >
@@ -269,6 +272,7 @@ export function RoutePlanner({
           </p>
           <div className="service-actions">
             <button
+              data-tone="neutral"
               className="button button-secondary"
               disabled={busy}
               onClick={() => edit(null)}
@@ -277,6 +281,7 @@ export function RoutePlanner({
             </button>
             {stops[editing] && (
               <button
+                data-tone="danger"
                 className="button button-secondary"
                 disabled={busy}
                 onClick={() => {
@@ -288,6 +293,7 @@ export function RoutePlanner({
               </button>
             )}
             <button
+              data-tone="primary"
               className="button button-primary"
               disabled={
                 busy ||

@@ -17,6 +17,7 @@ type Confirmation = {
   title: string;
   message: string;
   confirmLabel: string;
+  tone?: 'success' | 'danger' | 'warning';
   keyword?: 'AVLYS' | 'CANCEL';
 };
 type Confirm = (request: Confirmation) => Promise<boolean>;
@@ -92,6 +93,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
           />
           <AlertDialog.Content
             className="confirmation-dialog"
+            data-owner-tone={prompt?.tone}
             onOpenAutoFocus={(event) => {
               if (field.current) {
                 event.preventDefault();
@@ -162,6 +164,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   className="button button-secondary"
+                  data-tone={prompt?.tone ? 'neutral' : undefined}
                   onClick={() => settle(false)}
                 >
                   {prompt?.keyword
@@ -176,6 +179,7 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     className="button button-primary"
+                    data-tone={prompt.tone}
                     disabled={!canConfirm(prompt.keyword, typed)}
                     onClick={(event) => {
                       if (

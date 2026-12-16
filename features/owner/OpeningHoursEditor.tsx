@@ -168,8 +168,9 @@ export function OpeningHoursEditor({
     title: string,
     message: string,
     confirmLabel = 'Ja, bruk endringen',
+    tone: 'danger' | 'warning' = 'warning',
   ) {
-    return confirm({ title, message, confirmLabel });
+    return confirm({ title, message, confirmLabel, tone });
   }
   async function removeRange(
     rows: OpeningInterval[],
@@ -181,6 +182,7 @@ export function OpeningHoursEditor({
         'Fjerne dette tidsrommet?',
         `Tidsrommet ${intervalLabel(rows[index])} fjernes fra utkastet. Du må lagre for å endre tilgjengeligheten.`,
         'Ja, fjern tidsrommet',
+        'danger',
       )
     )
       apply(rows.filter((_, i) => i !== index));
@@ -328,6 +330,7 @@ export function OpeningHoursEditor({
         'Fjerne datounntaket?',
         `Den faste ukeplanen gjelder igjen for ${draft.dateOverrides[index].date}, med mindre en stengt periode eller tidligere stengt dato gjelder.`,
         'Ja, fjern unntaket',
+        'danger',
       )
     )
       change((state) => ({
@@ -361,6 +364,7 @@ export function OpeningHoursEditor({
         'Forkaste ulagrede endringer?',
         'Åpningstider, unntak og perioder går tilbake til sist lagrede verdier.',
         'Ja, forkast endringene',
+        'danger',
       )
     ) {
       setDraft(JSON.parse(incoming));
@@ -593,6 +597,7 @@ export function OpeningHoursEditor({
               </select>
             </label>
             <button
+              data-tone="secondary"
               type="button"
               className="button button-secondary"
               disabled={busy}
@@ -710,6 +715,7 @@ export function OpeningHoursEditor({
               </select>
             </label>
             <button
+              data-tone="secondary"
               type="button"
               className="button button-secondary"
               disabled={busy}
@@ -745,6 +751,7 @@ export function OpeningHoursEditor({
             />
           </label>
           <button
+            data-tone="secondary"
             type="button"
             className="button button-secondary"
             disabled={busy || !dateToAdd}
@@ -827,6 +834,7 @@ export function OpeningHoursEditor({
                   <small className="schedule-field-warning" aria-hidden="true"> </small>
                 </label>
                 <button
+                  data-tone="danger"
                   type="button"
                   className="schedule-remove"
                   disabled={busy}
@@ -872,6 +880,7 @@ export function OpeningHoursEditor({
             <p>Disse datoene overstyrer både ukeplan og egne åpningstider.</p>
             {draft.closedDates.map((date) => (
               <button
+                data-tone="danger"
                 type="button"
                 key={date}
                 disabled={busy}
@@ -881,6 +890,7 @@ export function OpeningHoursEditor({
                     'Fjerne stengt dato?',
                     `${date} følger deretter ukeplanen eller et eget datounntak.`,
                     'Ja, fjern datoen',
+                    'danger',
                   ).then((ok) => {
                     if (ok)
                       change((state) => ({
@@ -950,6 +960,7 @@ export function OpeningHoursEditor({
           </div>
           <div className="schedule-holiday-actions">
             <button
+              data-tone="secondary"
               type="button"
               className="schedule-add"
               disabled={busy}
@@ -964,6 +975,7 @@ export function OpeningHoursEditor({
               Velg alle uten eksisterende unntak
             </button>
             <button
+              data-tone="warning"
               type="button"
               className="button button-secondary"
               disabled={busy || !chosenHolidays.length}
@@ -1062,6 +1074,7 @@ export function OpeningHoursEditor({
               <small className="schedule-field-warning" aria-hidden="true"> </small>
             </label>
             <button
+              data-tone="danger"
               type="button"
               className="schedule-remove"
               disabled={busy}
@@ -1071,6 +1084,7 @@ export function OpeningHoursEditor({
                   'Fjerne den stengte perioden?',
                   `Ukeplan og datounntak vil gjelde igjen fra ${row.from} til ${row.to}.`,
                   'Ja, fjern perioden',
+                  'danger',
                 ).then((ok) => {
                   if (ok)
                     change((state) => ({
@@ -1088,6 +1102,7 @@ export function OpeningHoursEditor({
           </details>
         ))}
         <button
+          data-tone="warning"
           type="button"
           className="schedule-add"
           disabled={busy || draft.vacationRanges.length >= 100}
@@ -1208,6 +1223,7 @@ export function OpeningHoursEditor({
           </div>
           <div className="schedule-month-nav">
             <button
+              data-tone="neutral"
               type="button"
               className="schedule-icon-button"
               aria-label="Forrige måned"
@@ -1217,6 +1233,7 @@ export function OpeningHoursEditor({
             </button>
             <h4>{displayDate(`${month}-01`, { month: 'long', year: 'numeric' })}</h4>
             <button
+              data-tone="neutral"
               type="button"
               className="schedule-icon-button"
               aria-label="Neste måned"
@@ -1226,6 +1243,7 @@ export function OpeningHoursEditor({
             </button>
           </div>
           <button
+            data-tone="neutral"
             type="button"
             className="schedule-add"
             onClick={() => {
@@ -1239,6 +1257,7 @@ export function OpeningHoursEditor({
             <div className="service-banner error" role="alert">
               <p>{previewError}</p>
               <button
+                data-tone="secondary"
                 type="button"
                 className="schedule-add"
                 onClick={() => setRefresh((value) => value + 1)}
@@ -1374,6 +1393,7 @@ export function OpeningHoursEditor({
                     </p>
                   )}
                   <button
+                    data-tone="secondary"
                     type="button"
                     disabled={busy}
                     className="schedule-add"
@@ -1423,6 +1443,7 @@ export function OpeningHoursEditor({
         </div>
         <div>
           <button
+            data-tone="danger"
             type="button"
             className="button button-secondary"
             disabled={busy || !dirty}
@@ -1431,6 +1452,7 @@ export function OpeningHoursEditor({
             Forkast
           </button>
           <button
+            data-tone="primary"
             type="button"
             className="button button-primary"
             disabled={busy || !dirty || !validation.success}

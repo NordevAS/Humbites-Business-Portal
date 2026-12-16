@@ -89,12 +89,13 @@ function Preview({
         />
         <div>
           {photo.isMain ? (
-            <button type="button" onClick={choose}>
+            <button data-tone="secondary" type="button" onClick={choose}>
               <X size={16} />
               Flytt til galleri
             </button>
           ) : (
             <button
+              data-tone="secondary"
               type="button"
               onClick={choose}
               title="Bruk som hovedbilde"
@@ -108,6 +109,7 @@ function Preview({
             <small>Brukes i menyen</small>
           ) : (
             <button
+              data-tone="danger"
               type="button"
               onClick={remove}
               aria-label={`Slett ${alt.toLowerCase()}`}
@@ -125,6 +127,7 @@ function Preview({
           aria-label={`Endre plassering av bilde ${number}`}
         >
           <button
+            data-tone="neutral"
             type="button"
             aria-label={`Flytt bilde ${number} tidligere`}
             title="Flytt én plass tidligere"
@@ -137,6 +140,7 @@ function Preview({
             {number} / {total}
           </span>
           <button
+            data-tone="neutral"
             type="button"
             aria-label={`Flytt bilde ${number} senere`}
             title="Flytt én plass senere"
@@ -244,6 +248,7 @@ export function ImageManager({
       !(await confirm({
         title: deletions === 1 ? 'Slett bildet?' : `Slett ${deletions} bilder?`,
         message: 'Bildene du har fjernet, slettes permanent når du lagrer.',
+        tone: 'danger',
         confirmLabel: 'Slett og lagre',
       }))
     )
@@ -283,7 +288,7 @@ export function ImageManager({
         drag={{
           draggable: !busy,
           style:
-            target === photo.id ? { outline: '3px solid #d6980b' } : undefined,
+            target === photo.id ? { outline: '3px solid var(--hb-focus)' } : undefined,
           onDragStart(e) {
             dragging.current = photo.id;
             e.dataTransfer.effectAllowed = 'move';
@@ -322,6 +327,7 @@ export function ImageManager({
       <div role="alert">
         {error}{' '}
         <button
+          data-tone="secondary"
           onClick={() => {
             setError('');
             setAttempt((n) => n + 1);
@@ -387,10 +393,10 @@ export function ImageManager({
       )}
       {notice && <div role="status">{notice}</div>}
       <div className={styles.actions}>
-        <button type="button" onClick={() => void save()} disabled={!dirty}>
+        <button data-tone="primary" type="button" onClick={() => void save()} disabled={!dirty}>
           {busy ? 'Lagrer …' : 'Lagre endringer'}
         </button>
-        <button type="button" onClick={() => edit(saved)}>
+        <button data-tone="neutral" type="button" onClick={() => edit(saved)}>
           Avbryt
         </button>
       </div>

@@ -83,6 +83,7 @@ export function TimeRanges({
             <span>Slutter neste dag</span>
           </label>
           <button
+            data-tone="danger"
             type="button"
             disabled={disabled}
             className="schedule-remove"
@@ -94,6 +95,7 @@ export function TimeRanges({
         </div>
       ))}
       <button
+        data-tone="secondary"
         type="button"
         className="schedule-add"
         disabled={disabled || value.length >= 10}

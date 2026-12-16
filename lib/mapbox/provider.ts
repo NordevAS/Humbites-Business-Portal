@@ -189,8 +189,18 @@ export async function getDirections(
     : getFoodTruck(input.truckId);
   if (!truck || !isCoordinates(input.destination))
     return failure('invalid-input', 'Velg truck og sted på nytt.');
+  return getDrivingRoute(truck.coordinates, input.destination, options);
+}
+
+export async function getDrivingRoute(
+  origin: Coordinates,
+  destination: Coordinates,
+  options: ProviderOptions,
+): Promise<DirectionsResponse> {
+  if (!isCoordinates(origin) || !isCoordinates(destination))
+    return failure('invalid-input', 'Ugyldig kartposisjon.');
   const url = new URL(
-    `https://api.mapbox.com/directions/v5/mapbox/driving/${pair(truck.coordinates)};${pair(input.destination)}`,
+    `https://api.mapbox.com/directions/v5/mapbox/driving/${pair(origin)};${pair(destination)}`,
   );
   url.searchParams.set('geometries', 'geojson');
   url.searchParams.set('overview', 'full');
@@ -225,6 +235,19 @@ export async function getDirections(
     status: 'ready',
     source: 'mapbox',
     geometry: geometry as LineGeometry,
+    ...(typeof routes[0].duration === 'number' &&
+    Number.isFinite(routes[0].duration) &&
+    routes[0].duration >= 0 &&
+    typeof routes[0].distance === 'number' &&
+    Number.isFinite(routes[0].distance) &&
+    routes[0].distance >= 0
+      ? {
+          metrics: {
+            durationSeconds: routes[0].duration,
+            distanceMeters: routes[0].distance,
+          },
+        }
+      : {}),
   };
 }
 

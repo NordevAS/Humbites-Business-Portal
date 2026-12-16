@@ -62,6 +62,7 @@ export function EditBusiness({
   return (
     <>
       <button
+        data-tone="secondary"
         type="button"
         className="edit-business"
         disabled={disabled}
@@ -101,6 +102,7 @@ export function EditBusiness({
             </fieldset>
             <div className="business-dialog-actions">
               <button
+                data-tone="neutral"
                 className="button"
                 type="button"
                 disabled={busy}
@@ -109,6 +111,7 @@ export function EditBusiness({
                 Avbryt
               </button>
               <button
+                data-tone="primary"
                 type="submit"
                 className="button button-primary"
                 disabled={busy}

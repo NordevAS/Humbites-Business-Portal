@@ -11,6 +11,7 @@ import './booking-service.css';
 import './showcase.css';
 import './discovery.css';
 import './theme.css';
+import '@/features/owner/palette.css';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   metadataBase: new URL(

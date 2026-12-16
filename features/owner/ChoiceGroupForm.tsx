@@ -206,6 +206,7 @@ export function ChoiceGroupForm({
           <div className={s.groupRow} key={i}>
             <div className={s.move}>
               <button
+                data-tone="neutral"
                 type="button"
                 disabled={moves[i].up === -1}
                 aria-label={
@@ -216,6 +217,7 @@ export function ChoiceGroupForm({
                 <ArrowUp size={17} />
               </button>
               <button
+                data-tone="neutral"
                 type="button"
                 disabled={moves[i].down === -1}
                 aria-label={
@@ -259,6 +261,7 @@ export function ChoiceGroupForm({
                 </label>
               )}
               <button
+                data-tone="danger"
                 type="button"
                 disabled={options.length === 1}
                 aria-label={'Fjern alternativ ' + (i + 1)}
@@ -274,6 +277,7 @@ export function ChoiceGroupForm({
         ))}
         <div className={s.actions}>
           <button
+            data-tone="secondary"
             type="button"
             onClick={() => {
               changed();
@@ -350,14 +354,14 @@ export function ChoiceGroupForm({
         </details>
         {(message || error) && <p role="alert">{message || error}</p>}
         <div className={s.actions}>
-          <button className={s.primary}>
+          <button data-tone="primary" className={s.primary}>
             {busy
               ? 'Lagrer …'
               : initial
                 ? 'Lagre valggruppe'
                 : 'Opprett valggruppe'}
           </button>
-          <button type="button" onClick={cancel}>
+          <button data-tone="neutral" type="button" onClick={cancel}>
             Avbryt
           </button>
         </div>

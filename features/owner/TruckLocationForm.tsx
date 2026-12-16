@@ -40,7 +40,9 @@ function coordinatesFor(
   return isCoordinates(point) ? point : undefined;
 }
 
-function initialLocation(truck: TruckLocation | undefined): EventLocation {
+export function initialLocation(
+  truck: TruckLocation | undefined,
+): EventLocation {
   const fields = fieldsFor(truck);
   const label = [
     fields.address,
@@ -316,6 +318,7 @@ export function TruckLocationForm({
               : 'Ingen ulagrede endringer'}
         </span>
         <button
+          data-tone="danger"
           type="button"
           disabled={busy || resolvingLocation || !dirty}
           className="button button-secondary"
@@ -327,6 +330,7 @@ export function TruckLocationForm({
           Forkast
         </button>
         <button
+          data-tone="primary"
           disabled={busy || resolvingLocation || !dirty || !point}
           className="button button-primary"
         >

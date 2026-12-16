@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { geocode, getDirections, getMatrix } from '../lib/mapbox/provider';
+import {
+  geocode,
+  getDirections,
+  getDrivingRoute,
+  getMatrix,
+} from '../lib/mapbox/provider';
 import {
   parseDirectionsInput,
   parseGeocodingInput,
@@ -438,4 +443,31 @@ test('server bodies are bounded in bytes even without content-length and no-stor
     assert.equal(takeRequestBudget('test-operation', 1000), true);
   assert.equal(takeRequestBudget('test-operation', 1000), false);
   assert.equal(takeRequestBudget('test-operation', 61000), true);
+});
+
+test('booking travel uses the selected origin and metrics from the drawn route', async () => {
+  const geometry = {
+    type: 'LineString',
+    coordinates: [
+      [10, 60],
+      [11, 61],
+    ],
+  };
+  const result = await getDrivingRoute(
+    { longitude: 10, latitude: 60 },
+    { longitude: 11, latitude: 61 },
+    {
+      token,
+      fetcher: mock(
+        { code: 'Ok', routes: [{ geometry, duration: 125, distance: 765 }] },
+        (url) => assert.ok(url.pathname.endsWith('/10,60;11,61')),
+      ),
+    },
+  );
+  assert.deepEqual(result, {
+    status: 'ready',
+    source: 'mapbox',
+    geometry,
+    metrics: { durationSeconds: 125, distanceMeters: 765 },
+  });
 });
