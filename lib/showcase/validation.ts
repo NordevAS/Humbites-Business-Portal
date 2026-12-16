@@ -1,3 +1,4 @@
+import { validStops, stopWindow } from '../booking/route-time';
 import { z } from 'zod';
 import type { Settings } from '@/lib/booking/types';
 import {
@@ -30,6 +31,14 @@ export const routeStopsSchema = z
       .object({
         city: z.string().trim().min(1).max(100),
         serviceRadiusKm: z.number().min(0.1).max(3000),
+        fromTime: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
+        toTime: z
+          .string()
+          .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+          .optional(),
         from: z.string().date(),
         to: z.string().date(),
         label: z.string().trim().min(1).max(500),
@@ -38,12 +47,10 @@ export const routeStopsSchema = z
       .strict(),
   )
   .max(365)
-  .refine((rows) => {
-    const sorted = [...rows].sort((a, b) => a.from.localeCompare(b.from));
-    return sorted.every(
-      (row, i) => row.from <= row.to && (!i || sorted[i - 1].to < row.from),
-    );
-  }, 'Kontroller datoene. Rutestopp kan ikke overlappe.');
+  .refine(
+    validStops,
+    'Kontroller datoer og klokkeslett. Rutestopp kan ikke overlappe.',
+  );
 export const eventSchema = z
   .object({
     location: z
@@ -343,13 +350,22 @@ export function availabilityReasons(
   if (event.guestCount > settings.maxGuests)
     reasons.push('GUEST_CAPACITY_EXCEEDED');
 
-  const dates = new Set(
-    (localMinutes ?? localEventMinutes(startsAt, endsAt)).map((m) => m.date),
+  const { reservedStartsAt, reservedEndsAt } = reservationRange(
+    startsAt,
+    endsAt,
+    settings,
   );
-  for (const date of dates) {
-    const stop = settings.routeStops?.find(
-      (row) => row.from <= date && date <= row.to,
-    );
+  const minutes =
+    localMinutes &&
+    +reservedStartsAt === +startsAt &&
+    +reservedEndsAt === +endsAt
+      ? localMinutes
+      : localEventMinutes(reservedStartsAt, reservedEndsAt);
+  for (const { date, minute } of minutes) {
+    const stop = settings.routeStops?.find((row) => {
+      const window = stopWindow(row, date);
+      return window && window.start <= minute && minute < window.end;
+    });
     if (
       distanceKm(stop?.coordinates ?? origin, event.location.coordinates) >
       (stop?.serviceRadiusKm ?? settings.serviceRadiusKm)

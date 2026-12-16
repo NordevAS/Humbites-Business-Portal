@@ -28,6 +28,7 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
   const first = useRef<HTMLButtonElement>(null);
   const days =
     from && to ? differenceInCalendarDays(parseISO(to), parseISO(from)) + 1 : 0;
+  const fullDays = stops.filter((stop) => !stop.fromTime);
   const visible = stops.filter(
     (stop) =>
       stop.from.slice(0, 7) <= key(month).slice(0, 7) &&
@@ -35,7 +36,7 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
   );
 
   function select(date: Date) {
-    const period = pickPeriod({ from, to }, field, key(date), stops);
+    const period = pickPeriod({ from, to }, field, key(date), fullDays);
     if (!period) {
       setWarning(
         'Perioden går over et annet stopp. Velg en tidligere sluttdato eller en ny startdato.',
@@ -95,7 +96,7 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
                 ? { from: parseISO(from), to: to ? parseISO(to) : undefined }
                 : undefined
             }
-            disabled={stops.map((stop) => ({
+            disabled={fullDays.map((stop) => ({
               from: parseISO(stop.from),
               to: parseISO(stop.to),
             }))}
@@ -108,9 +109,10 @@ export function RouteCalendar({ from, to, stops, onChange }: Props) {
           {visible.length > 0 && (
             <div className={styles.reserved}>
               {visible.map((stop) => (
-                <span key={stop.from}>
-                  {stop.city} · {format(parseISO(stop.from), 'dd.MM')}–
-                  {format(parseISO(stop.to), 'dd.MM')}
+                <span key={stop.from + (stop.fromTime ?? '')}>
+                  {stop.city} · {format(parseISO(stop.from), 'dd.MM')}{' '}
+                  {stop.fromTime}–{format(parseISO(stop.to), 'dd.MM')}{' '}
+                  {stop.toTime}
                 </span>
               ))}
             </div>

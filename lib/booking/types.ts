@@ -82,6 +82,8 @@ export interface SchedulePreview {
   }[];
 }
 export interface RouteStop {
+  fromTime?: string;
+  toTime?: string;
   city: string;
   serviceRadiusKm: number;
   from: string;

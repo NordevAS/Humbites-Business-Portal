@@ -6,6 +6,7 @@ import { isCoordinates, type EventLocation } from '@/domain';
 import { api, errorMessage } from '@/lib/booking/client';
 import type { RouteStop, Settings } from '@/lib/booking/types';
 import { detailsFromLocation } from './TruckLocationForm';
+import { startKey, endKey } from '@/lib/booking/route-time';
 import { RouteCalendar } from './RouteCalendar';
 import { displayDate } from './schedule-helpers';
 
@@ -38,6 +39,9 @@ export function RoutePlanner({
   const [radius, setRadius] = useState('');
   const km = Number(radius);
   const validRadius = km >= 0.1 && km <= 3000;
+  const [allDay, setAllDay] = useState(true);
+  const [fromTime, setFromTime] = useState('09:00');
+  const [toTime, setToTime] = useState('17:00');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [location, setLocation] = useState<EventLocation>(blank);
@@ -46,7 +50,17 @@ export function RoutePlanner({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const remaining = stops.filter((_, i) => i !== editing);
-  const overlap = remaining.find((stop) => stop.from <= to && from <= stop.to);
+  const period = { from, to, ...(!allDay && { fromTime, toTime }) };
+  const invalidTime =
+    !allDay && (!fromTime || !toTime || (from === to && fromTime >= toTime));
+  const overlap =
+    from &&
+    to &&
+    !invalidTime &&
+    remaining.find(
+      (stop) =>
+        startKey(stop) < endKey(period) && startKey(period) < endKey(stop),
+    );
   useEffect(() => {
     onDirty(editing !== null);
     return () => onDirty(false);
@@ -57,6 +71,9 @@ export function RoutePlanner({
     setEditing(index);
     setCity(stop?.city ?? '');
     setRadius(String(stop?.serviceRadiusKm ?? settings.serviceRadiusKm));
+    setAllDay(!stop?.fromTime);
+    setFromTime(stop?.fromTime ?? '09:00');
+    setToTime(stop?.toTime ?? '17:00');
     setFrom(stop?.from ?? '');
     setTo(stop?.to ?? '');
     setLocation(
@@ -77,7 +94,9 @@ export function RoutePlanner({
       const result = await api<{ data: Settings }>(path, {
         method: 'PATCH',
         body: JSON.stringify({
-          routeStops: routeStops.sort((a, b) => a.from.localeCompare(b.from)),
+          routeStops: routeStops.sort((a, b) =>
+            startKey(a).localeCompare(startKey(b)),
+          ),
         }),
       });
       onSaved(result.data);
@@ -95,9 +114,9 @@ export function RoutePlanner({
     <section className="service-card service-form owner-settings-form">
       <h2>Fast lokasjon · {home || 'Se innstillinger'}</h2>
       <p>
-        På dager uten rutestopp gjelder en radius på {settings.serviceRadiusKm}{' '}
-        km fra den faste lokasjonen. Hvert stopp har sin egen radius i
-        luftlinje. Åpningstidene gjelder som vanlig.
+        Utenfor rutestoppene gjelder en radius på {settings.serviceRadiusKm} km
+        fra den faste lokasjonen. Hvert stopp har sin egen radius i luftlinje.
+        Åpningstidene gjelder som vanlig.
       </p>
       <div className="service-actions">
         <button
@@ -119,12 +138,15 @@ export function RoutePlanner({
         <>
           {!stops.length && <p>Ingen planlagte stopp.</p>}
           {stops.map((stop, i) => (
-            <div className="service-actions" key={stop.from}>
+            <div
+              className="service-actions"
+              key={stop.from + (stop.fromTime ?? '')}
+            >
               <div>
                 <strong>{stop.label}</strong>
                 <br />
-                {format(stop.from)} – {format(stop.to)} · {stop.serviceRadiusKm}{' '}
-                km
+                {format(stop.from)} {stop.fromTime} – {format(stop.to)}{' '}
+                {stop.toTime} · {stop.serviceRadiusKm} km
               </div>
               <button
                 className="button button-secondary"
@@ -152,6 +174,41 @@ export function RoutePlanner({
               setTo(end);
             }}
           />
+          <label className="service-actions">
+            <input
+              type="checkbox"
+              checked={allDay}
+              onChange={(e) => setAllDay(e.target.checked)}
+            />
+            Hele dagen
+          </label>
+          {!allDay && (
+            <p>
+              Norsk tid fra ankomst på startdatoen til avreise på sluttdatoen.
+            </p>
+          )}
+          {!allDay && (
+            <div className="service-actions">
+              <label className="field">
+                Fra kl.
+                <input
+                  type="time"
+                  value={fromTime}
+                  required
+                  onChange={(e) => setFromTime(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                Til kl.
+                <input
+                  type="time"
+                  value={toTime}
+                  required
+                  onChange={(e) => setToTime(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
           <label className="field">
             Kjøreradius for stoppet (km)
             <input
@@ -164,6 +221,9 @@ export function RoutePlanner({
             />
           </label>
           {!validRadius && <p role="alert">Velg mellom 0,1 og 3000 km.</p>}
+          {invalidTime && (
+            <p role="alert">Velg et sluttidspunkt etter ankomst.</p>
+          )}
           {to && from > to ? (
             <p role="alert">Sluttdato må være på eller etter startdato.</p>
           ) : (
@@ -200,7 +260,8 @@ export function RoutePlanner({
             />
           </label>
           <p>
-            Stedet, kartpunktet, radiusen og datoene blir synlige for kunder.
+            Stedet, kartpunktet, radiusen og tidspunktene blir synlige for
+            kunder.
           </p>
           <p>
             Eksisterende bookinger flyttes ikke. Sjekk kalenderen før du lagrer.
@@ -239,6 +300,7 @@ export function RoutePlanner({
                 !from ||
                 !to ||
                 from > to ||
+                invalidTime ||
                 !!overlap ||
                 !location.label.trim() ||
                 !isCoordinates(location.coordinates)
@@ -248,8 +310,7 @@ export function RoutePlanner({
                   void save([
                     ...remaining,
                     {
-                      from,
-                      to,
+                      ...period,
                       city: city.trim(),
                       serviceRadiusKm: km,
                       label: location.label,
