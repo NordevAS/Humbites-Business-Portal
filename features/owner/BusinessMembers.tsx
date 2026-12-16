@@ -30,6 +30,32 @@ function Avatar({ name, url }: { name: string; url?: string | null }) {
   );
 }
 
+function MemberSkeleton() {
+  return (
+    <ul className={styles.skeleton} aria-hidden="true">
+      {(['owner', 'active', 'invited'] as const).map((status) => (
+        <li key={status} className={styles.row}>
+          <div className={styles.person}>
+            <span className={styles.avatar} />
+            <div className={styles.identity}>
+              <span className={styles.nameLine} />
+              <span className={styles.emailLine} />
+            </div>
+          </div>
+          <div className={styles.access}>
+            <span className={styles.scope} />
+            <span className={styles.badge} />
+          </div>
+          <div className={styles.actions}>
+            {status === 'active' && <span className={styles.transfer} />}
+            {status !== 'owner' && <span className={styles.manage} />}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function BusinessMembers({
   business,
   businessName,
@@ -184,6 +210,9 @@ export function BusinessMembers({
     >
       <div className={styles.header}>
         <h2>{translate('Medlemmer og tilgang')}</h2>
+        {!unavailable && !members && (
+          <span className={styles.invitePlaceholder} aria-hidden="true" />
+        )}
         {canEdit && members && (
           <button data-tone="secondary" onClick={() => open()}>
             <UserPlus size={18} />
@@ -206,7 +235,12 @@ export function BusinessMembers({
           </button>
         </div>
       ) : !members ? (
-        <p role="status">{translate('Henter medlemmer …')}</p>
+        <>
+          <span role="status" className="sr-only">
+            {translate('Henter medlemmer …')}
+          </span>
+          <MemberSkeleton />
+        </>
       ) : !members.length ? (
         <p>{translate('Ingen medlemmer ennå.')}</p>
       ) : (
