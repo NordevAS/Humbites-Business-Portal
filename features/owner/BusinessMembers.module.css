@@ -16,6 +16,7 @@
   font-size: 1.25rem;
   margin: 0;
 }
+.accept button,
 .team button {
   display: inline-flex;
   justify-content: center;
@@ -87,11 +88,9 @@
   align-items: center;
   overflow-wrap: anywhere;
 }
-.accept label,
 .team label:has(input[type='email']) {
   display: grid;
 }
-.accept input,
 .team input[type='email'] {
   width: 100%;
   min-width: 0;
@@ -128,4 +127,22 @@
   .row button {
     margin-left: auto;
   }
+}
+
+.accept {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--owner-border);
+  border-radius: 16px;
+  background: var(--owner-highlight);
+  overflow-wrap: anywhere;
+}
+.accept h2,
+.accept p {
+  margin: 0;
+}
+.accept h2 {
+  font-size: 1.2rem;
 }

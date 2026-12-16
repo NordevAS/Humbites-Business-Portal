@@ -2,6 +2,7 @@
 import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { publishTruck } from './publish-truck';
 import { OwnerContext } from './OwnerContext';
+import { captureInvitation } from './invitation-link';
 import { AcceptInvitation } from './AcceptInvitation';
 import { BusinessMembers } from './BusinessMembers';
 import { EditBusiness } from './EditBusiness';
@@ -168,8 +169,12 @@ export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
         params.get('tab') === 'messages',
       );
   useEffect(() => {
+    // Capture before a signed-in recipient is redirected away from /login.
+    captureInvitation();
     if (destination) router.replace(destination);
-  }, [destination, router]);
+    window.addEventListener('hashchange', captureInvitation);
+    return () => window.removeEventListener('hashchange', captureInvitation);
+  }, [destination, router, pathname]);
   if (destination) return null;
   return (
     <Dashboard
@@ -917,6 +922,7 @@ function Dashboard({
                   Kontoen er opprettet. Logg inn for å fortsette.
                 </p>
               )}
+              <AcceptInvitation />
               <SocialLogin
                 appleEnabled={appleEnabled}
                 status={params.get('social')}
@@ -1036,6 +1042,7 @@ function Dashboard({
             </button>
           </header>
           <h1>Velg bedrift</h1>
+          <AcceptInvitation email={user.email} />
           {!busy && !error && route.business && (
             <p role="alert">Bedriften finnes ikke, eller du mangler tilgang.</p>
           )}
@@ -1072,7 +1079,6 @@ function Dashboard({
                   <ArrowRight size={20} aria-hidden="true" />
                 </button>
               ))}
-              <AcceptInvitation email={user.email} />
               <button data-tone="primary" className="business-add" onClick={openBusinessForm}>
                 <Plus size={22} aria-hidden="true" /> Opprett Bedrift
               </button>

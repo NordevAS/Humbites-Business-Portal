@@ -72,7 +72,8 @@ POST sends an invitation. PATCH and DELETE use the user ID for a membership
 or an ID prefixed with `i` for a pending invitation. A null `foodtruckIds`
 includes future trucks. A nonempty list limits access to those trucks.
 
-The recipient signs in with the invited address and submits the emailed code
-under “Velg bedrift” within seven days. Dashboard forwards the code to
-`POST /v1/me/invitations/accept`. Configure SMTP and optionally
-`BUSINESS_PORTAL_URL` in BED. Deploy BED before Dashboard.
+The recipient opens the emailed link within seven days and signs in with
+the invited address. Dashboard keeps the token in tab storage across sign-in
+and registration, then posts it to `/v1/me/invitations/accept` only when
+the recipient confirms. Configure SMTP and `BUSINESS_PORTAL_URL` in BED.
+Deploy Dashboard before enabling the new email links.
