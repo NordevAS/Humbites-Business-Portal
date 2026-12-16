@@ -3,6 +3,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { Languages } from 'lucide-react';
+import { Select } from 'radix-ui';
+import { Icon } from '@/components/Icon';
 import { translator, type Language } from './translate';
 
 const translations = { nb: translator('nb'), en: translator('en') };
@@ -49,19 +51,56 @@ export function usePortalLanguage() {
   };
 }
 
+const languageNames = { nb: 'Norsk', en: 'English' } satisfies Record<
+  Language,
+  string
+>;
+
 export function LanguagePicker() {
   const { language, change } = useContext(LanguageContext);
-  const next = language === 'nb' ? 'en' : 'nb';
+  const label = translations[language]('Språk');
   return (
-    <button
-      type="button"
-      className="portal-language"
-      onClick={() => change(next)}
-      lang={next}
+    <Select.Root
+      value={language}
+      onValueChange={(next) => {
+        if (next === 'nb' || next === 'en') change(next);
+      }}
     >
-      <Languages size={17} aria-hidden="true" />
-      {next === 'en' ? 'English' : 'Norsk'}
-    </button>
+      <Select.Trigger
+        className="portal-language"
+        aria-label={`${label}: ${languageNames[language]}`}
+      >
+        <Languages size={18} aria-hidden="true" />
+        <span>{languageNames[language]}</span>
+        <Icon name="chevron" size={14} />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Content
+          className="portal-language-menu"
+          position="popper"
+          align="end"
+          sideOffset={8}
+          collisionPadding={8}
+          aria-label={label}
+        >
+          <Select.Viewport>
+            {Object.entries(languageNames).map(([code, name]) => (
+              <Select.Item
+                key={code}
+                value={code}
+                lang={code}
+                className="portal-language-option"
+              >
+                <Select.ItemText>{name}</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Icon name="check" size={16} />
+                </Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Viewport>
+        </Select.Content>
+      </Select.Portal>
+    </Select.Root>
   );
 }
 
