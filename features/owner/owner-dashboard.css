@@ -886,13 +886,13 @@
   line-height: 1.65;
 }
 .owner-entry.owner-portal {
+  position: relative;
   grid-template-columns: minmax(0, 1fr);
   display: grid;
   place-items: center;
   min-height: 100dvh;
-  padding: 32px 24px;
-  background: var(--hb-ink);
-  color: var(--owner-nav-text);
+  padding: 88px 24px 32px;
+  color: var(--owner-text);
   font-family: var(--hb-font);
 }
 .owner-entry-form {
@@ -935,26 +935,26 @@
   margin-bottom: 18px;
 }
 .owner-entry-form .field span {
-  color: var(--owner-nav-text);
+  color: var(--owner-text);
   font-weight: 600;
 }
 .owner-entry-form .field input {
   width: 100%;
   min-height: 48px;
-  background: var(--owner-nav-hover);
-  color: var(--owner-nav-text);
-  border: 1px solid var(--hb-control);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border: 1px solid var(--owner-border);
+  padding: 12px 16px;
+  background: var(--owner-neutral-soft);
+}
+/* Browsers can paint saved credentials yellow over the normal background. */
+.owner-entry-form .field > input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 100px var(--owner-neutral-soft);
+  -webkit-text-fill-color: var(--hb-ink);
 }
 .owner-entry-form .button {
   width: 100%;
   margin-top: 6px;
   justify-content: center;
   border-radius: 8px;
-}
-.owner-entry-form .field input::placeholder {
-  color: var(--owner-nav-muted);
 }
 .owner-entry-form :focus-visible {
   outline: 2px solid var(--hb-focus);
@@ -2079,7 +2079,7 @@ form.capacity-form {
 }
 .reset-boxes > span {
   margin: 0 5%;
-  background: var(--owner-nav-hover);
+  background: var(--hb-cream);
   border: 1px solid var(--hb-control);
   border-radius: 10px;
 }
@@ -2088,7 +2088,7 @@ form.capacity-form {
 }
 .reset-digits:focus-within .reset-boxes > [data-current='true'] {
   border: 2px solid var(--hb-focus);
-  background: var(--owner-nav-active);
+  background: var(--owner-highlight);
 }
 .owner-entry-form .reset-digits input {
   position: absolute;
@@ -2098,7 +2098,7 @@ form.capacity-form {
   height: 100%;
   padding: 0 0 0 calc(100cqw / 12 - 0.5ch);
   background: transparent;
-  color: var(--owner-nav-text);
+  color: var(--owner-text);
   border: 0;
   outline: none;
   font: bold clamp(20px, 8cqw, 28px) monospace;
@@ -2241,7 +2241,9 @@ form.capacity-form {
 
 .owner-entry-form > button.portal-language {
   display: flex;
-  margin: 0 0 16px auto;
+  position: absolute;
+  top: 20px;
+  right: clamp(16px, 3vw, 40px);
 }
 .wizard-inner > .portal-language,
 .account-page > .portal-language {
