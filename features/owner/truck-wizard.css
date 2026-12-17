@@ -45,7 +45,7 @@
 }
 .wizard-card h1 {
   font-size: clamp(26px, 2.6vw, 31px);
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
   outline: none;
 }
 .wizard-card h2 {

@@ -47,7 +47,7 @@
   font-weight: 600;
   font-size: clamp(20px, 2vw, 26px);
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
   display: block;
   margin: 10px 0;
 }
@@ -163,7 +163,7 @@
   font-size: 20px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: normal;
   margin: 3px 0 8px;
 }
 .schedule-section-heading p {
@@ -543,7 +543,7 @@
 .schedule-day-status-dot { position: relative; z-index: 1; }
 .schedule-day-detail h4 {
   font-size: 18px;
-  letter-spacing: -0.03em;
+  letter-spacing: normal;
   margin: 9px 0;
 }
 .schedule-day-detail p {

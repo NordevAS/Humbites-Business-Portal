@@ -105,7 +105,7 @@
 .discovery-results h1 {
   font-size: clamp(30px, 4vw, 48px);
   line-height: 1.05;
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   margin: 12px 0 0;
 }
 .discovery-results .section-heading {

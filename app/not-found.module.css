@@ -22,7 +22,7 @@
 .page h1 {
   margin: 14px 0 10px;
   font: 700 clamp(32px, 4vw, 48px) / 1.1 var(--hb-font);
-  letter-spacing: -0.045em;
+  letter-spacing: normal;
   text-wrap: balance;
   color: var(--owner-heading);
 }
