@@ -1,18 +1,18 @@
 'use client';
 import Link from '@/components/AppLink';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import { EventSearch } from './EventSearch';
 
 /** The landing page starts discovery; the catalogue has its own focused route. */
 export function HomePage() {
-  const { mode, showcase } = useDemo();
+  const { mode, showcase } = useBooking();
   return (
-    <main id="main" className="pulse-home discovery-home">
-      <section className="pulse-hero">
-        <div className="container pulse-hero-inner">
-          <div className="pulse-hero-copy">
-            <span className="pulse-overline">
+    <main id="main" className="marketplace-home discovery-home">
+      <section className="marketplace-hero">
+        <div className="container marketplace-hero-inner">
+          <div className="marketplace-hero-copy">
+            <span className="marketplace-overline">
               <span aria-hidden="true">✳</span> FOODTRUCKS. FOLK. FEST.
             </span>
             <h1>
@@ -27,12 +27,12 @@ export function HomePage() {
               å snakke om.
             </p>
             <EventSearch variant="hero" />
-            <span className="pulse-hero-footnote">
+            <span className="marketplace-hero-footnote">
               Fra hagefest til firmafest. Hele Norge.
             </span>
           </div>
-          <div className="pulse-hero-visual">
-            <div className="pulse-photo-window">
+          <div className="marketplace-hero-visual">
+            <div className="marketplace-photo-window">
               <img
                 src="/images/hero-foodtruck.webp"
                 alt="Konseptbilde av en foodtruck og mennesker som samles rundt maten"
@@ -42,7 +42,7 @@ export function HomePage() {
               />
               <span>ET LITE KJØKKEN. EN STOR OPPLEVELSE.</span>
             </div>
-            <div className="pulse-stamp" aria-hidden="true">
+            <div className="marketplace-stamp" aria-hidden="true">
               <Icon name="spark" size={29} />
               <strong>
                 Mer mat.
@@ -51,7 +51,7 @@ export function HomePage() {
               </strong>
               <span>humbites.</span>
             </div>
-            <span className="pulse-photo-caption">
+            <span className="marketplace-photo-caption">
               Illustrert matglede.
               {showcase || mode === 'demo' ? ' Fiktive trucks i demoen.' : ''}
             </span>
@@ -59,7 +59,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <div className="pulse-flavour-strip" aria-hidden="true">
+      <div className="marketplace-flavour-strip" aria-hidden="true">
         <span>GOD MAT</span>
         <i>✳</i>
         <span>GODE FOLK</span>
@@ -69,9 +69,9 @@ export function HomePage() {
         <span>HUMBITES</span>
       </div>
 
-      <section className="pulse-how" id="slik-fungerer-det">
+      <section className="marketplace-how" id="slik-fungerer-det">
         <div className="container">
-          <div className="pulse-how-heading">
+          <div className="marketplace-how-heading">
             <span className="eyebrow">
               PLANLEGG FESTEN. SMAK PÅ MULIGHETENE.
             </span>
@@ -86,7 +86,7 @@ export function HomePage() {
               til en plan med skikkelig god mat.
             </p>
           </div>
-          <div className="pulse-steps">
+          <div className="marketplace-steps">
             {[
               {
                 n: '01',
@@ -117,8 +117,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="pulse-final container">
-        <div className="pulse-final-image">
+      <section className="marketplace-final container">
+        <div className="marketplace-final-image">
           <img
             src="/images/trucks/sol-salsa.webp"
             alt="Illustrasjon av fargerike tacos med lime og slaw"

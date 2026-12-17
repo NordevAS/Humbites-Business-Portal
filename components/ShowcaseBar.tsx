@@ -3,12 +3,12 @@ import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { useDemo } from './DemoProvider';
+import { useBooking } from './BookingProvider';
 import { post, errorMessage } from '@/lib/booking/client';
 
 export function ShowcaseBar() {
   const { translate } = usePortalLanguage();
-  const { showcase } = useDemo();
+  const { showcase } = useBooking();
   const pathname = usePathname();
   const confirm = useConfirmation();
   const [busy, setBusy] = useState(false);

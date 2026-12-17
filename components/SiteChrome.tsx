@@ -2,18 +2,18 @@
 import Link from '@/components/AppLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { useDemo } from './DemoProvider';
+import { useBooking } from './BookingProvider';
 import { Icon } from './Icon';
 
 export function Header() {
   const { mode, showcase, favorites, favoritesOnly, setFavoritesOnly } =
-    useDemo();
+    useBooking();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const path = usePathname();
   if (/^\/(login|register|portal)(?:\/|$)/.test(path)) return null;
   return (
-    <header className="site-header pulse-header">
+    <header className="site-header marketplace-header">
       <div className="header-inner">
         <Link
           href="/"
@@ -25,7 +25,7 @@ export function Header() {
           }}
         >
           humbites<span className="brand-dot">.</span>
-          <span className="pulse-brand-star" aria-hidden="true">
+          <span className="marketplace-brand-star" aria-hidden="true">
             ✳
           </span>
         </Link>
@@ -59,7 +59,7 @@ export function Header() {
           </button>
           <Link
             href="/foodtrucks"
-            className="pulse-header-cta"
+            className="marketplace-header-cta"
             onClick={() => setFavoritesOnly(false)}
           >
             Planlegg noe godt <Icon name="arrow" size={18} />
@@ -103,7 +103,7 @@ export function Header() {
 }
 
 export function Footer() {
-  const { mode, showcase } = useDemo();
+  const { mode, showcase } = useBooking();
   const path = usePathname();
   if (/^\/(login|register|portal)(?:\/|$)/.test(path)) return null;
   if (path === '/foodtrucks')
@@ -114,9 +114,9 @@ export function Footer() {
       </footer>
     );
   return (
-    <footer className="pulse-footer">
+    <footer className="marketplace-footer">
       <div className="container">
-        <div className="pulse-footer-top">
+        <div className="marketplace-footer-top">
           <p>
             Gode smaker.
             <br />
@@ -130,18 +130,18 @@ export function Footer() {
               Slik fungerer det <Icon name="arrow" size={20} />
             </Link>
           </div>
-          <span className="pulse-footer-star" aria-hidden="true">
+          <span className="marketplace-footer-star" aria-hidden="true">
             ✳
           </span>
         </div>
         <Link
           href="/"
-          className="pulse-footer-wordmark"
+          className="marketplace-footer-wordmark"
           aria-label="Humbites hjem"
         >
           humbites.
         </Link>
-        <div className="pulse-footer-bottom">
+        <div className="marketplace-footer-bottom">
           <span>En smakebit på Humbites.</span>
           <span>
             {showcase || mode === 'demo'

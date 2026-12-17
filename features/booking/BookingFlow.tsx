@@ -17,7 +17,7 @@ import {
   type FoodTruck,
   type DemoRequest,
 } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import { PlaceAutocomplete } from '@/features/discovery/PlaceAutocomplete';
 import { TravelMap } from '@/components/map/TravelMap';
@@ -33,7 +33,7 @@ export function BookingFlow({ truck }: { truck: FoodTruck }) {
     setContact,
     quantities,
     setQuantity,
-  } = useDemo();
+  } = useBooking();
   const selection = quantities[truck.id] ?? {};
   const quote = calculateQuote(truck, selection);
   const router = useRouter();

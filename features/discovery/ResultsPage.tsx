@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { post, errorMessage } from '@/lib/booking/client';
 import type { FoodTruck } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import { TravelMap } from '@/components/map/TravelMap';
 import { TruckCard } from './TruckCard';
@@ -27,7 +27,7 @@ export function ResultsPage() {
     setFavoritesOnly,
     discovery,
     setDiscovery,
-  } = useDemo();
+  } = useBooking();
   const query = useSearchParams().toString();
   const router = useRouter();
   const { place, cuisine, sort, view, veggie } = discovery;
@@ -160,14 +160,14 @@ export function ResultsPage() {
             <span className="eyebrow">FINN DIN SMAK</span>
             <h1>Foodtrucks til din samling.</h1>
           </div>
-          <div className="pulse-catalogue-aside">
+          <div className="marketplace-catalogue-aside">
             <span className="catalogue-count" role="status" aria-live="polite">
               {filtered.length}{' '}
               {filtered.length === 1 ? 'foodtruck' : 'foodtrucks'} i utvalget
             </span>
           </div>
         </div>
-        <div className="pulse-cuisine-nav" aria-label="Filtrer på kjøkken">
+        <div className="marketplace-cuisine-nav" aria-label="Filtrer på kjøkken">
           {cuisines.map((item, index) => {
             const photo = foodTrucks.find(
               (truck) => truck.cuisine === item,
@@ -175,11 +175,11 @@ export function ResultsPage() {
             return (
               <button
                 key={item}
-                className={`pulse-cuisine ${cuisine === item ? 'active' : ''}`}
+                className={`marketplace-cuisine ${cuisine === item ? 'active' : ''}`}
                 aria-pressed={cuisine === item}
                 onClick={() => setDiscovery({ ...discovery, cuisine: item })}
               >
-                <span className="pulse-cuisine-photo">
+                <span className="marketplace-cuisine-photo">
                   {photo ? (
                     <img
                       src={photo}

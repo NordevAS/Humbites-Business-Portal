@@ -2,14 +2,14 @@
 import { useRouter } from 'next/navigation';
 import type { FormEvent } from 'react';
 import { getOsloToday } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import { discoveryHref } from './search-query';
 import { PlaceAutocomplete } from './PlaceAutocomplete';
 
 /** One form shares event details with profiles and booking, on both discovery routes. */
 export function EventSearch({ variant }: { variant: 'hero' | 'results' }) {
-  const { event, setEvent, setFavoritesOnly } = useDemo();
+  const { event, setEvent, setFavoritesOnly } = useBooking();
   const router = useRouter();
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

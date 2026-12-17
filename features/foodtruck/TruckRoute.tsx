@@ -1,6 +1,6 @@
 'use client';
 import Link from '@/components/AppLink';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { TruckProfile } from './TruckProfile';
 import { BookingFlow } from '@/features/booking/BookingFlow';
 
@@ -12,7 +12,7 @@ export function TruckRoute({
   booking?: boolean;
 }) {
   const { catalogue, catalogueState, catalogueError, reloadCatalogue } =
-    useDemo();
+    useBooking();
   if (catalogueState === 'loading')
     return (
       <main id="main" className="container service-page">

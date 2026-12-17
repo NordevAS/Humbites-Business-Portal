@@ -2,11 +2,11 @@
 import { useState } from 'react';
 import './rental-menu.css';
 import { formatNok, type FoodTruck } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 
 /** Event customers select the menu to offer. Attendees buy their own portions on site. */
 export function MenuSelection({ truck }: { truck: FoodTruck }) {
-  const { event, quantities, setQuantity } = useDemo();
+  const { event, quantities, setQuantity } = useBooking();
   const selection = quantities[truck.id] ?? {};
   const [error, setError] = useState('');
   const selectedCount = truck.menu.filter(

@@ -2,7 +2,7 @@ import {
   LanguagePicker,
   usePortalLanguage,
 } from '@/features/owner/i18n/Language';
-import { OwnerContext } from '../OwnerContext';
+import { BusinessTruckSwitcher } from '../BusinessTruckSwitcher';
 import { type MouseEvent } from 'react';
 import { businessUrl } from '../business-url';
 
@@ -66,7 +66,7 @@ export function DashboardSidebar({
       >
         Humbites
       </Link>
-      <OwnerContext
+      <BusinessTruckSwitcher
         disabled={busy || anyEditorBusy}
         business={{
           back: () => switchContext(),

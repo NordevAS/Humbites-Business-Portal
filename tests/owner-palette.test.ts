@@ -3,11 +3,11 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const folder = 'features/owner';
-const palette = readFileSync(folder + '/palette.css', 'utf8');
+const palette = readFileSync(folder + '/owner-palette.css', 'utf8');
 
 test('owner components use the shared palette for fixed colors', () => {
   for (const name of readdirSync(folder)) {
-    if (name === 'palette.css' || !/\.(css|tsx)$/.test(name)) continue;
+    if (name === 'owner-palette.css' || !/\.(css|tsx)$/.test(name)) continue;
     const source = readFileSync(folder + '/' + name, 'utf8');
     assert.doesNotMatch(source, /#[\da-f]{3,8}\b|\b(?:rgb|hsl)a?\(/i, name);
     for (const [, token] of source.matchAll(/var\((--owner-[\w-]+)/g)) {

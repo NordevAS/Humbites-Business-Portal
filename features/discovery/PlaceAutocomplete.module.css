@@ -14,7 +14,7 @@
   text-decoration: underline;
 }
 /* The suggestion list must escape the hero's decorative clipping region. */
-:global(.discovery-home .pulse-hero) {
+:global(.discovery-home .marketplace-hero) {
   overflow: visible;
 }
 .root input:focus-visible {

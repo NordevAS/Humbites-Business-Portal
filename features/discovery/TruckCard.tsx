@@ -1,18 +1,18 @@
 'use client';
 import Link from '@/components/AppLink';
 import { formatNok, type FoodTruck } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 
 export function TruckCard({ truck }: { truck: FoodTruck }) {
-  const { favorites, toggleFavorite } = useDemo();
+  const { favorites, toggleFavorite } = useBooking();
   const saved = favorites.includes(truck.id);
   const price = truck.menu.length
     ? Math.min(...truck.menu.map((item) => item.priceMinor))
     : null;
   return (
-    <article className="truck-card pulse-card">
-      <div className="pulse-card-meta">
+    <article className="truck-card marketplace-card">
+      <div className="marketplace-card-meta">
         <span>{truck.cuisine}</span>
         <span>
           <Icon name="pin" size={14} />
@@ -54,7 +54,7 @@ export function TruckCard({ truck }: { truck: FoodTruck }) {
         </div>
         <div className="card-price">
           <div>
-            <span className="pulse-price-label">Leiepris</span>{' '}
+            <span className="marketplace-price-label">Leiepris</span>{' '}
             <strong>
               {truck.fixedFeeMinor === null
                 ? 'Avklar med eier'
@@ -75,7 +75,7 @@ export function TruckCard({ truck }: { truck: FoodTruck }) {
             <Icon name="arrow" size={24} />
           </Link>
         </div>
-        <Link className="pulse-menu-link" href={`/foodtruck/${truck.slug}`}>
+        <Link className="marketplace-menu-link" href={`/foodtruck/${truck.slug}`}>
           Se meny og truck <span aria-hidden="true">↗</span>
         </Link>
       </div>

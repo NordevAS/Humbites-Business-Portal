@@ -1,7 +1,7 @@
 'use client';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { ensureShowcaseSession } from '@/lib/booking/showcase-client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
@@ -15,7 +15,7 @@ import { dateLabel } from './QuoteSummary';
 import { paymentLabel, canStartPayment } from '@/lib/booking/payment-state';
 
 export function Receipt({ id }: { id: string }) {
-  const { showcase } = useDemo();
+  const { showcase } = useBooking();
   const confirm = useConfirmation();
   const [booking, setBooking] = useState<BookingRecord | null>(null);
   const [error, setError] = useState('');

@@ -8,7 +8,7 @@ import { getDrivingRoute } from '@/lib/mapbox/provider';
 import type { Coordinates, EventLocation, FoodTruck } from '@/domain';
 import { isCoordinates } from '@/domain';
 import { PlaceAutocomplete } from '@/features/discovery/PlaceAutocomplete';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import type {
   DirectionsResponse,
   MapboxFailure,
@@ -122,7 +122,7 @@ export function TravelMap({
   onLocationLookupPending,
 }: TravelMapProps) {
   const { translate, locale } = usePortalLanguage();
-  const { showcase } = useDemo();
+  const { showcase } = useBooking();
   const fieldId = useId();
   const [mapSelection] = useState(() =>
     createMapSelection(

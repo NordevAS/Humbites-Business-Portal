@@ -2,18 +2,18 @@ import { LanguageProvider, SkipLink } from '@/features/owner/i18n/Language';
 import { cookies } from 'next/headers';
 import { OwnerSessionProvider } from '@/features/owner/OwnerSession';
 import type { Metadata } from 'next';
-import { DemoProvider } from '@/components/DemoProvider';
+import { BookingProvider } from '@/components/BookingProvider';
 import { ShowcaseBar } from '@/components/ShowcaseBar';
 import { ConfirmationProvider } from '@/components/ConfirmationProvider';
 import { isShowcase } from '@/lib/booking/showcase';
 import { getMode } from '@/lib/booking/mode';
 import './globals.css';
-import './pulse.css';
+import './marketplace-and-booking.css';
 import './booking-service.css';
-import './showcase.css';
-import './discovery.css';
-import './theme.css';
-import '@/features/owner/palette.css';
+import './demo-and-confirmation-dialogs.css';
+import './food-truck-search.css';
+import './humbites-theme.css';
+import '@/features/owner/owner-palette.css';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -36,14 +36,14 @@ export default async function RootLayout({
       <body>
         <LanguageProvider initialLanguage={language}>
           <ConfirmationProvider>
-            <DemoProvider
+            <BookingProvider
               mode={isShowcase() ? 'live' : getMode()}
               showcase={isShowcase()}
             >
               <SkipLink />
               <ShowcaseBar />
               <OwnerSessionProvider>{children}</OwnerSessionProvider>
-            </DemoProvider>
+            </BookingProvider>
           </ConfirmationProvider>
         </LanguageProvider>
       </body>

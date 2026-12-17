@@ -10,13 +10,13 @@
   --line: #d4bda6;
   --control-line: #7b6652;
   --focus: #2456a8;
-  --pulse-yellow: #f6cc47;
-  --pulse-cream: #fff5e8;
-  --pulse-red: #c93522;
-  --pulse-ink: #251d16;
+  --marketplace-yellow: #f6cc47;
+  --marketplace-cream: #fff5e8;
+  --marketplace-red: #c93522;
+  --marketplace-ink: #251d16;
 }
 body {
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   font-family: var(--hb-font);
 }
 h1,
@@ -47,15 +47,15 @@ h3 {
   box-shadow: 1px 1px 0 var(--ink);
 }
 .button-primary {
-  background: var(--pulse-red);
-  color: var(--pulse-cream);
+  background: var(--marketplace-red);
+  color: var(--marketplace-cream);
 }
 .button-secondary {
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
 }
 .button-dark {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
 }
 .eyebrow {
   font-size: 11px;
@@ -65,50 +65,50 @@ h3 {
 .text-link {
   font-size: 14px;
 }
-.pulse-header {
-  background: var(--pulse-cream);
+.marketplace-header {
+  background: var(--marketplace-cream);
   border-bottom: 1.5px solid var(--ink);
   backdrop-filter: none;
 }
-.pulse-header .header-inner {
+.marketplace-header .header-inner {
   max-width: 1380px;
   height: 86px;
   padding-inline: 48px;
   gap: 35px;
 }
-.pulse-header .wordmark {
+.marketplace-header .wordmark {
   font-family: var(--hb-font);
   font-size: 34px;
   font-weight: 900;
   letter-spacing: normal;
   position: relative;
 }
-.pulse-brand-star {
+.marketplace-brand-star {
   font-size: 32px;
-  color: var(--pulse-red);
+  color: var(--marketplace-red);
   margin-left: 8px;
   font-weight: 400;
   line-height: 1;
 }
-.pulse-header .desktop-nav {
+.marketplace-header .desktop-nav {
   margin-left: auto;
   gap: 30px;
   font-size: 13px;
   font-weight: 700;
 }
-.pulse-header .desktop-nav a {
+.marketplace-header .desktop-nav a {
   padding-block: 30px;
 }
-.pulse-header .nav-active:after {
+.marketplace-header .nav-active:after {
   height: 2px;
   width: 100%;
   bottom: 21px;
 }
-.pulse-header .header-actions {
+.marketplace-header .header-actions {
   margin-left: 15px;
   gap: 21px;
 }
-.pulse-header .demo-label {
+.marketplace-header .demo-label {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -116,7 +116,7 @@ h3 {
   max-width: 65px;
   line-height: 1.4;
 }
-.pulse-header .favorite-nav {
+.marketplace-header .favorite-nav {
   width: 38px;
   height: 38px;
   justify-content: center;
@@ -124,33 +124,33 @@ h3 {
   border-radius: 50%;
   position: relative;
 }
-.pulse-header .favorite-nav b {
+.marketplace-header .favorite-nav b {
   position: absolute;
   right: -4px;
   top: -6px;
-  background: var(--pulse-red);
-  border: 1px solid var(--pulse-cream);
+  background: var(--marketplace-red);
+  border: 1px solid var(--marketplace-cream);
 }
-.pulse-header-cta {
+.marketplace-header-cta {
   display: flex;
   align-items: center;
   gap: 14px;
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   font-size: 12px;
   font-weight: 700;
   padding: 13px 17px;
   border-radius: 7px;
 }
-.pulse-header-cta:hover {
-  background: var(--pulse-red);
+.marketplace-header-cta:hover {
+  background: var(--marketplace-red);
 }
-.pulse-hero {
-  background: var(--pulse-red);
-  color: var(--pulse-cream);
+.marketplace-hero {
+  background: var(--marketplace-red);
+  color: var(--marketplace-cream);
   overflow: hidden;
 }
-.pulse-hero-inner {
+.marketplace-hero-inner {
   display: grid;
   grid-template-columns: 1.03fr 1fr;
   gap: 26px;
@@ -159,11 +159,11 @@ h3 {
   padding-bottom: 70px;
   min-height: 650px;
 }
-.pulse-hero-copy {
+.marketplace-hero-copy {
   position: relative;
   z-index: 2;
 }
-.pulse-overline {
+.marketplace-overline {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -172,50 +172,50 @@ h3 {
   font-weight: 700;
   margin-bottom: 24px;
 }
-.pulse-overline > span {
+.marketplace-overline > span {
   font-size: 23px;
-  color: var(--pulse-yellow);
+  color: var(--marketplace-yellow);
 }
-.pulse-hero h1 {
+.marketplace-hero h1 {
   font-size: clamp(62px, 7.15vw, 103px);
   font-weight: 950;
   line-height: 0.89;
   letter-spacing: normal;
   margin: 0 0 26px;
 }
-.pulse-hero h1 em {
+.marketplace-hero h1 em {
   font-style: normal;
-  color: var(--pulse-yellow);
+  color: var(--marketplace-yellow);
 }
-.pulse-hero-copy > p {
+.marketplace-hero-copy > p {
   font-size: 16px;
   line-height: 1.6;
   max-width: 375px;
   margin-bottom: 25px;
 }
-.pulse-hero-button {
-  background: var(--pulse-cream);
+.marketplace-hero-button {
+  background: var(--marketplace-cream);
   color: var(--ink);
   min-height: 53px;
   padding-inline: 21px;
   gap: 26px;
 }
-.pulse-hero-button:hover {
-  background: var(--pulse-yellow);
+.marketplace-hero-button:hover {
+  background: var(--marketplace-yellow);
 }
-.pulse-hero-footnote {
+.marketplace-hero-footnote {
   display: block;
   font-size: 11px;
   margin-top: 20px;
   opacity: 0.88;
 }
-.pulse-hero-visual {
+.marketplace-hero-visual {
   position: relative;
   padding-top: 24px;
   padding-bottom: 53px;
   min-width: 0;
 }
-.pulse-photo-window {
+.marketplace-photo-window {
   position: relative;
   transform: rotate(3deg);
   border: 2px solid var(--ink);
@@ -223,19 +223,19 @@ h3 {
   overflow: hidden;
   box-shadow: 12px 12px 0 var(--ink);
   aspect-ratio: 1.22;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
 }
-.pulse-photo-window > img {
+.marketplace-photo-window > img {
   width: 100%;
   height: 100%;
   object-position: center;
 }
-.pulse-photo-window > span {
+.marketplace-photo-window > span {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   color: var(--ink);
   font-size: 9px;
   font-weight: 800;
@@ -244,13 +244,13 @@ h3 {
   padding: 11px 8px;
   border-top: 1.5px solid var(--ink);
 }
-.pulse-stamp {
+.marketplace-stamp {
   position: absolute;
   right: -13px;
   bottom: 10px;
   width: 155px;
   height: 155px;
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   border-radius: 50%;
   border: 2px solid var(--ink);
@@ -264,17 +264,17 @@ h3 {
   z-index: 2;
   text-align: center;
 }
-.pulse-stamp > strong {
+.marketplace-stamp > strong {
   font-size: 21px;
   line-height: 1.04;
   font-weight: 900;
   letter-spacing: normal;
 }
-.pulse-stamp > span {
+.marketplace-stamp > span {
   font-size: 10px;
   font-weight: 800;
 }
-.pulse-photo-caption {
+.marketplace-photo-caption {
   position: absolute;
   bottom: 6px;
   left: 12px;
@@ -282,13 +282,13 @@ h3 {
   max-width: 65%;
   line-height: 1.5;
 }
-.pulse-search {
-  background: var(--pulse-yellow);
+.marketplace-search {
+  background: var(--marketplace-yellow);
   border-bottom: 1.5px solid var(--ink);
   border-top: 1.5px solid var(--ink);
   padding: 27px 0 21px;
 }
-.pulse-search-intro {
+.marketplace-search-intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -297,7 +297,7 @@ h3 {
   font-weight: 900;
   margin-bottom: 17px;
 }
-.pulse-search .event-search {
+.marketplace-search .event-search {
   padding: 0;
   gap: 13px;
   background: none;
@@ -306,9 +306,9 @@ h3 {
   border-radius: 0;
   align-items: stretch;
 }
-.pulse-search .search-field {
+.marketplace-search .search-field {
   border: 1.5px solid var(--ink);
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   border-radius: 7px;
   padding: 13px 18px;
   gap: 13px;
@@ -316,52 +316,52 @@ h3 {
   color: var(--ink);
   flex: 1;
 }
-.pulse-search .location-field {
+.marketplace-search .location-field {
   flex: 1.18;
 }
-.pulse-search .search-field > span {
+.marketplace-search .search-field > span {
   flex: 1;
 }
-.pulse-search .field-caption {
+.marketplace-search .field-caption {
   font-size: 10px;
   font-weight: 900;
   color: var(--ink);
   letter-spacing: 0.1em;
   margin-bottom: 4px;
 }
-.pulse-search .search-field input {
+.marketplace-search .search-field input {
   font-size: 16px;
   height: 27px;
   font-weight: 500;
 }
-.pulse-search .search-field .input-suffix {
+.marketplace-search .search-field .input-suffix {
   flex: 0;
   left: 105px;
   bottom: 18px;
   font-size: 13px;
 }
-.pulse-search .search-button {
+.marketplace-search .search-button {
   margin: 0;
   min-width: 188px;
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   box-shadow: none;
   border-radius: 7px;
   min-height: 75px;
   gap: 17px;
 }
-.pulse-search .search-button:hover {
-  background: var(--pulse-red);
+.marketplace-search .search-button:hover {
+  background: var(--marketplace-red);
   transform: none;
 }
-.pulse-search .search-footnote {
+.marketplace-search .search-footnote {
   justify-content: flex-start;
   font-size: 11px;
   color: #57421e;
   margin-top: 13px;
   line-height: 1.5;
 }
-.pulse-flavour-strip {
+.marketplace-flavour-strip {
   display: flex;
   align-items: center;
   justify-content: space-around;
@@ -370,54 +370,54 @@ h3 {
   padding: 18px 25px;
   overflow: hidden;
   white-space: nowrap;
-  color: var(--pulse-red);
+  color: var(--marketplace-red);
 }
-.pulse-flavour-strip > span {
+.marketplace-flavour-strip > span {
   font-family: var(--hb-font);
   font-size: 24px;
   font-weight: 900;
   letter-spacing: normal;
 }
-.pulse-flavour-strip > i {
+.marketplace-flavour-strip > i {
   font-size: 29px;
   line-height: 1;
   font-style: normal;
   color: var(--ink);
 }
-.pulse-home .catalogue {
+.marketplace-home .catalogue {
   padding-top: 76px;
   padding-bottom: 82px;
 }
-.pulse-home .section-heading {
+.marketplace-home .section-heading {
   margin-bottom: 35px;
   align-items: flex-end;
 }
-.pulse-home .section-heading h2 {
+.marketplace-home .section-heading h2 {
   font-size: clamp(40px, 4.3vw, 61px);
   letter-spacing: normal;
   line-height: 0.99;
   margin-top: 11px;
 }
-.pulse-home .section-heading h2 > span {
-  color: var(--pulse-red);
+.marketplace-home .section-heading h2 > span {
+  color: var(--marketplace-red);
 }
-.pulse-catalogue-aside {
+.marketplace-catalogue-aside {
   max-width: 270px;
   padding-bottom: 5px;
 }
-.pulse-catalogue-aside p {
+.marketplace-catalogue-aside p {
   font-size: 14px;
   line-height: 1.65;
   color: var(--muted);
 }
-.pulse-catalogue-aside .catalogue-count {
+.marketplace-catalogue-aside .catalogue-count {
   display: block;
   font-size: 12px;
   font-weight: 700;
   color: var(--ink);
   margin-top: 13px;
 }
-.pulse-cuisine-nav {
+.marketplace-cuisine-nav {
   display: flex;
   gap: 24px;
   justify-content: space-between;
@@ -428,7 +428,7 @@ h3 {
   overflow-x: auto;
   scrollbar-width: thin;
 }
-.pulse-cuisine {
+.marketplace-cuisine {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -441,7 +441,7 @@ h3 {
   font-weight: 700;
   white-space: nowrap;
 }
-.pulse-cuisine-photo {
+.marketplace-cuisine-photo {
   display: grid;
   place-items: center;
   width: 90px;
@@ -454,27 +454,27 @@ h3 {
     transform 0.18s,
     box-shadow 0.18s;
 }
-.pulse-cuisine-photo img {
+.marketplace-cuisine-photo img {
   width: 100%;
   height: 100%;
 }
-.pulse-cuisine.active {
-  color: var(--pulse-red);
+.marketplace-cuisine.active {
+  color: var(--marketplace-red);
 }
-.pulse-cuisine.active .pulse-cuisine-photo {
-  background: var(--pulse-yellow);
+.marketplace-cuisine.active .marketplace-cuisine-photo {
+  background: var(--marketplace-yellow);
   box-shadow: 4px 4px 0 var(--ink);
   transform: translate(-2px, -2px);
   border-width: 2px;
 }
-.pulse-cuisine:hover .pulse-cuisine-photo {
+.marketplace-cuisine:hover .marketplace-cuisine-photo {
   transform: translateY(-3px);
 }
-.pulse-home .catalogue-toolbar {
+.marketplace-home .catalogue-toolbar {
   border: 0;
   padding-top: 0;
 }
-.pulse-home .filter-chip {
+.marketplace-home .filter-chip {
   border: 1px solid var(--ink);
   background: transparent;
   font-size: 12px;
@@ -482,32 +482,32 @@ h3 {
   border-radius: 6px;
   padding: 8px 13px;
 }
-.pulse-home .filter-chip.selected {
-  background: var(--pulse-yellow);
+.marketplace-home .filter-chip.selected {
+  background: var(--marketplace-yellow);
   color: var(--ink);
 }
-.pulse-home .sort-select select {
+.marketplace-home .sort-select select {
   font-size: 13px;
   color: var(--ink);
 }
-.pulse-home .view-toggle {
+.marketplace-home .view-toggle {
   border: 1px solid var(--ink);
   background: #edddc9;
   padding: 3px;
   border-radius: 6px;
 }
-.pulse-home .view-toggle button.active {
+.marketplace-home .view-toggle button.active {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
 }
-.pulse-home .availability-note {
+.marketplace-home .availability-note {
   font-size: 12px;
   margin: 19px 0 24px;
 }
-.pulse-home .truck-grid {
+.marketplace-home .truck-grid {
   gap: 30px 25px;
 }
-.pulse-card {
+.marketplace-card {
   border: 1.5px solid var(--ink);
   border-radius: 14px;
   background: var(--surface);
@@ -515,11 +515,11 @@ h3 {
   box-shadow: 4px 4px 0 #e3cdb5;
   overflow: visible;
 }
-.pulse-card:hover {
+.marketplace-card:hover {
   transform: translate(-2px, -2px);
   box-shadow: 7px 7px 0 var(--ink);
 }
-.pulse-card-meta {
+.marketplace-card-meta {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -530,79 +530,79 @@ h3 {
   gap: 8px;
   padding: 1px 1px 12px;
 }
-.pulse-card-meta > span:last-child {
+.marketplace-card-meta > span:last-child {
   display: flex;
   align-items: center;
   gap: 4px;
 }
-.pulse-card .card-photo {
+.marketplace-card .card-photo {
   border-radius: 8px;
   border: 1px solid var(--ink);
   aspect-ratio: 1.25;
 }
-.pulse-card .heart-button {
+.marketplace-card .heart-button {
   border: 1px solid var(--ink);
   width: 37px;
   height: 37px;
   right: 10px;
   top: 10px;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
 }
-.pulse-card .card-body {
+.marketplace-card .card-body {
   padding: 20px 5px 4px;
 }
-.pulse-card .card-body h3 {
+.marketplace-card .card-body h3 {
   font-size: 27px;
   letter-spacing: normal;
   line-height: 1.05;
 }
-.pulse-card .card-body h3 a:hover {
-  color: var(--pulse-red);
+.marketplace-card .card-body h3 a:hover {
+  color: var(--marketplace-red);
 }
-.pulse-card .card-body > p {
+.marketplace-card .card-body > p {
   font-size: 14px;
   line-height: 1.5;
   min-height: 42px;
   margin-top: 10px;
   margin-bottom: 15px;
 }
-.pulse-card .card-tags {
+.marketplace-card .card-tags {
   gap: 6px;
   min-height: 24px;
 }
-.pulse-card .card-tags > span {
+.marketplace-card .card-tags > span {
   font-size: 10px;
   border: 1px solid #d4c1ac;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   border-radius: 4px;
   padding: 3px 7px;
   color: var(--muted);
 }
-.pulse-card .card-price {
+.marketplace-card .card-price {
   margin-top: 18px;
   border-top: 1px solid var(--ink);
   padding-top: 16px;
   gap: 12px;
 }
-.pulse-card .card-price strong {
+.marketplace-card .card-price strong {
   font-size: 22px;
   font-family: var(--hb-font);
   letter-spacing: normal;
 }
-.pulse-card .card-price div > span {
+.marketplace-card .card-price div > span {
   font-size: 11px;
 }
-.pulse-card .card-price .pulse-price-label {
+.marketplace-card .card-price .marketplace-price-label {
   font-size: 12px;
   color: var(--ink);
 }
-.pulse-card .card-price small {
+.marketplace-card .card-price small {
   font-size: 11px;
   margin-top: 5px;
   color: var(--muted);
 }
-.pulse-card .card-arrow {
-  background: var(--pulse-yellow);
+.marketplace-card .card-arrow {
+  background: var(--marketplace-yellow);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   width: 43px;
@@ -610,11 +610,11 @@ h3 {
   border-radius: 7px;
   flex-shrink: 0;
 }
-.pulse-card .card-arrow:hover {
-  background: var(--pulse-red);
-  color: var(--pulse-cream);
+.marketplace-card .card-arrow:hover {
+  background: var(--marketplace-red);
+  color: var(--marketplace-cream);
 }
-.pulse-menu-link {
+.marketplace-menu-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -624,88 +624,88 @@ h3 {
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
-.pulse-menu-link > span {
+.marketplace-menu-link > span {
   font-size: 20px;
   line-height: 1;
-  color: var(--pulse-red);
+  color: var(--marketplace-red);
 }
-.pulse-menu-link:hover {
-  color: var(--pulse-red);
+.marketplace-menu-link:hover {
+  color: var(--marketplace-red);
 }
-.pulse-home .empty-results {
+.marketplace-home .empty-results {
   border: 1.5px solid var(--ink);
   border-radius: 12px;
-  box-shadow: 5px 5px 0 var(--pulse-yellow);
+  box-shadow: 5px 5px 0 var(--marketplace-yellow);
 }
-.pulse-how {
+.marketplace-how {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   padding: 77px 0 80px;
   overflow: hidden;
 }
-.pulse-how > .container {
+.marketplace-how > .container {
   display: grid;
   grid-template-columns: 1fr 1.12fr;
   gap: 80px;
 }
-.pulse-how .eyebrow {
-  color: var(--pulse-yellow);
+.marketplace-how .eyebrow {
+  color: var(--marketplace-yellow);
   font-size: 10px;
   max-width: 280px;
   line-height: 1.7;
 }
-.pulse-how h2 {
+.marketplace-how h2 {
   font-size: clamp(42px, 4.4vw, 63px);
   line-height: 0.98;
   letter-spacing: normal;
   margin: 23px 0;
 }
-.pulse-how h2 > span {
-  color: var(--pulse-yellow);
+.marketplace-how h2 > span {
+  color: var(--marketplace-yellow);
 }
-.pulse-how-heading > p {
+.marketplace-how-heading > p {
   font-size: 14px;
   color: #d9c9b7;
   line-height: 1.7;
 }
-.pulse-steps {
+.marketplace-steps {
   padding-top: 9px;
 }
-.pulse-steps article {
+.marketplace-steps article {
   display: flex;
   align-items: flex-start;
   gap: 23px;
   border-top: 1px solid #6c5846;
   padding: 25px 0;
 }
-.pulse-steps article:last-child {
+.marketplace-steps article:last-child {
   border-bottom: 1px solid #6c5846;
 }
-.pulse-steps article > span {
+.marketplace-steps article > span {
   font-family: var(--hb-font);
   font-size: 34px;
   font-weight: 900;
-  color: var(--pulse-yellow);
+  color: var(--marketplace-yellow);
   line-height: 1;
   letter-spacing: normal;
   min-width: 39px;
 }
-.pulse-steps h3 {
+.marketplace-steps h3 {
   font-size: 25px;
   letter-spacing: normal;
   margin-bottom: 10px;
 }
-.pulse-steps p {
+.marketplace-steps p {
   font-size: 13px;
   line-height: 1.6;
   color: #d9c9b7;
   max-width: 320px;
 }
-.pulse-steps article > svg {
+.marketplace-steps article > svg {
   margin-left: auto;
-  color: var(--pulse-yellow);
+  color: var(--marketplace-yellow);
 }
-.pulse-final {
+.marketplace-final {
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: center;
@@ -713,78 +713,78 @@ h3 {
   padding-top: 85px;
   padding-bottom: 90px;
 }
-.pulse-final-image {
+.marketplace-final-image {
   position: relative;
   aspect-ratio: 1.05;
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   border: 1.5px solid var(--ink);
   border-radius: 15px 100px 15px 15px;
-  box-shadow: 10px 10px 0 var(--pulse-yellow);
+  box-shadow: 10px 10px 0 var(--marketplace-yellow);
   overflow: hidden;
   transform: rotate(-2deg);
 }
-.pulse-final-image > img {
+.marketplace-final-image > img {
   width: 100%;
   height: 100%;
 }
-.pulse-final-image > span {
+.marketplace-final-image > span {
   position: absolute;
   bottom: 20px;
   left: 20px;
   padding: 13px 17px;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   border: 1.5px solid var(--ink);
   font-size: 12px;
   letter-spacing: normal;
   font-weight: 900;
   line-height: 1.2;
 }
-.pulse-final .eyebrow {
+.marketplace-final .eyebrow {
   max-width: 340px;
   font-size: 10px;
 }
-.pulse-final h2 {
+.marketplace-final h2 {
   font-size: clamp(42px, 4.8vw, 67px);
   line-height: 0.98;
   letter-spacing: normal;
   margin: 21px 0 23px;
 }
-.pulse-final h2 em {
-  color: var(--pulse-red);
+.marketplace-final h2 em {
+  color: var(--marketplace-red);
   font-style: normal;
 }
-.pulse-final p {
+.marketplace-final p {
   font-size: 15px;
   color: var(--muted);
   max-width: 350px;
   line-height: 1.65;
   margin-bottom: 25px;
 }
-.pulse-footer {
-  background: var(--pulse-red);
-  color: var(--pulse-cream);
+.marketplace-footer {
+  background: var(--marketplace-red);
+  color: var(--marketplace-cream);
   overflow: hidden;
   border-top: 1.5px solid var(--ink);
   padding-top: 45px;
 }
-.pulse-footer-top {
+.marketplace-footer-top {
   display: flex;
   align-items: flex-start;
   gap: 60px;
 }
-.pulse-footer-top > p {
+.marketplace-footer-top > p {
   font-size: 25px;
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: normal;
 }
-.pulse-footer-top > div {
+.marketplace-footer-top > div {
   display: grid;
   gap: 14px;
   margin-left: auto;
   min-width: 210px;
 }
-.pulse-footer-top a {
+.marketplace-footer-top a {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -792,18 +792,18 @@ h3 {
   font-size: 13px;
   font-weight: 700;
 }
-.pulse-footer-top a:hover {
-  color: var(--pulse-cream);
+.marketplace-footer-top a:hover {
+  color: var(--marketplace-cream);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.pulse-footer-star {
+.marketplace-footer-star {
   font-size: 75px;
   line-height: 0.8;
-  color: var(--pulse-yellow);
+  color: var(--marketplace-yellow);
   font-weight: 400;
 }
-.pulse-footer-wordmark {
+.marketplace-footer-wordmark {
   display: block;
   font-family: var(--hb-font);
   font-size: clamp(95px, 16vw, 224px);
@@ -814,7 +814,7 @@ h3 {
   padding: 40px 0 27px;
   margin-left: -8px;
 }
-.pulse-footer-bottom {
+.marketplace-footer-bottom {
   border-top: 1px solid #e87965;
   display: flex;
   justify-content: space-between;
@@ -837,7 +837,7 @@ h3 {
   min-height: 350px;
   border: 1.5px solid var(--ink);
   border-radius: 15px;
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   overflow: hidden;
   box-shadow: 6px 6px 0 var(--ink);
 }
@@ -868,7 +868,7 @@ h3 {
 }
 .profile-hero-copy .light-badge {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   font-size: 11px;
   padding: 7px 10px;
   border-radius: 4px;
@@ -886,11 +886,11 @@ h3 {
   font-size: 12px;
   font-weight: 700;
   border-radius: 6px;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
 }
 .profile-hero .image-note {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   padding: 4px 7px;
   border-radius: 3px;
   text-shadow: none;
@@ -945,7 +945,7 @@ h3 {
 .menu-item.has-quantity {
   background: #fff1c9;
   border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--pulse-yellow);
+  box-shadow: 3px 3px 0 var(--marketplace-yellow);
 }
 .menu-name h3 {
   font-size: 19px;
@@ -972,18 +972,18 @@ h3 {
 }
 .quantity-control button {
   width: 37px;
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   font-size: 24px;
 }
 .quantity-control button:hover:not(:disabled) {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
 }
 .quantity-control input {
   width: 52px;
   font-size: 16px;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
 }
 .quantity-control button:disabled {
   background: #f0e5d8;
@@ -993,12 +993,12 @@ h3 {
   background: var(--surface);
   border: 1.5px solid var(--ink);
   border-radius: 11px;
-  box-shadow: 6px 6px 0 var(--pulse-yellow);
+  box-shadow: 6px 6px 0 var(--marketplace-yellow);
   padding: 24px;
   overflow: hidden;
 }
 .quote-card > .eyebrow {
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   padding: 16px 24px;
   margin: -24px -24px 22px;
@@ -1092,13 +1092,13 @@ h3 {
   color: var(--ink);
 }
 .booking-steps .current button > span {
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   box-shadow: 3px 3px 0 var(--ink);
 }
 .booking-steps .complete button > span {
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
 }
 .booking-steps li:not(:last-child):after {
   display: none;
@@ -1134,7 +1134,7 @@ h3 {
 }
 .map-disclosure {
   border: 1px solid var(--ink);
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   font-size: 13px;
   padding: 13px;
   border-radius: 6px;
@@ -1157,7 +1157,7 @@ h3 {
   font-size: 13px;
 }
 .review-event {
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   border: 1px solid var(--ink);
   border-radius: 7px;
 }
@@ -1171,12 +1171,12 @@ h3 {
   font-size: 14px;
 }
 .customer-type label.selected {
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   border-color: var(--ink);
 }
 .demo-submit-note {
   border: 1px solid var(--line);
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   font-size: 13px;
 }
 .success-page h1 {
@@ -1184,7 +1184,7 @@ h3 {
   letter-spacing: normal;
 }
 .success-icon {
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
@@ -1203,105 +1203,105 @@ h3 {
 }
 .mobile-booking-bar {
   border-top: 1.5px solid var(--ink);
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
 }
 .mobile-booking-bar > .button {
   box-shadow: 2px 2px 0 var(--ink);
 }
 
 @media (min-width: 1500px) {
-  .pulse-hero h1 {
+  .marketplace-hero h1 {
     font-size: 110px;
   }
-  .pulse-hero-inner {
+  .marketplace-hero-inner {
     min-height: 720px;
   }
-  .pulse-hero-copy > p {
+  .marketplace-hero-copy > p {
     font-size: 18px;
   }
-  .pulse-photo-window {
+  .marketplace-photo-window {
     aspect-ratio: 1.2;
   }
 }
 @media (max-width: 1150px) {
   .container,
-  .pulse-header .header-inner {
+  .marketplace-header .header-inner {
     padding-inline: 32px;
   }
-  .pulse-header .header-inner {
+  .marketplace-header .header-inner {
     gap: 23px;
   }
-  .pulse-header .desktop-nav {
+  .marketplace-header .desktop-nav {
     gap: 20px;
   }
-  .pulse-header .header-actions {
+  .marketplace-header .header-actions {
     margin-left: 0;
     gap: 14px;
   }
-  .pulse-header .demo-label {
+  .marketplace-header .demo-label {
     display: none;
   }
-  .pulse-hero-inner {
+  .marketplace-hero-inner {
     gap: 30px;
     min-height: 620px;
     padding-block: 52px;
   }
-  .pulse-hero h1 {
+  .marketplace-hero h1 {
     font-size: 82px;
   }
-  .pulse-stamp {
+  .marketplace-stamp {
     width: 130px;
     height: 130px;
     right: -5px;
     bottom: 15px;
   }
-  .pulse-stamp > strong {
+  .marketplace-stamp > strong {
     font-size: 18px;
   }
-  .pulse-stamp > svg {
+  .marketplace-stamp > svg {
     width: 23px;
     height: 23px;
   }
-  .pulse-photo-window {
+  .marketplace-photo-window {
     aspect-ratio: 1.04;
     border-radius: 110px 110px 12px 12px;
   }
-  .pulse-search .search-field {
+  .marketplace-search .search-field {
     padding: 12px 13px;
     gap: 9px;
   }
-  .pulse-search .search-field .input-suffix {
+  .marketplace-search .search-field .input-suffix {
     left: 87px;
   }
-  .pulse-search .search-button {
+  .marketplace-search .search-button {
     min-width: 169px;
     padding-inline: 15px;
     font-size: 13px;
   }
-  .pulse-cuisine-nav {
+  .marketplace-cuisine-nav {
     gap: 18px;
   }
-  .pulse-card .card-body h3 {
+  .marketplace-card .card-body h3 {
     font-size: 24px;
   }
-  .pulse-card .card-price strong {
+  .marketplace-card .card-price strong {
     font-size: 20px;
   }
-  .pulse-card .card-price small {
+  .marketplace-card .card-price small {
     font-size: 10px;
   }
-  .pulse-card .card-body > p {
+  .marketplace-card .card-body > p {
     font-size: 13px;
     min-height: 40px;
   }
-  .pulse-card .card-arrow {
+  .marketplace-card .card-arrow {
     width: 38px;
     height: 38px;
   }
-  .pulse-how > .container {
+  .marketplace-how > .container {
     gap: 45px;
   }
-  .pulse-final {
+  .marketplace-final {
     gap: 65px;
   }
   .profile-hero-copy {
@@ -1341,177 +1341,177 @@ h3 {
   }
 }
 @media (max-width: 900px) {
-  .pulse-header .desktop-nav {
+  .marketplace-header .desktop-nav {
     display: none;
   }
-  .pulse-header .header-actions {
+  .marketplace-header .header-actions {
     margin-left: auto;
   }
-  .pulse-hero-inner {
+  .marketplace-hero-inner {
     grid-template-columns: 1fr 1fr;
     gap: 25px;
     min-height: 570px;
   }
-  .pulse-hero h1 {
+  .marketplace-hero h1 {
     font-size: 67px;
   }
-  .pulse-overline {
+  .marketplace-overline {
     font-size: 9px;
     margin-bottom: 20px;
     gap: 7px;
   }
-  .pulse-hero-copy > p {
+  .marketplace-hero-copy > p {
     font-size: 15px;
     max-width: 300px;
   }
-  .pulse-hero-button {
+  .marketplace-hero-button {
     font-size: 13px;
     gap: 18px;
   }
-  .pulse-photo-window {
+  .marketplace-photo-window {
     aspect-ratio: 0.9;
     border-radius: 90px 90px 12px 12px;
     box-shadow: 8px 8px 0 var(--ink);
   }
-  .pulse-stamp {
+  .marketplace-stamp {
     width: 112px;
     height: 112px;
     right: -5px;
     bottom: 16px;
     gap: 5px;
   }
-  .pulse-stamp > strong {
+  .marketplace-stamp > strong {
     font-size: 17px;
   }
-  .pulse-stamp > span {
+  .marketplace-stamp > span {
     font-size: 8px;
   }
-  .pulse-photo-caption {
+  .marketplace-photo-caption {
     font-size: 9px;
     left: 4px;
     max-width: 60%;
   }
-  .pulse-photo-window > span {
+  .marketplace-photo-window > span {
     font-size: 8px;
     letter-spacing: 0.06em;
     padding-inline: 4px;
   }
-  .pulse-search .event-search {
+  .marketplace-search .event-search {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
     gap: 12px;
     flex-wrap: unset;
   }
-  .pulse-search .search-field {
+  .marketplace-search .search-field {
     min-height: 73px;
     width: 100%;
     flex: unset;
   }
-  .pulse-search .search-field input[type='date'] {
+  .marketplace-search .search-field input[type='date'] {
     min-width: 0;
   }
-  .pulse-search .search-button {
+  .marketplace-search .search-button {
     grid-column: 1/-1;
     min-height: 48px;
     width: 100%;
   }
-  .pulse-search .guests-field {
+  .marketplace-search .guests-field {
     border-right: 1.5px solid var(--ink);
   }
-  .pulse-search .search-field .input-suffix {
+  .marketplace-search .search-field .input-suffix {
     left: 87px;
   }
-  .pulse-flavour-strip {
+  .marketplace-flavour-strip {
     gap: 25px;
     justify-content: flex-start;
     padding-block: 15px;
   }
-  .pulse-flavour-strip > span {
+  .marketplace-flavour-strip > span {
     font-size: 20px;
   }
-  .pulse-flavour-strip > i {
+  .marketplace-flavour-strip > i {
     font-size: 25px;
   }
-  .pulse-home .section-heading h2 {
+  .marketplace-home .section-heading h2 {
     font-size: 48px;
   }
-  .pulse-catalogue-aside {
+  .marketplace-catalogue-aside {
     max-width: 245px;
   }
-  .pulse-catalogue-aside p {
+  .marketplace-catalogue-aside p {
     font-size: 13px;
   }
-  .pulse-cuisine-nav {
+  .marketplace-cuisine-nav {
     gap: 22px;
     justify-content: flex-start;
   }
-  .pulse-cuisine {
+  .marketplace-cuisine {
     min-width: 84px;
   }
-  .pulse-cuisine-photo {
+  .marketplace-cuisine-photo {
     width: 80px;
     height: 80px;
   }
-  .pulse-home .truck-grid {
+  .marketplace-home .truck-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 26px 22px;
   }
-  .pulse-card .card-body h3 {
+  .marketplace-card .card-body h3 {
     font-size: 26px;
   }
-  .pulse-card .card-body > p {
+  .marketplace-card .card-body > p {
     font-size: 14px;
     min-height: 42px;
   }
-  .pulse-card .card-price strong {
+  .marketplace-card .card-price strong {
     font-size: 23px;
   }
-  .pulse-card .card-price small {
+  .marketplace-card .card-price small {
     font-size: 11px;
   }
-  .pulse-how > .container {
+  .marketplace-how > .container {
     grid-template-columns: 1fr 1.2fr;
     gap: 35px;
   }
-  .pulse-how h2 {
+  .marketplace-how h2 {
     font-size: 43px;
   }
-  .pulse-how .eyebrow {
+  .marketplace-how .eyebrow {
     font-size: 9px;
   }
-  .pulse-steps article {
+  .marketplace-steps article {
     gap: 14px;
   }
-  .pulse-steps h3 {
+  .marketplace-steps h3 {
     font-size: 22px;
   }
-  .pulse-steps article > span {
+  .marketplace-steps article > span {
     font-size: 29px;
     min-width: 32px;
   }
-  .pulse-steps article > svg {
+  .marketplace-steps article > svg {
     width: 20px;
   }
-  .pulse-final {
+  .marketplace-final {
     gap: 40px;
     padding-block: 70px;
   }
-  .pulse-final h2 {
+  .marketplace-final h2 {
     font-size: 47px;
   }
-  .pulse-final .eyebrow {
+  .marketplace-final .eyebrow {
     font-size: 9px;
   }
-  .pulse-final p {
+  .marketplace-final p {
     font-size: 14px;
   }
-  .pulse-footer-wordmark {
+  .marketplace-footer-wordmark {
     font-size: 16vw;
   }
-  .pulse-footer-top > p {
+  .marketplace-footer-top > p {
     font-size: 22px;
   }
-  .pulse-footer-star {
+  .marketplace-footer-star {
     font-size: 60px;
   }
   .profile-hero {
@@ -1577,176 +1577,176 @@ h3 {
 }
 @media (max-width: 680px) {
   .container,
-  .pulse-header .header-inner {
+  .marketplace-header .header-inner {
     padding-inline: 20px;
   }
-  .pulse-header .header-inner {
+  .marketplace-header .header-inner {
     height: 70px;
     gap: 12px;
   }
-  .pulse-header .wordmark {
+  .marketplace-header .wordmark {
     font-size: 31px;
     letter-spacing: normal;
   }
-  .pulse-brand-star {
+  .marketplace-brand-star {
     font-size: 26px;
     margin-left: 6px;
   }
-  .pulse-header-cta {
+  .marketplace-header-cta {
     display: none;
   }
-  .pulse-header .header-actions {
+  .marketplace-header .header-actions {
     gap: 16px;
   }
-  .pulse-header .favorite-nav {
+  .marketplace-header .favorite-nav {
     width: 34px;
     height: 34px;
   }
-  .pulse-header .mobile-menu {
+  .marketplace-header .mobile-menu {
     width: 25px;
     height: 38px;
   }
-  .pulse-header .mobile-nav {
+  .marketplace-header .mobile-nav {
     border-top: 1px solid var(--ink);
     padding-bottom: 20px;
-    background: var(--pulse-yellow);
+    background: var(--marketplace-yellow);
   }
-  .pulse-header .mobile-nav a {
+  .marketplace-header .mobile-nav a {
     font-size: 16px;
     font-weight: 700;
   }
-  .pulse-home {
+  .marketplace-home {
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .pulse-hero,
-  .pulse-hero-inner {
+  .marketplace-hero,
+  .marketplace-hero-inner {
     display: contents;
   }
-  .pulse-hero-copy {
+  .marketplace-hero-copy {
     order: 0;
-    background: var(--pulse-red);
-    color: var(--pulse-cream);
+    background: var(--marketplace-red);
+    color: var(--marketplace-cream);
     padding: 34px 20px 37px;
   }
-  .pulse-overline {
+  .marketplace-overline {
     font-size: 10px;
     letter-spacing: 0.1em;
     margin-bottom: 23px;
   }
-  .pulse-overline > span {
+  .marketplace-overline > span {
     font-size: 24px;
   }
-  .pulse-hero h1 {
+  .marketplace-hero h1 {
     font-size: clamp(57px, 14vw, 83px);
     line-height: 0.91;
     letter-spacing: normal;
     margin-bottom: 24px;
   }
-  .pulse-hero-copy > p {
+  .marketplace-hero-copy > p {
     font-size: 16px;
     max-width: 340px;
     line-height: 1.6;
     margin-bottom: 23px;
   }
-  .pulse-hero-button {
+  .marketplace-hero-button {
     font-size: 14px;
     min-height: 49px;
     box-shadow: 3px 3px 0 var(--ink);
     padding-inline: 20px;
   }
-  .pulse-hero-footnote {
+  .marketplace-hero-footnote {
     font-size: 11px;
     margin-top: 18px;
   }
-  .pulse-search {
+  .marketplace-search {
     order: 1;
     padding: 24px 0 21px;
   }
-  .pulse-search > .container {
+  .marketplace-search > .container {
     width: 100%;
   }
-  .pulse-search-intro {
+  .marketplace-search-intro {
     font-size: 13px;
     margin-bottom: 16px;
   }
-  .pulse-search-intro svg {
+  .marketplace-search-intro svg {
     width: 23px;
   }
-  .pulse-search .event-search {
+  .marketplace-search .event-search {
     grid-template-columns: 1fr 1fr;
     gap: 11px;
     padding: 0;
   }
-  .pulse-search .location-field {
+  .marketplace-search .location-field {
     grid-column: 1/-1;
     padding: 12px 14px;
     border: 1.5px solid var(--ink);
   }
-  .pulse-search .search-field {
+  .marketplace-search .search-field {
     min-height: 71px;
     padding: 12px 13px;
     gap: 8px;
   }
-  .pulse-search .search-field > svg {
+  .marketplace-search .search-field > svg {
     width: 18px;
   }
-  .pulse-search .search-field input {
+  .marketplace-search .search-field input {
     font-size: 16px;
     max-width: 100%;
     height: 28px;
   }
-  .pulse-search .search-field input[type='date'] {
+  .marketplace-search .search-field input[type='date'] {
     font-size: 16px;
     min-width: 0;
     max-width: 100%;
   }
-  .pulse-search .field-caption {
+  .marketplace-search .field-caption {
     font-size: 9px;
     letter-spacing: 0.06em;
   }
-  .pulse-search .guests-field {
+  .marketplace-search .guests-field {
     padding-left: 12px;
     border: 1.5px solid var(--ink);
   }
-  .pulse-search .search-field .input-suffix {
+  .marketplace-search .search-field .input-suffix {
     left: 82px;
     bottom: 17px;
     font-size: 12px;
   }
-  .pulse-search .search-button {
+  .marketplace-search .search-button {
     min-height: 48px;
     font-size: 14px;
     margin: 0;
   }
-  .pulse-search .search-footnote {
+  .marketplace-search .search-footnote {
     font-size: 11px;
     padding: 0;
     line-height: 1.6;
     margin-top: 13px;
   }
-  .pulse-hero-visual {
+  .marketplace-hero-visual {
     order: 2;
     padding: 32px 23px 58px;
-    background: var(--pulse-red);
-    color: var(--pulse-cream);
+    background: var(--marketplace-red);
+    color: var(--marketplace-cream);
     width: 100%;
     margin: 0;
   }
-  .pulse-photo-window {
+  .marketplace-photo-window {
     width: 100%;
     aspect-ratio: 1.43;
     transform: rotate(-2deg);
     border-radius: 80px 80px 12px 12px;
     box-shadow: 6px 6px 0 var(--ink);
   }
-  .pulse-photo-window > span {
+  .marketplace-photo-window > span {
     font-size: 8px;
     padding: 9px 5px;
     letter-spacing: 0.08em;
   }
-  .pulse-stamp {
+  .marketplace-stamp {
     right: 27px;
     bottom: 20px;
     width: 101px;
@@ -1756,52 +1756,52 @@ h3 {
     gap: 4px;
     transform: rotate(11deg);
   }
-  .pulse-stamp > svg {
+  .marketplace-stamp > svg {
     width: 19px;
     height: 19px;
   }
-  .pulse-stamp > strong {
+  .marketplace-stamp > strong {
     font-size: 15px;
   }
-  .pulse-stamp > span {
+  .marketplace-stamp > span {
     font-size: 8px;
   }
-  .pulse-photo-caption {
+  .marketplace-photo-caption {
     left: 21px;
     bottom: 18px;
     font-size: 9px;
     max-width: 58%;
   }
-  .pulse-flavour-strip {
+  .marketplace-flavour-strip {
     order: 3;
     padding: 14px 20px;
     gap: 20px;
   }
-  .pulse-flavour-strip > span {
+  .marketplace-flavour-strip > span {
     font-size: 18px;
   }
-  .pulse-flavour-strip > i {
+  .marketplace-flavour-strip > i {
     font-size: 23px;
   }
-  .pulse-home .catalogue {
+  .marketplace-home .catalogue {
     order: 4;
     width: 100%;
     padding-top: 43px;
     padding-bottom: 48px;
   }
-  .pulse-home .section-heading {
+  .marketplace-home .section-heading {
     margin-bottom: 22px;
   }
-  .pulse-home .section-heading .eyebrow {
+  .marketplace-home .section-heading .eyebrow {
     font-size: 10px;
   }
-  .pulse-home .section-heading h2 {
+  .marketplace-home .section-heading h2 {
     font-size: clamp(36px, 9.7vw, 48px);
     line-height: 1.01;
     max-width: none;
     margin-top: 12px;
   }
-  .pulse-catalogue-aside {
+  .marketplace-catalogue-aside {
     max-width: none;
     margin-top: 18px;
     display: flex;
@@ -1809,12 +1809,12 @@ h3 {
     justify-content: space-between;
     gap: 17px;
   }
-  .pulse-catalogue-aside p {
+  .marketplace-catalogue-aside p {
     font-size: 12px;
     line-height: 1.55;
     max-width: 210px;
   }
-  .pulse-catalogue-aside .catalogue-count {
+  .marketplace-catalogue-aside .catalogue-count {
     font-size: 10px;
     margin: 0;
     text-align: right;
@@ -1822,143 +1822,143 @@ h3 {
     max-width: 105px;
     padding: 0;
   }
-  .pulse-cuisine-nav {
+  .marketplace-cuisine-nav {
     padding: 22px 1px 18px;
     gap: 18px;
     margin-bottom: 20px;
     margin-right: -20px;
     padding-right: 20px;
   }
-  .pulse-cuisine {
+  .marketplace-cuisine {
     min-width: 67px;
     font-size: 11px;
     gap: 9px;
   }
-  .pulse-cuisine-photo {
+  .marketplace-cuisine-photo {
     width: 67px;
     height: 67px;
   }
-  .pulse-cuisine-photo > svg {
+  .marketplace-cuisine-photo > svg {
     width: 30px;
     height: 30px;
   }
-  .pulse-home .catalogue-toolbar {
+  .marketplace-home .catalogue-toolbar {
     gap: 13px;
   }
-  .pulse-home .filter-options {
+  .marketplace-home .filter-options {
     gap: 8px;
   }
-  .pulse-home .filter-chip {
+  .marketplace-home .filter-chip {
     font-size: 11px;
     min-height: 36px;
     padding: 8px 10px;
   }
-  .pulse-home .sort-select select {
+  .marketplace-home .sort-select select {
     font-size: 12px;
   }
-  .pulse-home .availability-note {
+  .marketplace-home .availability-note {
     font-size: 11px;
     line-height: 1.6;
     margin: 13px 0 22px;
   }
-  .pulse-home .truck-grid {
+  .marketplace-home .truck-grid {
     grid-template-columns: 1fr;
     gap: 25px;
   }
-  .pulse-card {
+  .marketplace-card {
     padding: 12px;
     border-radius: 12px;
     box-shadow: 4px 4px 0 #dec7ab;
   }
-  .pulse-card-meta {
+  .marketplace-card-meta {
     font-size: 11px;
     padding-bottom: 12px;
   }
-  .pulse-card .card-photo {
+  .marketplace-card .card-photo {
     aspect-ratio: 1.36;
   }
-  .pulse-card .card-body {
+  .marketplace-card .card-body {
     padding: 20px 5px 5px;
   }
-  .pulse-card .card-body h3 {
+  .marketplace-card .card-body h3 {
     font-size: 29px;
     letter-spacing: normal;
   }
-  .pulse-card .card-body > p {
+  .marketplace-card .card-body > p {
     font-size: 15px;
     min-height: 0;
     margin-top: 10px;
     margin-bottom: 15px;
   }
-  .pulse-card .card-tags > span {
+  .marketplace-card .card-tags > span {
     font-size: 11px;
   }
-  .pulse-card .card-price strong {
+  .marketplace-card .card-price strong {
     font-size: 25px;
   }
-  .pulse-card .card-price div > span {
+  .marketplace-card .card-price div > span {
     font-size: 12px;
   }
-  .pulse-card .card-price small {
+  .marketplace-card .card-price small {
     font-size: 12px;
   }
-  .pulse-card .card-arrow {
+  .marketplace-card .card-arrow {
     width: 45px;
     height: 45px;
   }
-  .pulse-menu-link {
+  .marketplace-menu-link {
     font-size: 11px;
     margin-top: 19px;
   }
-  .pulse-home .empty-results {
+  .marketplace-home .empty-results {
     padding: 40px 20px;
   }
-  .pulse-how {
+  .marketplace-how {
     order: 5;
     padding: 43px 0 45px;
   }
-  .pulse-how > .container {
+  .marketplace-how > .container {
     display: block;
     width: 100%;
   }
-  .pulse-how .eyebrow {
+  .marketplace-how .eyebrow {
     font-size: 10px;
     max-width: 300px;
   }
-  .pulse-how h2 {
+  .marketplace-how h2 {
     font-size: 45px;
     line-height: 1;
     letter-spacing: normal;
     margin: 18px 0;
   }
-  .pulse-how-heading > p {
+  .marketplace-how-heading > p {
     font-size: 14px;
   }
-  .pulse-steps {
+  .marketplace-steps {
     padding-top: 26px;
   }
-  .pulse-steps article {
+  .marketplace-steps article {
     gap: 19px;
     padding: 23px 0;
   }
-  .pulse-steps article > span {
+  .marketplace-steps article > span {
     font-size: 34px;
     min-width: 36px;
   }
-  .pulse-steps h3 {
+  .marketplace-steps h3 {
     font-size: 23px;
     margin-bottom: 10px;
   }
-  .pulse-steps p {
+  .marketplace-steps p {
     font-size: 14px;
     line-height: 1.6;
     max-width: none;
   }
-  .pulse-steps article > svg {
+  .marketplace-steps article > svg {
     width: 20px;
     height: 20px;
   }
-  .pulse-final {
+  .marketplace-final {
     order: 6;
     display: flex;
     flex-direction: column;
@@ -1966,83 +1966,83 @@ h3 {
     padding: 44px 23px 49px;
     width: 100%;
   }
-  .pulse-final-image {
+  .marketplace-final-image {
     width: 100%;
     aspect-ratio: 1.28;
-    box-shadow: 6px 6px 0 var(--pulse-yellow);
+    box-shadow: 6px 6px 0 var(--marketplace-yellow);
     border-radius: 14px 75px 14px 14px;
   }
-  .pulse-final-image > span {
+  .marketplace-final-image > span {
     font-size: 10px;
     left: 16px;
     bottom: 16px;
     padding: 11px 13px;
   }
-  .pulse-final > div:last-child {
+  .marketplace-final > div:last-child {
     width: 100%;
   }
-  .pulse-final .eyebrow {
+  .marketplace-final .eyebrow {
     font-size: 10px;
   }
-  .pulse-final h2 {
+  .marketplace-final h2 {
     font-size: 47px;
     line-height: 1.01;
     letter-spacing: normal;
     margin: 17px 0 20px;
   }
-  .pulse-final p {
+  .marketplace-final p {
     font-size: 15px;
     max-width: 340px;
   }
-  .pulse-final .button {
+  .marketplace-final .button {
     font-size: 13px;
     min-height: 49px;
   }
-  .pulse-footer {
+  .marketplace-footer {
     padding-top: 32px;
   }
-  .pulse-footer-top {
+  .marketplace-footer-top {
     gap: 20px;
     flex-wrap: wrap;
   }
-  .pulse-footer-top > p {
+  .marketplace-footer-top > p {
     font-size: 21px;
     line-height: 1.15;
   }
-  .pulse-footer-top > div {
+  .marketplace-footer-top > div {
     min-width: 0;
     margin-left: auto;
     gap: 13px;
   }
-  .pulse-footer-top a {
+  .marketplace-footer-top a {
     font-size: 11px;
     gap: 14px;
   }
-  .pulse-footer-top a svg {
+  .marketplace-footer-top a svg {
     width: 16px;
     height: 16px;
   }
-  .pulse-footer-star {
+  .marketplace-footer-star {
     display: none;
   }
-  .pulse-footer-wordmark {
+  .marketplace-footer-wordmark {
     font-size: 17vw;
     letter-spacing: normal;
     padding: 29px 0 23px;
     margin-left: -3px;
   }
-  .pulse-footer-bottom {
+  .marketplace-footer-bottom {
     display: flex;
     flex-wrap: wrap;
     gap: 5px 16px;
     padding: 17px 0;
     font-size: 9px;
   }
-  .pulse-footer-bottom > span:nth-child(2) {
+  .marketplace-footer-bottom > span:nth-child(2) {
     width: 100%;
     order: 3;
   }
-  .pulse-footer-bottom > span:last-child {
+  .marketplace-footer-bottom > span:last-child {
     margin-left: auto;
   }
   .profile-page,
@@ -2163,7 +2163,7 @@ h3 {
   }
   .quote-card {
     padding: 22px;
-    box-shadow: 4px 4px 0 var(--pulse-yellow);
+    box-shadow: 4px 4px 0 var(--marketplace-yellow);
   }
   .quote-card > .eyebrow {
     margin: -22px -22px 20px;
@@ -2337,51 +2337,51 @@ h3 {
   }
 }
 @media (max-width: 360px) {
-  .pulse-header .wordmark {
+  .marketplace-header .wordmark {
     font-size: 28px;
   }
-  .pulse-header .header-actions {
+  .marketplace-header .header-actions {
     gap: 12px;
   }
-  .pulse-brand-star {
+  .marketplace-brand-star {
     font-size: 24px;
   }
-  .pulse-hero h1 {
+  .marketplace-hero h1 {
     font-size: 56px;
   }
-  .pulse-overline {
+  .marketplace-overline {
     font-size: 9px;
   }
-  .pulse-search .search-field {
+  .marketplace-search .search-field {
     padding: 11px 9px;
     gap: 7px;
   }
-  .pulse-search .search-field .input-suffix {
+  .marketplace-search .search-field .input-suffix {
     left: 75px;
   }
-  .pulse-search .search-field input[type='date'] {
+  .marketplace-search .search-field input[type='date'] {
     font-size: 15px;
   }
-  .pulse-catalogue-aside {
+  .marketplace-catalogue-aside {
     align-items: flex-start;
   }
-  .pulse-catalogue-aside p {
+  .marketplace-catalogue-aside p {
     font-size: 11px;
     max-width: 185px;
   }
-  .pulse-home .section-heading h2 {
+  .marketplace-home .section-heading h2 {
     font-size: 35px;
   }
-  .pulse-steps article {
+  .marketplace-steps article {
     gap: 13px;
   }
-  .pulse-steps article > svg {
+  .marketplace-steps article > svg {
     display: none;
   }
-  .pulse-footer-top > p {
+  .marketplace-footer-top > p {
     font-size: 19px;
   }
-  .pulse-footer-top a {
+  .marketplace-footer-top a {
     font-size: 10px;
   }
   .profile-hero-copy h1 {
@@ -2402,19 +2402,19 @@ h3 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pulse-photo-window,
-  .pulse-final-image,
-  .pulse-stamp {
+  .marketplace-photo-window,
+  .marketplace-final-image,
+  .marketplace-stamp {
     transition: none;
   }
-  .pulse-card:hover,
+  .marketplace-card:hover,
   .button:hover,
-  .pulse-cuisine:hover .pulse-cuisine-photo {
+  .marketplace-cuisine:hover .marketplace-cuisine-photo {
     transform: none;
   }
 }
-.pulse-hero :focus-visible,
-.pulse-footer :focus-visible {
-  outline: 3px solid var(--pulse-cream);
+.marketplace-hero :focus-visible,
+.marketplace-footer :focus-visible {
+  outline: 3px solid var(--marketplace-cream);
   outline-offset: 5px;
 }

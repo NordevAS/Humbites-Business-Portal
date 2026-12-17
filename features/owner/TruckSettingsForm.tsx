@@ -61,7 +61,7 @@ function FieldInfo({
   );
 }
 
-export function SettingsForm({
+export function TruckSettingsForm({
   path,
   initial,
   onSaved,

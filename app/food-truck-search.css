@@ -1,6 +1,6 @@
 /* Shared discovery controls: a compact hero panel and a horizontal results bar. */
 .discovery-search {
-  background: var(--pulse-yellow);
+  background: var(--marketplace-yellow);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   border-radius: 14px;
@@ -19,7 +19,7 @@
 .discovery-search .search-field {
   min-width: 0;
   min-height: 68px;
-  background: var(--pulse-cream);
+  background: var(--marketplace-cream);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   border-radius: 7px;
@@ -55,7 +55,7 @@
   min-width: 0;
   margin: 0;
   background: var(--ink);
-  color: var(--pulse-cream);
+  color: var(--marketplace-cream);
   border-radius: 7px;
   justify-content: space-between;
 }
@@ -80,15 +80,15 @@
 .discovery-search--hero .search-button {
   grid-column: 1 / -1;
 }
-.discovery-home .pulse-hero-inner {
+.discovery-home .marketplace-hero-inner {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 48px;
   padding-block: 48px;
 }
-.discovery-home .pulse-hero h1 {
+.discovery-home .marketplace-hero h1 {
   font-size: clamp(54px, 5.6vw, 80px);
 }
-.discovery-home .pulse-hero-copy > p {
+.discovery-home .marketplace-hero-copy > p {
   max-width: 440px;
   margin-bottom: 22px;
 }
@@ -111,16 +111,16 @@
 .discovery-results .section-heading {
   margin-bottom: 24px;
 }
-.discovery-results .pulse-cuisine-nav {
+.discovery-results .marketplace-cuisine-nav {
   gap: 10px;
   padding-bottom: 20px;
   overflow-x: auto;
 }
-.discovery-results .pulse-cuisine {
+.discovery-results .marketplace-cuisine {
   flex-shrink: 0;
   min-width: 92px;
 }
-.discovery-results .pulse-cuisine-photo {
+.discovery-results .marketplace-cuisine-photo {
   width: 62px;
   height: 62px;
 }
@@ -139,26 +139,26 @@
 }
 @media (max-width: 700px) {
   /* Override the older mobile hero's display:contents so the form remains inside it. */
-  .discovery-home .pulse-hero {
+  .discovery-home .marketplace-hero {
     display: block;
   }
-  .discovery-home .pulse-hero-inner {
+  .discovery-home .marketplace-hero-inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
     gap: 0;
     padding: 0;
   }
-  .discovery-home .pulse-hero-copy {
+  .discovery-home .marketplace-hero-copy {
     padding: 28px 20px 30px;
   }
-  .discovery-home .pulse-hero h1 {
+  .discovery-home .marketplace-hero h1 {
     font-size: clamp(48px, 12vw, 72px);
   }
-  .discovery-home .pulse-hero-visual {
+  .discovery-home .marketplace-hero-visual {
     padding-top: 16px;
   }
-  .discovery-home .pulse-hero-copy > p {
+  .discovery-home .marketplace-hero-copy > p {
     font-size: 15px;
   }
   .discovery-search {

@@ -36,7 +36,7 @@ import { Info, Trash2, ArrowRight, RefreshCw } from 'lucide-react';
 import { bookingCancellation } from '@/lib/confirmation';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
 import {
   type BookingRecord,
@@ -45,7 +45,7 @@ import {
   type OwnerOverview,
 } from '@/lib/booking/types';
 import { dateLabel } from '@/features/booking/QuoteSummary';
-import { SettingsForm } from './SettingsForm';
+import { TruckSettingsForm } from './TruckSettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm, initialLocation } from './TruckLocationForm';
 import { BookingAgenda } from './BookingAgenda';
@@ -124,7 +124,7 @@ function Dashboard({
   const { translate, locale } = usePortalLanguage();
   const confirm = useConfirmation();
   const router = useRouter();
-  const { reloadCatalogue, catalogue } = useDemo();
+  const { reloadCatalogue, catalogue } = useBooking();
   const {
     user,
     checking,
@@ -1442,7 +1442,7 @@ function Dashboard({
                           .catch((cause) => setError(errorMessage(cause)));
                       }}
                     />
-                    <SettingsForm
+                    <TruckSettingsForm
                       onMinutesChange={setPreviewMinutes}
                       key={base}
                       path={`${base}/booking-settings`}

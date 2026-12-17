@@ -24,10 +24,10 @@
   --line: var(--hb-line);
   --control-line: var(--hb-control);
   --focus: var(--hb-focus);
-  --pulse-cream: var(--hb-cream);
-  --pulse-red: var(--hb-red);
-  --pulse-yellow: var(--hb-yellow);
-  --pulse-ink: var(--hb-ink);
+  --marketplace-cream: var(--hb-cream);
+  --marketplace-red: var(--hb-red);
+  --marketplace-yellow: var(--hb-yellow);
+  --marketplace-ink: var(--hb-ink);
   --radius: var(--hb-radius);
 }
 html body {
@@ -98,10 +98,10 @@ body .wordmark {
   color: var(--hb-ink);
 }
 body .brand-dot,
-body .pulse-brand-star {
+body .marketplace-brand-star {
   color: var(--hb-red);
 }
-body .pulse-header-cta {
+body .marketplace-header-cta {
   border-radius: 12px;
 }
 

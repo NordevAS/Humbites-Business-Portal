@@ -1,7 +1,7 @@
 'use client';
 import Link from '@/components/AppLink';
 import { calculateQuote, formatNok, type FoodTruck } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import { TravelMap } from '@/components/map/TravelMap';
 import { MenuSelection } from './MenuSelection';
@@ -15,7 +15,7 @@ export function TruckProfile({ truck }: { truck: FoodTruck }) {
     favorites,
     toggleFavorite,
     quantities,
-  } = useDemo();
+  } = useBooking();
   const saved = favorites.includes(truck.id);
   const quote =
     truck.fixedFeeMinor === null

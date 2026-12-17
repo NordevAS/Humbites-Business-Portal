@@ -34,7 +34,7 @@ const initialContact: ContactDetails = {
   customerType: 'private',
   companyName: '',
 };
-type DemoContextValue = {
+type BookingContextValue = {
   mode: AppMode;
   showcase: boolean;
   catalogue: FoodTruck[];
@@ -68,8 +68,8 @@ type DemoContextValue = {
     }>
   >;
 };
-const DemoContext = createContext<DemoContextValue | null>(null);
-export function DemoProvider({
+const BookingContext = createContext<BookingContextValue | null>(null);
+export function BookingProvider({
   children,
   mode,
   showcase = false,
@@ -167,7 +167,7 @@ export function DemoProvider({
     return true;
   }
   return (
-    <DemoContext.Provider
+    <BookingContext.Provider
       value={{
         mode,
         showcase,
@@ -190,11 +190,11 @@ export function DemoProvider({
       }}
     >
       {children}
-    </DemoContext.Provider>
+    </BookingContext.Provider>
   );
 }
-export function useDemo() {
-  const context = useContext(DemoContext);
-  if (!context) throw new Error('DemoProvider missing');
+export function useBooking() {
+  const context = useContext(BookingContext);
+  if (!context) throw new Error('BookingProvider missing');
   return context;
 }

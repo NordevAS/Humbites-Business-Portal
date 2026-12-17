@@ -17,7 +17,7 @@ type Picker = {
   icon: typeof Truck;
 };
 
-export function OwnerContext({
+export function BusinessTruckSwitcher({
   business,
   truck,
   disabled,

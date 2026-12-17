@@ -6,7 +6,7 @@ import {
   type FoodTruck,
   type Quote,
 } from '@/domain';
-import { useDemo } from '@/components/DemoProvider';
+import { useBooking } from '@/components/BookingProvider';
 import { Icon } from '@/components/Icon';
 import type { ReactNode } from 'react';
 export function dateLabel(date: string, locale = 'nb-NO') {
@@ -35,7 +35,7 @@ export function QuoteSummary({
   showEvent?: boolean;
   quoteOverride?: Quote;
 }) {
-  const { event, quantities } = useDemo();
+  const { event, quantities } = useBooking();
   if (
     !quoteOverride &&
     (truck.fixedFeeMinor === null ||
