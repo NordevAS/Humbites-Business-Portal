@@ -8,7 +8,6 @@ import { getDrivingRoute } from '@/lib/mapbox/provider';
 import type { Coordinates, EventLocation, FoodTruck } from '@/domain';
 import { isCoordinates } from '@/domain';
 import { PlaceAutocomplete } from '@/features/discovery/PlaceAutocomplete';
-import { useDemo } from '@/components/DemoProvider';
 import type {
   DirectionsResponse,
   MapboxFailure,
@@ -122,7 +121,6 @@ export function TravelMap({
   onLocationLookupPending,
 }: TravelMapProps) {
   const { translate, locale } = usePortalLanguage();
-  const { showcase } = useDemo();
   const fieldId = useId();
   const [mapSelection] = useState(() =>
     createMapSelection(
@@ -777,7 +775,6 @@ export function TravelMap({
             onChange={changeLocation}
             searchProvider={searchProvider}
             standalone={separateSearch}
-            showPresets={!separateSearch}
             label={separateSearch ? translate('Søk etter adresse') : undefined}
             onUseMyLocation={
               reverseProvider === 'osm' && !placementMode
@@ -898,13 +895,9 @@ export function TravelMap({
           </p>
           {!routeOrigin && (
             <p className={styles.caption}>
-              {showcase
-                ? translate(
-                    'Truckene og basene er eksempler. Kart, kjørerute og reisetid beregnes av Mapbox når tjenesten er tilgjengelig.',
-                  )
-                : translate(
-                    'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.',
-                  )}
+              {translate(
+                'Truckenes posisjoner er registrerte baser, ikke sanntidsplasseringer.',
+              )}
               {mapState === 'ready' && onLocationChange
                 ? ' ' + translate('Du kan også velge sted i kartet.')
                 : ''}
@@ -1002,7 +995,7 @@ export function TravelMap({
         {matrix?.status === 'ready' && (
           <p className={styles.caption}>
             {translate(
-              'Beregnet med Mapbox fra truckens eksempelbase. Kjøretiden er et anslag. Fast leiepris, inkludert transport og rigg, endres ikke.',
+              'Beregnet med Mapbox fra truckens base. Kjøretiden er et anslag. Fast leiepris, inkludert transport og rigg, endres ikke.',
             )}
           </p>
         )}

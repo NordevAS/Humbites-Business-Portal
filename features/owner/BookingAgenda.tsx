@@ -1,6 +1,6 @@
 import { usePortalLanguage } from '@/features/owner/i18n/Language';
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
+import { addCalendarDays, osloTime } from '@/lib/booking/schedule';
 import { displayDate } from './schedule-helpers';
 import './booking-agenda.css';
 import { useEffect, useRef, useState } from 'react';

@@ -1,5 +1,3 @@
-import { getMode } from './mode';
-import { foodTrucks } from '@/data/demo';
 import { isCoordinates, type FoodTruck } from '@/domain';
 
 export class BackendError extends Error {
@@ -13,8 +11,7 @@ export class BackendError extends Error {
 }
 export function canonicalOrigin(): URL | undefined {
   const raw = process.env.SITE_URL;
-  const required =
-    process.env.NODE_ENV === 'production' && getMode() === 'live';
+  const required = process.env.NODE_ENV === 'production';
   if (!raw) {
     if (required)
       throw new BackendError(
@@ -224,7 +221,6 @@ function normalizeTruck(value: unknown): FoodTruck {
 export async function loadCatalogue(
   search?: Record<string, unknown>,
 ): Promise<FoodTruck[]> {
-  if (getMode() === 'demo') return foodTrucks;
   const trucks: FoodTruck[] = [];
   // Bounded pagination: fetch complete pages without exposing an arbitrary upstream proxy.
   for (let page = 1; page <= 20; page++) {

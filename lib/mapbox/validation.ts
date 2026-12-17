@@ -1,5 +1,4 @@
 import { isCoordinates } from '@/domain';
-import { getFoodTruck } from '@/data/demo';
 import type { DirectionsInput, GeocodingInput, MatrixInput } from './types';
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -18,7 +17,7 @@ function coordinate(value: unknown): boolean {
 
 export function parseMatrixInput(
   value: unknown,
-  knownTruck: (id: string) => boolean = (id) => !!getFoodTruck(id),
+  knownTruck: (id: string) => boolean,
 ): MatrixInput | null {
   if (
     !record(value) ||
@@ -48,7 +47,7 @@ export function parseMatrixInput(
 
 export function parseDirectionsInput(
   value: unknown,
-  knownTruck: (id: string) => boolean = (id) => !!getFoodTruck(id),
+  knownTruck: (id: string) => boolean,
 ): DirectionsInput | null {
   if (
     !record(value) ||

@@ -10,7 +10,6 @@ import {
 } from 'react';
 import type { EventLocation } from '@/domain';
 import { Icon } from '@/components/Icon';
-import { suggestPlaces } from './places';
 import { useAddressSuggestions } from './useAddressSuggestions';
 import type { OsmAddressSuggestion } from '@/lib/places/osm-search';
 import styles from './PlaceAutocomplete.module.css';
@@ -22,7 +21,6 @@ export function PlaceAutocomplete({
   label = 'HVOR?',
   required = false,
   inputProps = {},
-  showPresets = true,
   searchProvider = 'kartverket',
   onUseMyLocation,
   locating = false,
@@ -38,7 +36,6 @@ export function PlaceAutocomplete({
     InputHTMLAttributes<HTMLInputElement>,
     'id' | 'aria-invalid' | 'aria-describedby'
   >;
-  showPresets?: boolean;
   searchProvider?: 'kartverket' | 'osm';
   onUseMyLocation?: () => void;
   locating?: boolean;
@@ -60,25 +57,15 @@ export function PlaceAutocomplete({
     expanded && !location.coordinates,
     searchProvider,
   );
-  const suggestions = [
-    ...(showPresets ? suggestPlaces(location.label) : []).map((place) => ({
-      id: place.city,
-      label: place.label,
-      title: place.city,
-      detail: 'Sentrum · eksempelsted',
-      coordinates: place.coordinates,
-      source: 'preset' as const,
-    })),
-    ...addressSearch.suggestions.map((place) => ({
-      ...place,
-      title: place.label,
-      detail:
-        searchProvider === 'osm'
-          ? 'Adresse · OpenStreetMap'
-          : 'Adresse · Kartverket',
-      source: 'manual' as const,
-    })),
-  ];
+  const suggestions = addressSearch.suggestions.map((place) => ({
+    ...place,
+    title: place.label,
+    detail:
+      searchProvider === 'osm'
+        ? 'Adresse · OpenStreetMap'
+        : 'Adresse · Kartverket',
+    source: 'manual' as const,
+  }));
   useEffect(() => {
     if (active >= 0)
       options.current?.children[active]?.scrollIntoView({ block: 'nearest' });
@@ -263,7 +250,7 @@ export function PlaceAutocomplete({
               'Skriv minst tre tegn for adressesøk basert på OpenStreetMap. Velg et forslag med piltastene og Enter, eller velg et kartpunkt.',
             )
           : translate(
-              'Skriv minst tre tegn for adressesøk i Norge. Velg et forslag med piltastene og Enter. Eksempelsteder er merket, og du kan også velge kartpunkt.',
+              'Skriv minst tre tegn for adressesøk i Norge. Velg et forslag med piltastene og Enter. Du kan også velge kartpunkt.',
             )}
       </span>
       {expanded && (
@@ -272,7 +259,7 @@ export function PlaceAutocomplete({
             <p className={styles.hint}>
               {searchProvider === 'osm'
                 ? translate('Velg adresse eller sted fra OpenStreetMap')
-                : translate('Velg adresse eller eksempelsted')}
+                : translate('Velg adresse')}
             </p>
           )}
           <ul

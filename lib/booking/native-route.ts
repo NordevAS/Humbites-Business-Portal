@@ -7,7 +7,6 @@ import {
   loadCatalogue,
   canonicalOrigin,
 } from '@/lib/booking/server';
-import { getMode } from '@/lib/booking/mode';
 import {
   resolveTarget,
   sameOrigin,
@@ -357,12 +356,6 @@ async function handle(
         trucks: await loadCatalogue(body as Record<string, unknown>),
       });
     }
-    if (getMode() === 'demo')
-      return failure(
-        409,
-        'DEMO_MODE',
-        'Denne handlingen er ikke aktiv i demoen.',
-      );
     if (method === 'POST' && path === 'drafts') {
       const body = (await jsonBody(request)) as { draftId?: unknown };
       if (typeof body.draftId !== 'string' || !uuid.test(body.draftId))

@@ -16,7 +16,11 @@ import {
   readBoundedJson,
   takeRequestBudget,
 } from '../lib/mapbox/http';
-import { foodTrucks } from '../data/demo';
+const trucks = [
+  { id: '1', coordinates: { longitude: 10.7522, latitude: 59.9139 } },
+  { id: '2', coordinates: { longitude: 9, latitude: 61 } },
+];
+const knownTruck = (id: string) => trucks.some((truck) => truck.id === id);
 import { mapboxRoute } from '../lib/mapbox/route';
 
 const destination = { longitude: 10.76, latitude: 59.92 };
@@ -34,7 +38,6 @@ function mock(
 
 test('configured catalogue coordinates replace demo origins and unknown trucks fail closed', async () => {
   const live = {
-    ...foodTrucks[0],
     id: '912',
     coordinates: { longitude: 8.123, latitude: 61.456 },
   };
@@ -61,7 +64,7 @@ test('configured catalogue coordinates replace demo origins and unknown trucks f
   );
   assert.equal(result.status, 'ready');
   const unknown = await getDirections(
-    { truckId: 'sol-salsa', destination },
+    { truckId: '1', destination },
     {
       token,
       trucks: [live],
@@ -97,9 +100,7 @@ test('persistable geocoding explicitly sets permanent and marks provenance', asy
     assert.equal(result.suggestions[0].geocodingStorage, 'permanent');
 });
 test('live geocoding refuses temporary results before any provider request', async () => {
-  const oldMode = process.env.HUMBITES_MODE,
-    oldPermanent = process.env.MAPBOX_PERMANENT_GEOCODING;
-  process.env.HUMBITES_MODE = 'live';
+  const oldPermanent = process.env.MAPBOX_PERMANENT_GEOCODING;
   delete process.env.MAPBOX_PERMANENT_GEOCODING;
   try {
     const result = await mapboxRoute(
@@ -116,8 +117,6 @@ test('live geocoding refuses temporary results before any provider request', asy
       'unconfigured',
     );
   } finally {
-    if (oldMode === undefined) delete process.env.HUMBITES_MODE;
-    else process.env.HUMBITES_MODE = oldMode;
     if (oldPermanent === undefined)
       delete process.env.MAPBOX_PERMANENT_GEOCODING;
     else process.env.MAPBOX_PERMANENT_GEOCODING = oldPermanent;
@@ -126,8 +125,9 @@ test('live geocoding refuses temporary results before any provider request', asy
 
 test('single truck uses a valid 2×2 matrix, longitude first, and reads the forward cell', async () => {
   const result = await getMatrix(
-    { truckIds: ['sol-salsa'], destination },
+    { truckIds: ['1'], destination },
     {
+      trucks,
       token,
       fetcher: mock(
         {
@@ -170,8 +170,9 @@ test('single truck uses a valid 2×2 matrix, longitude first, and reads the forw
 
 test('multi-origin matrix maps source rows to trucks and preserves null as unreachable', async () => {
   const result = await getMatrix(
-    { truckIds: ['sol-salsa', 'fjord-frites'], destination },
+    { truckIds: ['1', '2'], destination },
     {
+      trucks,
       token,
       fetcher: mock(
         { code: 'Ok', durations: [[50], [null]], distances: [[200], [null]] },
@@ -186,18 +187,18 @@ test('multi-origin matrix maps source rows to trucks and preserves null as unrea
   if (result.status === 'ready')
     assert.deepEqual(result.journeys[1], {
       status: 'unreachable',
-      truckId: 'fjord-frites',
+      truckId: '2',
     });
 });
 
 test('NoRoute never becomes a made-up distance', async () => {
   const result = await getMatrix(
-    { truckIds: ['sol-salsa'], destination },
-    { token, fetcher: mock({ code: 'NoRoute' }) },
+    { truckIds: ['1'], destination },
+    { trucks, token, fetcher: mock({ code: 'NoRoute' }) },
   );
   assert.deepEqual(result, {
     status: 'ready',
-    journeys: [{ status: 'unreachable', truckId: 'sol-salsa' }],
+    journeys: [{ status: 'unreachable', truckId: '1' }],
   });
 });
 
@@ -227,8 +228,8 @@ test('invalid matrix dimensions and negative or missing metrics fail closed', as
     assert.equal(
       (
         await getMatrix(
-          { truckIds: ['sol-salsa'], destination },
-          { token, fetcher: mock(body) },
+          { truckIds: ['1'], destination },
+          { trucks, token, fetcher: mock(body) },
         )
       ).status,
       'error',
@@ -244,8 +245,8 @@ test('no configuration returns explicitly unconfigured without a network request
   assert.equal(
     (
       await getMatrix(
-        { truckIds: ['sol-salsa'], destination },
-        { token: '', fetcher },
+        { truckIds: ['1'], destination },
+        { trucks, token: '', fetcher },
       )
     ).status,
     'unconfigured',
@@ -257,8 +258,8 @@ test('no configuration returns explicitly unconfigured without a network request
   assert.equal(
     (
       await getDirections(
-        { truckId: 'sol-salsa', destination },
-        { token: '', fetcher },
+        { truckId: '1', destination },
+        { trucks, token: '', fetcher },
       )
     ).status,
     'unconfigured',
@@ -274,8 +275,8 @@ test('provider authorization/rate errors and thrown authenticated URLs never exp
     [500, 'upstream'],
   ] as const) {
     const result = await getMatrix(
-      { truckIds: ['sol-salsa'], destination },
-      { token, fetcher: mock({ message: token }, undefined, status) },
+      { truckIds: ['1'], destination },
+      { trucks, token, fetcher: mock({ message: token }, undefined, status) },
     );
     assert.equal(result.status, 'error');
     if (result.status === 'error') assert.equal(result.code, expected);
@@ -316,8 +317,9 @@ test('Directions returns only verified provider LineString geometry', async () =
     ],
   };
   const result = await getDirections(
-    { truckId: 'sol-salsa', destination },
+    { truckId: '1', destination },
     {
+      trucks,
       token,
       fetcher: mock({ code: 'Ok', routes: [{ geometry }] }, (url) => {
         assert.equal(url.searchParams.get('geometries'), 'geojson');
@@ -329,8 +331,8 @@ test('Directions returns only verified provider LineString geometry', async () =
   assert.equal(
     (
       await getDirections(
-        { truckId: 'sol-salsa', destination },
-        { token, fetcher: mock({ code: 'NoRoute' }) },
+        { truckId: '1', destination },
+        { trucks, token, fetcher: mock({ code: 'NoRoute' }) },
       )
     ).status,
     'unreachable',
@@ -338,8 +340,9 @@ test('Directions returns only verified provider LineString geometry', async () =
   assert.equal(
     (
       await getDirections(
-        { truckId: 'sol-salsa', destination },
+        { truckId: '1', destination },
         {
+          trucks,
           token,
           fetcher: mock({
             code: 'Ok',
@@ -402,17 +405,20 @@ test('Norwegian address lookup requests temporary results and preserves genuine 
 });
 
 test('route inputs accept known trucks and bounded coordinates, never arbitrary URL/profiles', () => {
-  assert.ok(parseMatrixInput({ truckIds: ['sol-salsa'], destination }));
+  assert.ok(parseMatrixInput({ truckIds: ['1'], destination }, knownTruck));
   for (const input of [
     { truckIds: [], destination },
-    { truckIds: ['sol-salsa', 'sol-salsa'], destination },
+    { truckIds: ['1', '1'], destination },
     { truckIds: ['unknown'], destination },
-    { truckIds: ['sol-salsa'], destination: { longitude: 181, latitude: 60 } },
-    { truckIds: ['sol-salsa'], destination, url: 'http://internal.invalid' },
-    { truckIds: ['sol-salsa'], destination: { ...destination, token: 'x' } },
+    { truckIds: ['1'], destination: { longitude: 181, latitude: 60 } },
+    { truckIds: ['1'], destination, url: 'http://internal.invalid' },
+    { truckIds: ['1'], destination: { ...destination, token: 'x' } },
   ])
-    assert.equal(parseMatrixInput(input), null);
-  assert.equal(parseDirectionsInput({ truckId: 'unknown', destination }), null);
+    assert.equal(parseMatrixInput(input, knownTruck), null);
+  assert.equal(
+    parseDirectionsInput({ truckId: 'unknown', destination }, knownTruck),
+    null,
+  );
   assert.equal(parseGeocodingInput({ query: 'ab' }), null);
   assert.equal(parseGeocodingInput({ query: 'Oslo;Bergen' }), null);
   assert.equal(parseGeocodingInput({ query: 'a'.repeat(257) }), null);

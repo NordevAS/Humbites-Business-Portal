@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { NextRequest } from 'next/server';
-import { GET, POST, DELETE, PUT } from '../lib/booking/native-route';
+import { GET, POST, DELETE, PUT } from '../app/api/booking/[...path]/route';
 import {
   resolveTarget,
   permittedQuery,
@@ -9,9 +9,7 @@ import {
   validToken,
   guestCookie,
 } from '../lib/booking/proxy-policy';
-import { getMode } from '../lib/booking/mode';
 import { backendUrl, loadCatalogue, backendFetch } from '../lib/booking/server';
-import { foodTrucks } from '../data/demo';
 
 const origin = 'http://localhost:3001';
 const context = (path: string) => ({
@@ -34,18 +32,14 @@ function request(
 }
 async function environment(run: () => Promise<void>) {
   const appleFlag = process.env.APPLE_LOGIN_ENABLED;
-  const mode = process.env.HUMBITES_MODE,
-    bed = process.env.BED_API_URL,
+  const bed = process.env.BED_API_URL,
     site = process.env.SITE_URL,
     fetcher = globalThis.fetch;
-  process.env.HUMBITES_MODE = 'live';
   process.env.BED_API_URL = 'http://backend.invalid';
   delete process.env.SITE_URL;
   try {
     await run();
   } finally {
-    if (mode === undefined) delete process.env.HUMBITES_MODE;
-    else process.env.HUMBITES_MODE = mode;
     if (bed === undefined) delete process.env.BED_API_URL;
     else process.env.BED_API_URL = bed;
     if (site === undefined) delete process.env.SITE_URL;
@@ -69,12 +63,6 @@ test('chat lists and individual conversations require the owner session', () => 
   assert.equal(resolveTarget('DELETE', list + '/4'), null);
 });
 
-test('live is the default; only exact demo mode opts into examples', () => {
-  assert.equal(getMode('demo'), 'demo');
-  assert.equal(getMode('live'), 'live');
-  assert.equal(getMode('typo'), 'live');
-  assert.equal(getMode(''), 'live');
-});
 test('proxy policy rejects arbitrary URLs, traversal, wrong methods and undesired payment actions', () => {
   for (const path of [
     'https://evil.test',
@@ -113,6 +101,23 @@ test('browser mutations require same-origin and opaque guest tokens have a stric
   assert.equal(validToken('a'.repeat(42)), false);
   assert.equal(validToken('a'.repeat(42) + '='), false);
 });
+test('retired preview flags cannot substitute a local catalogue for BED', async () =>
+  environment(async () => {
+    const previous = [process.env.HUMBITES_MODE, process.env.SHOWCASE_MODE];
+    try {
+      process.env.HUMBITES_MODE = 'demo';
+      process.env.SHOWCASE_MODE = 'true';
+      delete process.env.BED_API_URL;
+      const response = await GET(request('catalogue'), context('catalogue'));
+      assert.equal(response.status, 503);
+    } finally {
+      for (const [index, key] of ['HUMBITES_MODE', 'SHOWCASE_MODE'].entries()) {
+        if (previous[index] === undefined) delete process.env[key];
+        else process.env[key] = previous[index];
+      }
+    }
+  }));
+
 test('missing or malformed backend config fails without demo fallback', async () =>
   environment(async () => {
     delete process.env.BED_API_URL;
@@ -126,8 +131,6 @@ test('missing or malformed backend config fails without demo fallback', async ()
       process.env.BED_API_URL = url;
       assert.throws(() => backendUrl('foodtrucks'));
     }
-    process.env.HUMBITES_MODE = 'demo';
-    assert.equal((await loadCatalogue()).length, 6);
   }));
 test('live catalogue validates backend data and never substitutes examples on failure', async () =>
   environment(async () => {
@@ -135,7 +138,7 @@ test('live catalogue validates backend data and never substitutes examples on fa
       Response.json({
         data: [
           {
-            ...foodTrucks[0],
+            coordinates: { longitude: 10, latitude: 60 },
             id: '91',
             fixedFeeMinor: null,
             booking: { configured: false, enabled: false },
@@ -734,10 +737,20 @@ test('notification configuration requires the owner session and a truck', () => 
   assert.equal(resolveTarget('POST', path + '/1'), null);
 });
 
-test('seller can request closed chats without changing truck or identity',()=>{
-  const path='owner/businesses/8/trucks/12/messages';
-  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1')),'?page=1&closed=1');
-  assert.equal(permittedQuery('GET',path,new URLSearchParams('page=1&closed=1&hidden=1')),null);
+test('seller can request closed chats without changing truck or identity', () => {
+  const path = 'owner/businesses/8/trucks/12/messages';
+  assert.equal(
+    permittedQuery('GET', path, new URLSearchParams('page=1&closed=1')),
+    '?page=1&closed=1',
+  );
+  assert.equal(
+    permittedQuery(
+      'GET',
+      path,
+      new URLSearchParams('page=1&closed=1&hidden=1'),
+    ),
+    null,
+  );
 });
 
 test('account operations are restricted to the current owner', () => {

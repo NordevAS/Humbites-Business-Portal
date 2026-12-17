@@ -16,7 +16,7 @@ import {
   normalizeSchedule,
   osloTime,
   scheduleSchema,
-} from '@/lib/showcase/schedule';
+} from '@/lib/booking/schedule';
 import {
   addHolidayClosures,
   clockLabel,
@@ -30,7 +30,7 @@ import {
   replaceDays,
   weekDays,
 } from './schedule-helpers';
-import './schedule.css';
+import './opening-hours.css';
 import { TimeRanges } from './TimeRanges';
 
 type Props = {
