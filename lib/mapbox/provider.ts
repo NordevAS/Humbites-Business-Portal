@@ -1,6 +1,5 @@
 import type { Coordinates, FoodTruck } from '@/domain';
 import { isCoordinates } from '@/domain';
-import { getFoodTruck } from '@/data/demo';
 import type {
   AddressSuggestion,
   DirectionsInput,
@@ -18,7 +17,7 @@ export interface ProviderOptions {
   token: string;
   fetcher?: typeof fetch;
   timeoutMs?: number;
-  trucks?: FoodTruck[];
+  trucks?: Pick<FoodTruck, 'id' | 'coordinates'>[];
   permanentGeocoding?: boolean;
 }
 type RawObject = Record<string, unknown>;
@@ -31,7 +30,7 @@ const failure = (
 ): MapboxFailure => ({ status: 'error', code, message });
 export const unconfigured = (): MapboxFailure => ({
   status: 'unconfigured',
-  message: 'Karttjenesten er ikke tilgjengelig i denne demoen ennå.',
+  message: 'Karttjenesten er ikke tilgjengelig akkurat nå.',
 });
 
 async function request(
@@ -104,9 +103,7 @@ export async function getMatrix(
   options: ProviderOptions,
 ): Promise<MatrixResponse> {
   const trucks = input.truckIds.map((id) =>
-    options.trucks
-      ? options.trucks.find((truck) => truck.id === id)
-      : getFoodTruck(id),
+    options.trucks?.find((truck) => truck.id === id),
   );
   if (
     trucks.some((truck) => !truck) ||
@@ -184,9 +181,7 @@ export async function getDirections(
   input: DirectionsInput,
   options: ProviderOptions,
 ): Promise<DirectionsResponse> {
-  const truck = options.trucks
-    ? options.trucks.find((truck) => truck.id === input.truckId)
-    : getFoodTruck(input.truckId);
+  const truck = options.trucks?.find((truck) => truck.id === input.truckId);
   if (!truck || !isCoordinates(input.destination))
     return failure('invalid-input', 'Velg truck og sted på nytt.');
   return getDrivingRoute(truck.coordinates, input.destination, options);

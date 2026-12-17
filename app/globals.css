@@ -304,19 +304,6 @@ textarea:focus-visible {
   align-items: center;
   gap: 23px;
 }
-.demo-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--muted);
-}
-.demo-label > span {
-  width: 6px;
-  height: 6px;
-  background: var(--action);
-  border-radius: 50%;
-}
 .favorite-nav {
   display: flex;
   align-items: center;
@@ -1694,24 +1681,6 @@ textarea:focus-visible {
   height: 16px;
   margin: 0;
 }
-.demo-submit-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  background: #f7f1e9;
-  border-radius: 9px;
-  padding: 16px;
-  margin-top: 23px;
-  color: var(--muted);
-  font-size: 11px;
-}
-.demo-submit-note strong {
-  color: var(--ink);
-  font-size: 12px;
-}
-.demo-submit-note svg {
-  color: var(--action);
-}
 .submit-caption {
   font-size: 10px;
   color: var(--muted);
@@ -2086,9 +2055,6 @@ textarea:focus-visible {
   }
   .header-actions {
     gap: 13px;
-  }
-  .demo-label {
-    font-size: 9px;
   }
   .favorite-text {
     display: none;
@@ -2796,14 +2762,6 @@ textarea:focus-visible {
     font-size: 11px;
     padding: 10px 12px;
   }
-  .demo-submit-note {
-    font-size: 10px;
-    padding: 13px;
-    gap: 8px;
-  }
-  .demo-submit-note strong {
-    font-size: 11px;
-  }
   .submit-caption {
     text-align: left;
   }
@@ -2867,9 +2825,6 @@ textarea:focus-visible {
   .header-actions {
     gap: 10px;
   }
-  .demo-label {
-    display: none;
-  }
   .hero h1 {
     font-size: 44px;
   }
@@ -2925,7 +2880,6 @@ textarea:focus-visible {
 .quote-unit,
 .form-note,
 .form-error ul,
-.demo-submit-note,
 .submit-caption {
   font-size: 12px;
 }
@@ -3160,9 +3114,6 @@ textarea:focus-visible {
   }
   .quote-unit {
     font-size: 12px;
-  }
-  .demo-submit-note strong {
-    font-size: 14px;
   }
   .form-grid {
     grid-template-columns: 1fr 1fr;

@@ -117,7 +117,7 @@ type ScheduleLike = Pick<
   | 'maxDurationHours'
   | 'maximumAdvanceDays'
 >;
-/** Defaults preserve behavior for persisted demos created before optional rules existed. */
+/** Defaults preserve behavior for saved schedules created before optional rules existed. */
 export function normalizeSchedule(settings: ScheduleLike): ScheduleInput {
   return {
     openingHours: settings.openingHours,

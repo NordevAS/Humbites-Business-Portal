@@ -13,10 +13,6 @@
 .attribution a {
   text-decoration: underline;
 }
-/* The suggestion list must escape the hero's decorative clipping region. */
-:global(.discovery-home .marketplace-hero) {
-  overflow: visible;
-}
 .root input:focus-visible {
   outline: 3px solid var(--focus, #2456a8);
   outline-offset: 2px;

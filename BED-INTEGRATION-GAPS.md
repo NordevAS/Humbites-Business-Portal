@@ -51,8 +51,7 @@ The customer frontend also calls:
 ## Configuration and security
 
 - Keep `BED_API_URL` as the backend origin without `/v1`; it is server-only in
-  both website repositories. FED-Business also requires `SHOWCASE_MODE=false`
-  to select the BED proxy.
+  both website repositories.
 - The website BFFs make same-origin browser requests and forward BED calls from
   their servers. Configure session cookie behavior and the trusted frontend
   origins for the deployed topology. BED currently hard-codes CORS to

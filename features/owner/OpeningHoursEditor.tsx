@@ -16,7 +16,7 @@ import {
   normalizeSchedule,
   osloTime,
   scheduleSchema,
-} from '@/lib/showcase/schedule';
+} from '@/lib/booking/schedule';
 import {
   addHolidayClosures,
   clockLabel,

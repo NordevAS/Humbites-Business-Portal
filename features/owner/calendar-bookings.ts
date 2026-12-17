@@ -1,6 +1,6 @@
 import { api } from '@/lib/booking/client';
 import type { BookingRecord } from '@/lib/booking/types';
-import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
+import { addCalendarDays, osloTime } from '@/lib/booking/schedule';
 import { clockLabel, displayDate } from './schedule-helpers';
 
 type Entry = Pick<BookingRecord, 'id' | 'status' | 'startsAt' | 'endsAt'> & {

@@ -36,7 +36,7 @@ import { Info, Trash2, ArrowRight, RefreshCw } from 'lucide-react';
 import { bookingCancellation } from '@/lib/confirmation';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
-import { useBooking } from '@/components/BookingProvider';
+import { useCatalogue } from '@/components/CatalogueProvider';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
 import {
   type BookingRecord,
@@ -44,7 +44,7 @@ import {
   type Payment,
   type OwnerOverview,
 } from '@/lib/booking/types';
-import { dateLabel } from '@/features/booking/QuoteSummary';
+import { dateLabel } from '@/lib/booking/date-label';
 import { TruckSettingsForm } from './TruckSettingsForm';
 import { TruckWizard } from './TruckWizard';
 import { TruckLocationForm, initialLocation } from './TruckLocationForm';
@@ -124,7 +124,7 @@ function Dashboard({
   const { translate, locale } = usePortalLanguage();
   const confirm = useConfirmation();
   const router = useRouter();
-  const { reloadCatalogue, catalogue } = useBooking();
+  const { reloadCatalogue, catalogue } = useCatalogue();
   const {
     user,
     checking,

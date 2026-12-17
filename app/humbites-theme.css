@@ -97,12 +97,8 @@ body .site-header {
 body .wordmark {
   color: var(--hb-ink);
 }
-body .brand-dot,
-body .marketplace-brand-star {
+body .brand-dot {
   color: var(--hb-red);
-}
-body .marketplace-header-cta {
-  border-radius: 12px;
 }
 
 /* Pickup and owner pages predate the shared tokens. Adapt their surfaces here
@@ -157,7 +153,6 @@ body .pickup-filters button {
   border-color: var(--hb-line);
 }
 body .pickup-booking-callout,
-body .pickup-demo-guide,
 body .ordering-portions,
 body .ordering-card-estimate {
   background: var(--hb-warm);
@@ -174,8 +169,7 @@ body .ordering-per-guest {
 }
 body .pickup-filters button[aria-pressed='true'],
 body .pickup-mobile-cart,
-body .owner-sidebar,
-body .showcase-bar {
+body .owner-sidebar {
   background: var(--hb-ink);
   color: var(--hb-cream);
 }
@@ -191,10 +185,7 @@ body .owner-sidebar nav button > b {
   background: var(--hb-red);
 }
 body .owner-wordmark > span,
-body .owner-demo-note > span,
-body .owner-welcome-art,
-body .showcase-bar a,
-body .showcase-bar button {
+body .owner-welcome-art {
   color: var(--hb-yellow);
 }
 body .pickup-cart input,
@@ -204,115 +195,6 @@ body .pickup-owner select {
   border-color: var(--hb-control);
 }
 
-/* The switcher stays in document flow. Existing sticky page headers retain
-   their top edge and do not cover this navigation or acquire guessed offsets. */
-.hb-version-bar {
-  position: relative;
-  z-index: 80;
-  background: var(--hb-ink);
-  color: var(--hb-cream);
-  font: 12px/1.5 var(--hb-font);
-  border-bottom: 1px solid #554335;
-}
-.hb-version-inner {
-  max-width: 1380px;
-  padding: 6px 48px;
-  margin: auto;
-  min-height: 48px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-}
-.hb-version-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  font-weight: 700;
-  color: inherit;
-  text-decoration: none;
-}
-.hb-version-home:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.hb-version-home > span {
-  color: var(--hb-yellow);
-  font-size: 20px;
-}
-.hb-version-switcher {
-  position: relative;
-}
-.hb-version-switcher > summary {
-  cursor: pointer;
-  min-height: 36px;
-  padding: 8px 12px;
-  border: 1px solid #867261;
-  border-radius: 8px;
-  color: var(--hb-cream);
-  font-weight: 700;
-}
-.hb-version-switcher[open] > summary {
-  background: #47372a;
-}
-.hb-version-menu {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: min(340px, calc(100vw - 32px));
-  padding: 10px;
-  border: 1px solid var(--hb-line);
-  border-radius: var(--hb-radius);
-  box-shadow: 0 10px 30px #2b211925;
-  background: var(--hb-surface);
-  color: var(--hb-ink);
-}
-.hb-version-menu a {
-  display: block;
-  padding: 12px;
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-}
-.hb-version-menu a:hover {
-  background: var(--hb-warm);
-}
-.hb-version-menu a[aria-current='page'] {
-  background: var(--hb-yellow);
-}
-.hb-version-menu strong,
-.hb-version-menu span {
-  display: block;
-}
-.hb-version-menu span {
-  font-size: 11px;
-  color: var(--hb-muted);
-  margin-top: 3px;
-}
-.hb-version-bar :focus-visible {
-  outline-color: var(--hb-yellow);
-}
-.hb-version-menu :focus-visible {
-  outline-color: var(--hb-focus);
-}
-@media (max-width: 720px) {
-  .hb-version-inner {
-    padding: 6px 16px;
-    gap: 12px;
-  }
-  .hb-version-home {
-    font-size: 11px;
-  }
-  .hb-version-switcher > summary {
-    font-size: 11px;
-    padding-inline: 9px;
-  }
-  body .pickup-counter button {
-    width: 44px;
-    height: 44px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

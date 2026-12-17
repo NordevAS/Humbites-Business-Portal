@@ -20,7 +20,7 @@ import {
   type OwnerOverview,
 } from '@/lib/booking/types';
 import { formatNok, type FoodTruck } from '@/domain';
-import { dateLabel } from '@/features/booking/QuoteSummary';
+import { dateLabel } from '@/lib/booking/date-label';
 import { type InboxTab } from '@/lib/booking/inbox';
 import { DateTile, Status } from '../BookingPresentation';
 

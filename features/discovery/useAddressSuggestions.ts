@@ -45,7 +45,7 @@ export function useAddressSuggestions(
               message:
                 provider === 'osm'
                   ? 'OpenStreetMap-adressesøket er utilgjengelig. Prøv igjen eller velg et kartpunkt.'
-                  : 'Adressesøket er utilgjengelig. Bruk et eksempelsted eller velg et kartpunkt.',
+                  : 'Adressesøket er utilgjengelig. Velg et kartpunkt.',
             },
           });
       } finally {

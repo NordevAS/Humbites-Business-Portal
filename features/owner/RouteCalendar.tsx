@@ -6,7 +6,7 @@ import { CalendarDays, Check } from 'lucide-react';
 import { DayPicker } from 'react-day-picker';
 import { nb, enGB } from 'react-day-picker/locale';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { osloTime } from '@/lib/showcase/schedule';
+import { osloTime } from '@/lib/booking/schedule';
 import type { RouteStop } from '@/lib/booking/types';
 import { pickPeriod } from './route-period';
 import styles from './RouteCalendar.module.css';

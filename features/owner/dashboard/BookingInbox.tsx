@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { type BookingRecord, type OwnerOverview } from '@/lib/booking/types';
 import { formatNok } from '@/domain';
-import { dateLabel } from '@/features/booking/QuoteSummary';
+import { dateLabel } from '@/lib/booking/date-label';
 import { initialLocation } from '../TruckLocationForm';
 import { BookingTravelDetails } from '../BookingTravelDetails';
 import {
