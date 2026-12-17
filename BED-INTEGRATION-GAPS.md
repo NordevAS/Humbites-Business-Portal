@@ -1,8 +1,7 @@
 # BED integration gaps
 
 This inventory tracks incomplete contracts between FED-Business and BED.
-Owner API calls use `BED_API_URL` even when the customer-facing showcase is
-enabled. Items marked as implemented in BED PR #218 remain unavailable to a
+Owner API calls use `BED_API_URL`. Items marked as implemented in BED PR #218 remain unavailable to a
 running local or deployed backend until that branch is integrated and BED is
 restarted/redeployed.
 

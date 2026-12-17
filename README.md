@@ -34,7 +34,8 @@ pnpm test
 - `app/portal/`: business dashboard route.
 - `features/owner/`: dashboard, schedule, menu, image, and settings workflows.
 - `lib/booking/`: API client, shared types, and payment state handling.
-- `db/` and `drizzle/`: database schema and migration.
+
+The portal uses the BED API for persistence. Building the website requires no database or storage bucket.
 
 Keep credentials out of source and public assets. Money is represented in
 integer øre. Preserve server-side validation and the dashboard's unsaved-change
