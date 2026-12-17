@@ -133,8 +133,12 @@ body :is(
   padding: clamp(18px, 3vw, 30px);
 }
 
+body .owner-portal.owner-entry {
+  color-scheme: light;
+  background-color: var(--hb-surface);
+}
+
 /* Dark controls share the sidebar colors, including open menus. */
-body .owner-portal.owner-entry,
 body .owner-portal .owner-sidebar {
   color-scheme: dark;
   --owner-secondary: var(--owner-nav-hover);

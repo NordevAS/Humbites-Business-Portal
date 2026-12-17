@@ -5,15 +5,17 @@ import styles from './TruckLoader.module.css';
 
 export function TruckLoader({
   loading,
+  animateOnMount,
   children,
 }: {
   loading: boolean;
+  animateOnMount: boolean;
   children: ReactNode;
 }) {
   const { translate } = usePortalLanguage();
   const truck = useRef<SVGSVGElement>(null);
   // Even a cached portal entry should show the full exit.
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState(!loading && !animateOnMount);
 
   if (loading && finished) setFinished(false);
 

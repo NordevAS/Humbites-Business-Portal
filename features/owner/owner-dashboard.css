@@ -891,8 +891,7 @@
   place-items: center;
   min-height: 100dvh;
   padding: 32px 24px;
-  background: var(--hb-ink);
-  color: var(--owner-nav-text);
+  color: var(--owner-text);
   font-family: var(--hb-font);
 }
 .owner-entry-form {
@@ -935,14 +934,14 @@
   margin-bottom: 18px;
 }
 .owner-entry-form .field span {
-  color: var(--owner-nav-text);
+  color: var(--owner-text);
   font-weight: 600;
 }
 .owner-entry-form .field input {
   width: 100%;
   min-height: 48px;
-  background: var(--owner-nav-hover);
-  color: var(--owner-nav-text);
+  background: var(--hb-cream);
+  color: var(--owner-text);
   border: 1px solid var(--hb-control);
   border-radius: 8px;
   padding: 10px 12px;
@@ -954,7 +953,7 @@
   border-radius: 8px;
 }
 .owner-entry-form .field input::placeholder {
-  color: var(--owner-nav-muted);
+  color: var(--owner-muted);
 }
 .owner-entry-form :focus-visible {
   outline: 2px solid var(--hb-focus);
@@ -2079,7 +2078,7 @@ form.capacity-form {
 }
 .reset-boxes > span {
   margin: 0 5%;
-  background: var(--owner-nav-hover);
+  background: var(--hb-cream);
   border: 1px solid var(--hb-control);
   border-radius: 10px;
 }
@@ -2088,7 +2087,7 @@ form.capacity-form {
 }
 .reset-digits:focus-within .reset-boxes > [data-current='true'] {
   border: 2px solid var(--hb-focus);
-  background: var(--owner-nav-active);
+  background: var(--owner-highlight);
 }
 .owner-entry-form .reset-digits input {
   position: absolute;
@@ -2098,7 +2097,7 @@ form.capacity-form {
   height: 100%;
   padding: 0 0 0 calc(100cqw / 12 - 0.5ch);
   background: transparent;
-  color: var(--owner-nav-text);
+  color: var(--owner-text);
   border: 0;
   outline: none;
   font: bold clamp(20px, 8cqw, 28px) monospace;
