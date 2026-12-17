@@ -76,7 +76,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
 
 /* Light forms share neutral surfaces; primary actions and feedback keep their colors. */
 body :is(
-  .owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor, .business-dialog, .wizard-card),
+  .owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor, .business-dialog, .wizard-card),
   .owner-portal.account-page,
   .capacity-info-panel,
   [data-owner-duration]
@@ -101,10 +101,10 @@ body :is(
   --focus: var(--hb-focus);
 }
 
-.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor, .wizard-card)
+.owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor, .wizard-card)
   :is(input, textarea, select):where(
     :not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'],
-      [aria-invalid='true'], .capacity-tags *, .faq-entry *, .business-phone-row *, .country-menu *)
+      [aria-invalid='true'], .reset-digits *, .capacity-tags *, .faq-entry *, .business-phone-row *, .country-menu *)
   ),
 .owner-portal .business-dialog .business-phone-row {
   background-color: var(--hb-cream);
@@ -112,13 +112,13 @@ body :is(
   border-radius: 14px;
   color: var(--hb-ink);
 }
-.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor)
+.owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor)
   :is(input, textarea)::placeholder {
   color: var(--hb-muted);
   opacity: 1;
 }
-.owner-portal:not(.owner-entry) :is(form, [data-owner-form], .service-form, .schedule-editor)
-  :is(input, textarea, select):focus-visible:where(:not(.capacity-tags *, .business-phone-row *)) {
+.owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor)
+  :is(input, textarea, select):focus-visible:where(:not(.reset-digits *, .capacity-tags *, .business-phone-row *)) {
   outline: 2px solid var(--hb-focus);
   outline-offset: 2px;
 }

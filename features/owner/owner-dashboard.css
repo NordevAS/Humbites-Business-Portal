@@ -940,20 +940,14 @@
 .owner-entry-form .field input {
   width: 100%;
   min-height: 48px;
-  background: var(--hb-cream);
-  color: var(--owner-text);
-  border: 1px solid var(--hb-control);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border: 1px solid var(--owner-border);
+  padding: 12px 16px;
 }
 .owner-entry-form .button {
   width: 100%;
   margin-top: 6px;
   justify-content: center;
   border-radius: 8px;
-}
-.owner-entry-form .field input::placeholder {
-  color: var(--owner-muted);
 }
 .owner-entry-form :focus-visible {
   outline: 2px solid var(--hb-focus);
