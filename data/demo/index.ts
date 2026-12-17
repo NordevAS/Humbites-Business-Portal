@@ -1,4 +1,4 @@
-import type { EventLocation, FoodTruck } from '@/domain';
+import type { FoodTruck } from '@/domain';
 
 // Fictional catalogue. Coordinates illustrate city bases, not live vehicle locations.
 export const foodTrucks: FoodTruck[] = [
@@ -301,9 +301,3 @@ export const foodTrucks: FoodTruck[] = [
 export function getFoodTruck(slug: string): FoodTruck | undefined {
   return foodTrucks.find((truck) => truck.slug === slug || truck.id === slug);
 }
-
-export const demoLocations: EventLocation[] = foodTrucks.map((truck) => ({
-  label: `${truck.city} sentrum (eksempelsted)`,
-  coordinates: { ...truck.coordinates },
-  source: 'preset',
-}));
