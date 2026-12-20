@@ -123,7 +123,7 @@ export async function searchAddresses(
     return {
       status: 'error',
       message:
-        'Adressesøket er utilgjengelig akkurat nå. Bruk et eksempelsted eller velg et kartpunkt.',
+        'Adressesøket er utilgjengelig akkurat nå. Velg et kartpunkt.',
     };
   } finally {
     clearTimeout(timer);

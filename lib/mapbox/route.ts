@@ -1,6 +1,4 @@
 import { loadCatalogue } from '@/lib/booking/server';
-import { getMode } from '@/lib/booking/mode';
-import { isShowcase } from '@/lib/booking/showcase';
 import { getDirections, getMatrix, geocode, unconfigured } from './provider';
 import {
   parseDirectionsInput,
@@ -31,7 +29,7 @@ export async function mapboxRoute(
       const input = parseGeocodingInput(body);
       if (!input) return mapResponse(invalidInput(), 400);
       const permanent = process.env.MAPBOX_PERMANENT_GEOCODING === 'true';
-      if (getMode() === 'live' && !permanent)
+      if (!permanent)
         return mapResponse({
           status: 'unconfigured',
           message:
@@ -47,11 +45,7 @@ export async function mapboxRoute(
         : parseDirectionsInput(body, () => true);
     if (!input) return mapResponse(invalidInput(), 400);
     if (!token.trim()) return mapResponse(unconfigured());
-    const trucks = isShowcase()
-      ? await (
-          await import('@/lib/showcase/runtime')
-        ).getShowcaseCatalogue(request)
-      : await loadCatalogue();
+    const trucks = await loadCatalogue();
     return mapResponse(
       operation === 'matrix'
         ? await getMatrix(input as Parameters<typeof getMatrix>[0], {

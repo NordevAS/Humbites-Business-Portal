@@ -3,7 +3,7 @@ import { inboxTabs } from '@/lib/booking/inbox';
 import { paymentIds, loadPayments } from '@/lib/booking/owner-payments';
 import { api } from '@/lib/booking/client';
 import type { BookingRecord } from '@/lib/booking/types';
-import { addCalendarDays, osloTime } from '@/lib/showcase/schedule';
+import { addCalendarDays, osloTime } from '@/lib/booking/schedule';
 
 export const periods = [
   { label: '1 dag', days: 1 },

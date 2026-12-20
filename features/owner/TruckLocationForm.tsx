@@ -100,16 +100,6 @@ export function detailsFromLocation(location: EventLocation): LocationFields {
     };
   }
   if (location.addressDetails) return location.addressDetails;
-  const example = /^(.*?)\s+sentrum\s+\(eksempelsted\)$/i.exec(label);
-  if (example) {
-    return {
-      address: example[1].trim(),
-      city: example[1].trim(),
-      postalCode: '',
-      state: '',
-      country: 'Norge',
-    };
-  }
   return {
     address: '',
     city: '',

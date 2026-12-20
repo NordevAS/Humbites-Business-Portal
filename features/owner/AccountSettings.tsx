@@ -19,7 +19,7 @@ import {
 import { api, post, errorMessage } from '@/lib/booking/client';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import { useOwnerSession } from './OwnerSession';
-import './account.css';
+import './account-settings.css';
 
 type Profile = {
   firstName: string;

@@ -1,4 +1,11 @@
 'use client';
+import { BusinessList } from './dashboard/BusinessList';
+import { TruckList } from './dashboard/TruckList';
+import { DashboardSidebar } from './dashboard/DashboardSidebar';
+import { DashboardOverview } from './dashboard/DashboardOverview';
+import { BookingInbox } from './dashboard/BookingInbox';
+import { PaymentPanel } from './dashboard/PaymentPanel';
+import { tabTitles, type Tab } from './dashboard/navigation';
 import { TruckLoader } from './TruckLoader';
 import {
   LanguagePicker,
@@ -6,12 +13,8 @@ import {
 } from '@/features/owner/i18n/Language';
 import { AccountAvatar, AccountSettings } from './AccountSettings';
 import { publishTruck } from './publish-truck';
-import { OwnerContext } from './OwnerContext';
 import { captureInvitation } from './invitation-link';
 import { AcceptInvitation } from './AcceptInvitation';
-import { BusinessMembers } from './BusinessMembers';
-import { EditBusiness } from './EditBusiness';
-import { BusinessFields } from './BusinessFields';
 import { SocialLogin, ConfirmLink } from './SocialLogin';
 import {
   useCallback,
@@ -29,40 +32,11 @@ import {
 import { businessTrucks } from './business-trucks';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import {
-  Info,
-  Building2,
-  Trash2,
-  Plus,
-  ChartNoAxesColumn,
-  LayoutDashboard,
-  Inbox,
-  MessagesSquare,
-  CalendarDays,
-  UtensilsCrossed,
-  ImageIcon,
-  Settings2,
-  ArrowLeft,
-  ArrowUpRight,
-  ArrowRight,
-  RefreshCw,
-  Search,
-  ChevronLeft,
-  ChevronRight,
-  LogOut,
-  Truck,
-  Clock3,
-  MapPin,
-  Users,
-  Check,
-  Coins,
-  Menu,
-  X,
-} from 'lucide-react';
+import { Info, Trash2, ArrowRight, RefreshCw } from 'lucide-react';
 import { bookingCancellation } from '@/lib/confirmation';
 import { useConfirmation } from '@/components/ConfirmationProvider';
 import Link from '@/components/AppLink';
-import { useDemo } from '@/components/DemoProvider';
+import { useCatalogue } from '@/components/CatalogueProvider';
 import { api, post, ApiError, errorMessage } from '@/lib/booking/client';
 import {
   type BookingRecord,
@@ -70,12 +44,11 @@ import {
   type Payment,
   type OwnerOverview,
 } from '@/lib/booking/types';
-import { formatNok } from '@/domain';
-import { dateLabel } from '@/features/booking/QuoteSummary';
-import { SettingsForm } from './SettingsForm';
+import { dateLabel } from '@/lib/booking/date-label';
+import { TruckSettingsForm } from './TruckSettingsForm';
 import { TruckWizard } from './TruckWizard';
+import { TruckAboutForm } from './TruckAboutForm';
 import { TruckLocationForm, initialLocation } from './TruckLocationForm';
-import { BookingTravelDetails } from './BookingTravelDetails';
 import { BookingAgenda } from './BookingAgenda';
 import { RoutePlanner } from './RoutePlanner';
 import { OpeningHoursEditor } from './OpeningHoursEditor';
@@ -83,23 +56,11 @@ import { SellerInbox, type InboxHandle } from './SellerInbox';
 import { MenuBuilder } from './MenuBuilder';
 import { emptyMenu } from './menu-builder';
 import { ImageManager } from './ImageManager';
-import {
-  paymentLabel,
-  canCapture,
-  canRelease,
-} from '@/lib/booking/payment-state';
 import './owner-dashboard.css';
-import {
-  inboxTabs,
-  inboxLabel,
-  bookingTab,
-  paymentPage,
-  type InboxTab,
-} from '@/lib/booking/inbox';
+import { inboxTabs, paymentPage, type InboxTab } from '@/lib/booking/inbox';
 import { ownerStatus } from '@/lib/booking/owner-status';
 import { paymentIds, loadPayments } from '@/lib/booking/owner-payments';
 import { useBookingStatuses } from './useBookingStatuses';
-import { DateTile, Status } from './BookingPresentation';
 
 import {
   useOwnerSession,
@@ -109,75 +70,6 @@ import {
 } from './OwnerSession';
 import { BookingStatistics } from './BookingStatistics';
 
-type Tab =
-  | 'messages'
-  | 'overview'
-  | 'inbox'
-  | 'statistics'
-  | 'calendar'
-  | 'hours'
-  | 'routes'
-  | 'menu'
-  | 'images'
-  | 'settings';
-const navigation = [
-  { id: 'overview', label: 'Oversikt', icon: LayoutDashboard },
-  { id: 'inbox', label: 'Forespørsler', icon: Inbox },
-  { id: 'messages', label: 'Meldinger', icon: MessagesSquare },
-  { id: 'calendar', label: 'Kalender', icon: CalendarDays },
-  { id: 'statistics', label: 'Statistikk', icon: ChartNoAxesColumn },
-  { id: 'hours', label: 'Åpningstider', icon: Clock3 },
-  { id: 'routes', label: 'Ruteplanlegger', icon: MapPin },
-  { id: 'menu', label: 'Meny', icon: UtensilsCrossed },
-  { id: 'images', label: 'Bilder', icon: ImageIcon },
-  { id: 'settings', label: 'Innstillinger', icon: Settings2 },
-] as const;
-const tabTitles: Record<Tab, { title: string; description: string }> = {
-  overview: {
-    title: 'Full oversikt. God flyt.',
-    description:
-      'Fra første forespørsel til gjennomført arrangement. Her er statusen for trucken din.',
-  },
-  inbox: {
-    title: 'Neste gode samling.',
-    description:
-      'Se hvem som vil ha deg på besøk. Du bestemmer hvilke forespørsler du tar.',
-  },
-  messages: {
-    title: 'Meldinger',
-    description: 'Samtaler med kunder som har kontaktet deg fra menyen.',
-  },
-  calendar: {
-    title: 'Kalender',
-    description: 'Se bookinger og følg opp kundene dine.',
-  },
-  statistics: {
-    title: 'Statistikk',
-    description:
-      'Følg bookingene, se hvilke retter som er populære og beregn fortjenesten.',
-  },
-  hours: {
-    title: 'Åpningstider',
-    description: 'Tilpass ukeplan, fridager og bestillingsfrister.',
-  },
-  routes: {
-    title: 'Ruteplanlegger',
-    description: 'Velg hvor trucken tar oppdrag i ulike perioder.',
-  },
-  menu: {
-    title: 'Meny',
-    description:
-      'Administrer priser og valggrupper, og se menyen slik kunden ser den.',
-  },
-  images: {
-    title: 'Vis hva du byr på.',
-    description: 'Gi kundene en smakebit på matvognen med gode bilder.',
-  },
-  settings: {
-    title: 'Din truck. Dine rammer.',
-    description: 'Kapasitet og arbeidsområde samlet på ett sted.',
-  },
-};
 export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
   const { language } = usePortalLanguage();
   const pathname = usePathname();
@@ -233,7 +125,7 @@ function Dashboard({
   const { translate, locale } = usePortalLanguage();
   const confirm = useConfirmation();
   const router = useRouter();
-  const { reloadCatalogue, catalogue } = useDemo();
+  const { reloadCatalogue, catalogue } = useCatalogue();
   const {
     user,
     error: sessionError,
@@ -332,8 +224,10 @@ function Dashboard({
   const [previewMinutes, setPreviewMinutes] = useState(60);
   const [locationDirty, setLocationDirty] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
-  const hasUnsavedEditorChanges = dirty || locationDirty;
-  const anyEditorBusy = editorBusy || locationBusy;
+  const [aboutDirty, setAboutDirty] = useState(false);
+  const [aboutBusy, setAboutBusy] = useState(false);
+  const hasUnsavedEditorChanges = dirty || locationDirty || aboutDirty;
+  const anyEditorBusy = editorBusy || locationBusy || aboutBusy;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<InboxTab>('Ubesvart');
   const [search, setSearch] = useState('');
@@ -562,6 +456,7 @@ function Dashboard({
       return;
     setDirty(false);
     setLocationDirty(false);
+    setAboutDirty(false);
     task();
   }
   function linkGuard(event: MouseEvent<HTMLAnchorElement>, href: string) {
@@ -598,6 +493,13 @@ function Dashboard({
     setSearch('');
     setTab('inbox');
   }
+  function openBooking(booking: BookingRecord) {
+    showInbox(displayStatus(booking));
+    linkedBooking.current = booking.id;
+    setQuery(booking.id);
+    setSearch(booking.id);
+  }
+
   async function authenticate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fields = new FormData(e.currentTarget);
@@ -1170,126 +1072,23 @@ function Dashboard({
   );
   if (!selectedBusiness) {
     return (
-      <main id="main" className="owner-portal business-home">
-        <div className="business-home-inner">
-          <header className="business-home-header">
-            <Link href={businessUrl()} className="owner-wordmark">
-              Humbites
-            </Link>
-            <LanguagePicker />
-            {accountButton}
-            <button disabled={busy} onClick={() => void logout()}>
-              <LogOut size={17} /> {translate('Logg ut')}
-            </button>
-          </header>
-          <h1>{translate('Velg bedrift')}</h1>
-          <AcceptInvitation email={user.email} switchAccount={logout} />
-          {!busy && !error && route.business && (
-            <p role="alert">
-              {translate('Bedriften finnes ikke, eller du mangler tilgang.')}
-            </p>
-          )}
-          {notices}
-          {busy ? (
-            <p role="status">{translate('Henter bedrifter …')}</p>
-          ) : (
-            <div className="business-grid">
-              {businesses.map((item) => (
-                <button key={item.id} onClick={() => selectBusiness(item)}>
-                  <Building2 size={24} aria-hidden="true" />
-                  <span className="business-details">
-                    <strong>
-                      {item.name ??
-                        item.businessName ??
-                        translate('Bedrift {0}', item.id)}
-                    </strong>
-                    <span>
-                      {translate('Org.nr.')}{' '}
-                      {item.organizationNumber?.replace(
-                        /^(\d{3})(\d{3})(\d{3})$/,
-                        '$1 $2 $3',
-                      ) ?? '–'}
-                    </span>
-                    <span>
-                      {item.foodtruckCount === 1
-                        ? translate('1 matvogn')
-                        : translate(
-                            '{0} matvogner',
-                            item.foodtruckCount ?? '–',
-                          )}
-                    </span>
-                    {item.approvedAt === null && (
-                      <span className="business-approval">
-                        {translate('Venter på godkjenning')}
-                      </span>
-                    )}
-                  </span>
-                  <ArrowRight size={20} aria-hidden="true" />
-                </button>
-              ))}
-              <button
-                data-tone="primary"
-                className="business-add"
-                onClick={openBusinessForm}
-              >
-                <Plus size={22} aria-hidden="true" />{' '}
-                {translate('Opprett Bedrift')}
-              </button>
-            </div>
-          )}
-        </div>
-        <dialog
-          className="business-dialog"
-          aria-labelledby="create-business-title"
-          ref={businessDialog}
-          onCancel={(event) => {
-            if (busy) event.preventDefault();
-            else setError('');
-          }}
-          onClose={(event) => {
-            event.currentTarget.querySelector('form')?.reset();
-            setBusinessFormKey((key) => key + 1);
-          }}
-        >
-          <form
-            onSubmit={createBusiness}
-            autoComplete="off"
-            onInput={() => {
-              if (error) setError('');
-            }}
-          >
-            <h2 id="create-business-title">{translate('Opprett bedrift')}</h2>
-            <p>
-              {translate(
-                'Humbites må godkjenne bedriften før den vises for kunder.',
-              )}
-            </p>
-            <BusinessFields key={businessFormKey} error={error} />
-            <div className="business-dialog-actions">
-              <button
-                data-tone="neutral"
-                className="button"
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  setError('');
-                  businessDialog.current?.close();
-                }}
-              >
-                {translate('Avbryt')}
-              </button>
-              <button
-                data-tone="primary"
-                type="submit"
-                className="button button-primary"
-                disabled={busy}
-              >
-                {busy ? translate('Oppretter …') : translate('Opprett bedrift')}
-              </button>
-            </div>
-          </form>
-        </dialog>
-      </main>
+      <BusinessList
+        accountButton={accountButton}
+        busy={busy}
+        logout={logout}
+        user={user}
+        error={error}
+        route={route}
+        notices={notices}
+        businesses={businesses}
+        selectBusiness={selectBusiness}
+        openBusinessForm={openBusinessForm}
+        businessDialog={businessDialog}
+        setError={setError}
+        setBusinessFormKey={setBusinessFormKey}
+        createBusiness={createBusiness}
+        businessFormKey={businessFormKey}
+      />
     );
   }
   if (creatingTruck) {
@@ -1319,230 +1118,54 @@ function Dashboard({
   }
   if (!truck) {
     return (
-      <main id="main" className="owner-portal business-home">
-        <div className="business-home-inner">
-          <header className="business-home-header">
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() =>
-                void guard(() => {
-                  selectBusiness();
-                })
-              }
-            >
-              <ArrowLeft size={18} /> {translate('Alle bedrifter')}
-            </button>
-            <LanguagePicker />
-            {accountButton}
-            <button
-              disabled={busy || anyEditorBusy}
-              onClick={() => void guard(() => void logout())}
-            >
-              <LogOut size={17} /> {translate('Logg ut')}
-            </button>
-          </header>
-          <div className="business-title-row">
-            <h1>
-              {selectedBusiness.name ??
-                selectedBusiness.businessName ??
-                translate('Bedrift {0}', business)}
-            </h1>
-            {!delegated && (
-              <EditBusiness
-                key={business}
-                business={selectedBusiness}
-                disabled={busy || loading}
-                onSaved={(updated) => {
-                  setBusinesses((current) =>
-                    current.map((item) =>
-                      String(item.id) === business
-                        ? { ...item, ...updated }
-                        : item,
-                    ),
-                  );
-                  setNotice('Bedriftsopplysningene er oppdatert.');
-                  reloadCatalogue();
-                }}
-              />
-            )}
-          </div>
-          {approvalNotice}
-          {notices}
-          {loading ? (
-            <p role="status">{translate('Henter matvogner …')}</p>
-          ) : (
-            !error && (
-              <>
-                {route.truck && (
-                  <p role="alert">
-                    {translate(
-                      'Matvognen finnes ikke, eller du mangler tilgang.',
-                    )}
-                  </p>
-                )}
-                <h2 className="truck-grid-title">
-                  {trucks.length
-                    ? translate('Velg matvogn')
-                    : delegated
-                      ? translate('Ingen tilgjengelige matvogner')
-                      : translate('Opprett din første matvogn')}
-                </h2>
-                <div className="business-grid truck-grid">
-                  {trucks.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => selectBusiness(selectedBusiness, item)}
-                    >
-                      <TruckBadge url={item.logoUrl} />
-                      <span className="business-details">
-                        <strong>
-                          {item.name ?? translate('Matvogn {0}', item.id)}
-                        </strong>
-                        {item.city && <span>{item.city}</span>}
-                        {item.isSuspended ? (
-                          <span>{translate('Sperret av Humbites')}</span>
-                        ) : item.isDeactivated ? (
-                          <span>{translate('Deaktivert')}</span>
-                        ) : (
-                          item.isDraft && <span>{translate('Utkast')}</span>
-                        )}
-                      </span>
-                      <ArrowRight size={20} aria-hidden="true" />
-                    </button>
-                  ))}
-                  {!delegated && (
-                    <button
-                      data-tone="primary"
-                      className="business-add"
-                      onClick={() => {
-                        setNotice('');
-                        setCreatingTruck(true);
-                      }}
-                    >
-                      <Plus size={22} aria-hidden="true" />{' '}
-                      {translate('Opprett matvogn')}
-                    </button>
-                  )}
-                </div>
-                <BusinessMembers
-                  key={business}
-                  business={business}
-                  businessName={
-                    selectedBusiness.name ??
-                    selectedBusiness.businessName ??
-                    translate('bedriften')
-                  }
-                  trucks={trucks}
-                  user={user}
-                />
-              </>
-            )
-          )}
-          {!delegated && !loading && (
-            <footer className="business-delete">
-              <button
-                data-tone="danger"
-                type="button"
-                disabled={busy}
-                onClick={() => void deleteBusiness()}
-              >
-                <Trash2 size={17} aria-hidden="true" />{' '}
-                {translate('Slett bedrift')}
-              </button>
-            </footer>
-          )}
-        </div>
-      </main>
+      <TruckList
+        busy={busy}
+        anyEditorBusy={anyEditorBusy}
+        guard={guard}
+        selectBusiness={selectBusiness}
+        accountButton={accountButton}
+        logout={logout}
+        selectedBusiness={selectedBusiness}
+        business={business}
+        delegated={delegated}
+        loading={loading}
+        setBusinesses={setBusinesses}
+        setNotice={setNotice}
+        reloadCatalogue={reloadCatalogue}
+        approvalNotice={approvalNotice}
+        notices={notices}
+        error={error}
+        route={route}
+        trucks={trucks}
+        setCreatingTruck={setCreatingTruck}
+        user={user}
+        deleteBusiness={deleteBusiness}
+      />
     );
   }
   return (
     <main id="main" className="owner-portal owner-shell">
-      <aside
-        className={`owner-sidebar ${mobileMenuOpen ? 'is-mobile-open' : ''}`}
-      >
-        <Link
-          href={businessUrl()}
-          onClick={(e) => linkGuard(e, businessUrl())}
-          className="owner-wordmark"
-          aria-label={translate('Humbites bedriftsdashboard')}
-        >
-          Humbites
-        </Link>
-        <OwnerContext
-          disabled={busy || anyEditorBusy}
-          business={{
-            back: () => switchContext(),
-            choices: businesses.map((item) => ({
-              label:
-                item.name ??
-                item.businessName ??
-                translate('Bedrift {0}', item.id),
-              detail: item.organizationNumber
-                ? translate('Org.nr. {0}', item.organizationNumber)
-                : undefined,
-              current: item === selectedBusiness,
-              select: () => switchContext(item),
-            })),
-          }}
-          truck={{
-            back: () => switchContext(selectedBusiness),
-            choices: trucks.map((item) => ({
-              label: item.name ?? translate('Matvogn {0}', item.id),
-              detail: item.isSuspended
-                ? translate('Sperret av Humbites')
-                : item.isDeactivated
-                  ? translate('Deaktivert')
-                  : item.isDraft
-                    ? translate('Utkast')
-                    : (item.city ?? undefined),
-              current: item === routedTruck,
-              select: () => switchContext(selectedBusiness, item),
-            })),
-          }}
-        />
-        <button
-          type="button"
-          className="owner-mobile-menu-toggle"
-          aria-label={
-            mobileMenuOpen ? translate('Lukk meny') : translate('Åpne meny')
-          }
-          aria-expanded={mobileMenuOpen}
-          aria-controls="owner-navigation"
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-        <nav id="owner-navigation" aria-label={translate('Bedriftsmeny')}>
-          {navigation
-            .filter((item) => !limited || item.id !== 'messages')
-            .map(({ id, label, icon: NavIcon }) => (
-              <button
-                key={id}
-                disabled={busy || anyEditorBusy}
-                className={tab === id ? 'active' : ''}
-                aria-current={tab === id ? 'page' : undefined}
-                onClick={() => changeTab(id)}
-              >
-                <NavIcon size={20} />
-                <span>{translate(label)}</span>
-                {id === 'messages' && waiting > 0 && <b>{waiting}</b>}
-                {id === 'inbox' && Boolean(overview?.counts.PENDING) && (
-                  <b>{overview!.counts.PENDING}</b>
-                )}
-              </button>
-            ))}
-        </nav>
-        <div className="owner-sidebar-bottom">
-          <LanguagePicker />
-          {accountButton}
-          <button
-            disabled={busy || anyEditorBusy}
-            onClick={() => void guard(() => void logout())}
-          >
-            <LogOut size={18} /> {translate('Logg ut')}
-          </button>
-        </div>
-      </aside>
+      <DashboardSidebar
+        mobileMenuOpen={mobileMenuOpen}
+        linkGuard={linkGuard}
+        busy={busy}
+        anyEditorBusy={anyEditorBusy}
+        switchContext={switchContext}
+        businesses={businesses}
+        selectedBusiness={selectedBusiness}
+        trucks={trucks}
+        routedTruck={routedTruck}
+        setMobileMenuOpen={setMobileMenuOpen}
+        limited={limited}
+        tab={tab}
+        changeTab={changeTab}
+        waiting={waiting}
+        overview={overview}
+        accountButton={accountButton}
+        guard={guard}
+        logout={logout}
+      />
+
       <div className="owner-workspace" data-tab={tab}>
         {approvalNotice}
         {base && (
@@ -1678,572 +1301,44 @@ function Dashboard({
             ) : (
               <>
                 {tab === 'overview' && overview && (
-                  <>
-                    <div className="owner-welcome">
-                      <div>
-                        <span className="owner-kicker">
-                          {translate('KLAR FOR NESTE SERVERING?')}
-                        </span>
-                        <h2>
-                          {overview.counts.PENDING > 0
-                            ? translate(
-                                '{0} {1} på deg.',
-                                overview.counts.PENDING,
-                                overview.counts.PENDING === 1
-                                  ? translate('forespørsel venter')
-                                  : translate('forespørsler venter'),
-                              )
-                            : translate('En god dag starter med god oversikt.')}
-                        </h2>
-                        <p>
-                          {overview.counts.PENDING > 0
-                            ? translate(
-                                'Ta en titt på detaljene, sjekk kalenderen og gi kunden et svar.',
-                              )
-                            : translate(
-                                'Oppdater åpningstidene og menyen, så er trucken klar når neste forespørsel kommer.',
-                              )}
-                        </p>
-                        <button
-                          data-tone="primary"
-                          className="button"
-                          onClick={() =>
-                            overview.counts.PENDING > 0
-                              ? showInbox('Ubesvart')
-                              : changeTab('hours')
-                          }
-                        >
-                          {overview.counts.PENDING > 0
-                            ? translate('Se forespørslene')
-                            : translate('Endre åpningstider')}
-                          <ArrowRight size={19} />
-                        </button>
-                      </div>
-                      <div className="owner-welcome-art" aria-hidden="true">
-                        {selectedTruck?.image ? (
-                          <img src={selectedTruck.image} alt="" />
-                        ) : (
-                          <Truck size={86} />
-                        )}
-                      </div>
-                    </div>
-                    <div className="owner-metrics">
-                      <button onClick={() => showInbox('Ubesvart')}>
-                        <span>
-                          <Clock3 size={19} /> {translate('Ubesvart')}
-                        </span>
-                        <strong>{overview.counts.PENDING}</strong>
-                        <small>
-                          {translate('Forespørsler som trenger deg')}{' '}
-                          <ArrowUpRight size={16} />
-                        </small>
-                      </button>
-                      <button
-                        onClick={() =>
-                          showInbox(
-                            overview.upcoming.length
-                              ? displayStatus(overview.upcoming[0])
-                              : 'Fullført',
-                          )
-                        }
-                      >
-                        <span>
-                          <Check size={19} /> {translate('Godkjente bookinger')}
-                        </span>
-                        <strong>{overview.counts.ACCEPTED}</strong>
-                        <small>
-                          {translate('Alle lagrede, godkjente oppdrag')}{' '}
-                          <ArrowUpRight size={16} />
-                        </small>
-                      </button>
-                      <button onClick={() => showInbox()}>
-                        <span>
-                          <Inbox size={19} /> {translate('Alle forespørsler')}
-                        </span>
-                        <strong>
-                          {Object.values(overview.counts).reduce(
-                            (sum, value) => sum + value,
-                            0,
-                          )}
-                        </strong>
-                        <small>
-                          {translate('Samlet for denne trucken')}{' '}
-                          <ArrowUpRight size={16} />
-                        </small>
-                      </button>
-                      <div className="owner-metric-value">
-                        <span>
-                          <Coins size={19} /> {translate('Godkjent ordreverdi')}
-                        </span>
-                        <strong>
-                          {formatNok(overview.acceptedQuotedMinor, locale)}
-                        </strong>
-                        <small>
-                          {translate('Prisgrunnlag, ikke innbetalt beløp')}
-                        </small>
-                      </div>
-                    </div>
-                    <div className="owner-overview-grid">
-                      <section className="owner-panel">
-                        <div className="owner-panel-heading">
-                          <div>
-                            <span className="owner-kicker">
-                              {translate('DET SOM SKJER')}
-                            </span>
-                            <h2>{translate('Kommende oppdrag')}</h2>
-                          </div>
-                          <button
-                            className="owner-inline-link"
-                            onClick={() => changeTab('calendar')}
-                          >
-                            {translate('Kalender')} <ArrowUpRight size={17} />
-                          </button>
-                        </div>
-                        {overview.upcoming.length ? (
-                          overview.upcoming.map((booking) => (
-                            <button
-                              className="owner-upcoming-row"
-                              key={booking.id}
-                              onClick={() => {
-                                showInbox(displayStatus(booking));
-                                linkedBooking.current = booking.id;
-                                setQuery(booking.id);
-                                setSearch(booking.id);
-                              }}
-                            >
-                              <DateTile date={booking.event.date} />
-                              <span>
-                                <strong>{booking.contact.name}</strong>
-                                <small>
-                                  {booking.event.startTime} ·{' '}
-                                  {booking.event.guestCount}{' '}
-                                  {translate('gjester')}
-                                </small>
-                                <small>
-                                  <MapPin size={14} />
-                                  {booking.event.location.label}
-                                </small>
-                              </span>
-                              <ArrowUpRight size={19} />
-                            </button>
-                          ))
-                        ) : (
-                          <div className="owner-empty compact">
-                            <CalendarDays size={30} />
-                            <h3>{translate('Plass til noe godt.')}</h3>
-                            <p>
-                              {translate(
-                                'Fremtidige, godkjente bookinger vises her.',
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </section>
-                      <section className="owner-panel">
-                        <div className="owner-panel-heading">
-                          <div>
-                            <span className="owner-kicker">
-                              {translate('SIST INNKOMMET')}
-                            </span>
-                            <h2>{translate('Forespørsler')}</h2>
-                          </div>
-                          <button
-                            className="owner-inline-link"
-                            onClick={() => showInbox()}
-                          >
-                            {translate('Se alle')} <ArrowUpRight size={17} />
-                          </button>
-                        </div>
-                        {overview.recent.length ? (
-                          overview.recent.map((booking) => (
-                            <button
-                              className="owner-recent-row"
-                              key={booking.id}
-                              onClick={() => {
-                                showInbox(displayStatus(booking));
-                                linkedBooking.current = booking.id;
-                                setQuery(booking.id);
-                                setSearch(booking.id);
-                              }}
-                            >
-                              <span>
-                                <strong>{booking.contact.name}</strong>
-                                <small>
-                                  {dateLabel(booking.event.date, locale)} ·{' '}
-                                  {formatNok(booking.quote.totalMinor, locale)}
-                                </small>
-                              </span>
-                              <Status value={displayStatus(booking)} />
-                            </button>
-                          ))
-                        ) : (
-                          <div className="owner-empty compact">
-                            <Inbox size={30} />
-                            <h3>{translate('Innboksen er klar.')}</h3>
-                            <p>
-                              {translate(
-                                'Nye kundeforespørsler vises her når bookingtjenesten er tilkoblet.',
-                              )}
-                            </p>
-                          </div>
-                        )}
-                      </section>
-                    </div>
-                    <div className="owner-quick-actions">
-                      <button onClick={() => changeTab('menu')}>
-                        <UtensilsCrossed size={25} />
-                        <span>
-                          <strong>{translate('En meny som frister')}</strong>
-                          <small>
-                            {settings?.menuBuilder?.groups.length ?? 0}{' '}
-                            {settings?.menuBuilder?.groups.length === 1
-                              ? translate('valggruppe')
-                              : translate('valggrupper')}{' '}
-                            {translate('· rediger menyen')}
-                          </small>
-                        </span>
-                        <ArrowUpRight size={20} />
-                      </button>
-                      <button onClick={() => changeTab('hours')}>
-                        <Clock3 size={25} />
-                        <span>
-                          <strong>{translate('Planlegg neste uke')}</strong>
-                          <small>
-                            {translate('Åpningstider, pauser og unntak')}
-                          </small>
-                        </span>
-                        <ArrowUpRight size={20} />
-                      </button>
-                      <button onClick={() => changeTab('settings')}>
-                        <Settings2 size={25} />
-                        <span>
-                          <strong>{translate('Rammene rundt maten')}</strong>
-                          <small>
-                            {translate('Priser, kapasitet og riggtid')}
-                          </small>
-                        </span>
-                        <ArrowUpRight size={20} />
-                      </button>
-                    </div>
-                  </>
+                  <DashboardOverview
+                    overview={overview}
+                    showInbox={showInbox}
+                    changeTab={changeTab}
+                    selectedTruck={selectedTruck}
+                    displayStatus={displayStatus}
+                    openBooking={openBooking}
+                    settings={settings}
+                  />
                 )}
                 {tab === 'inbox' && (
-                  <section>
-                    <div className="inbox-toggle">
-                      <strong>{translate('Nye forespørsler')}</strong>
-                    </div>
-                    <div
-                      className="owner-request-tabs"
-                      role="group"
-                      aria-label={translate('Forespørsler')}
-                    >
-                      {(Object.keys(inboxTabs) as InboxTab[])
-                        .filter(
-                          (key) =>
-                            key !== 'Avlyst' ||
-                            status === key ||
-                            (overview?.counts.CANCELLED &&
-                              hasUnrefunded !== false),
-                        )
-                        .map((key) => (
-                          <button
-                            key={key}
-                            disabled={busy}
-                            aria-pressed={status === key}
-                            onClick={() => {
-                              setStatus(key);
-                              setPage(1);
-                            }}
-                          >
-                            {translate(inboxLabel(key))}
-                          </button>
-                        ))}
-                    </div>
-                    <div className="owner-inbox-tools">
-                      <form
-                        onSubmit={(e) => {
-                          e.preventDefault();
-                          if (busy) return;
-                          setPage(1);
-                          setQuery(search.trim());
-                        }}
-                        className="owner-search"
-                      >
-                        <Search size={19} />
-                        <input
-                          aria-label={translate('Søk i forespørsler')}
-                          disabled={busy}
-                          placeholder={translate('Navn, sted eller referanse')}
-                          maxLength={100}
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                        />
-                        <button
-                          data-tone="primary"
-                          type="submit"
-                          disabled={busy}
-                        >
-                          {translate('Søk')}
-                        </button>
-                      </form>
-                      {query && (
-                        <button
-                          data-tone="neutral"
-                          className="owner-inline-link"
-                          disabled={busy}
-                          onClick={() => {
-                            setPage(1);
-                            setSearch('');
-                            setQuery('');
-                          }}
-                        >
-                          {translate('Nullstill søk')}
-                        </button>
-                      )}
-                    </div>
-                    <div className="owner-inbox-meta">
-                      <span role="status" aria-live="polite">
-                        {inboxError
-                          ? translate('Forespørslene kunne ikke hentes')
-                          : inboxLoading
-                            ? translate('Henter forespørsler …')
-                            : `${total} ${total === 1 ? translate('forespørsel') : translate('forespørsler')}`}
-                      </span>
-                      <span>
-                        {translate(
-                          'Ventende forespørsler reserverer ikke tid.',
-                        )}
-                      </span>
-                    </div>
-                    {inboxError ? (
-                      <div role="alert" className="service-banner error">
-                        {translate(inboxError)}
-                        <button
-                          data-tone="secondary"
-                          className="owner-inline-link"
-                          disabled={busy}
-                          onClick={() => void action(refresh)}
-                        >
-                          {translate('Prøv igjen')}
-                        </button>
-                      </div>
-                    ) : inboxLoading ? (
-                      <div className="owner-loading" role="status">
-                        {translate('Oppdaterer innboksen …')}
-                      </div>
-                    ) : bookings.length === 0 ? (
-                      <div className="owner-empty">
-                        <Inbox size={36} />
-                        <h2>
-                          {query
-                            ? translate('Ingen treff i denne kategorien.')
-                            : translate('Ingen forespørsler her ennå.')}
-                        </h2>
-                        {query && (
-                          <p>
-                            {translate(
-                              'Prøv et annet søk eller bytt kategori.',
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="owner-booking-list">
-                        {bookings.map((booking) => (
-                          <article
-                            className="owner-booking-card"
-                            key={booking.id}
-                          >
-                            <details className="owner-request">
-                              <summary className="owner-booking-header">
-                                <span className="owner-request-info">
-                                  <strong>{booking.contact.name}</strong>
-                                  <Status value={displayStatus(booking)} />
-                                  <span>
-                                    {dateLabel(booking.event.date, locale)}{' '}
-                                    {translate('· kl.')}{' '}
-                                    {booking.event.startTime} ·{' '}
-                                    {booking.event.guestCount}{' '}
-                                    {translate('gjester')}
-                                  </span>
-                                </span>
-                                <strong className="owner-booking-price">
-                                  {formatNok(booking.quote.totalMinor, locale)}
-                                </strong>
-                                <ChevronRight size={20} />
-                              </summary>
-                              <div className="owner-booking-facts">
-                                <span>
-                                  <MapPin size={18} />
-                                  {booking.event.location.label}
-                                </span>
-                                <span>
-                                  <Users size={18} />
-                                  {booking.event.guestCount}{' '}
-                                  {translate('gjester ·')}{' '}
-                                  {booking.quote.pricingModel === 'rental-v1'
-                                    ? booking.quote.lines.length
-                                    : booking.quote.portionCount}{' '}
-                                  {booking.quote.pricingModel === 'rental-v1'
-                                    ? translate('retter valgt')
-                                    : translate('porsjoner (tidligere modell)')}
-                                </span>
-                                <span>
-                                  <Clock3 size={18} />
-                                  {booking.event.durationHours}{' '}
-                                  {translate('timers servering')}
-                                </span>
-                                <span>
-                                  {booking.quote.pricingModel === 'rental-v1'
-                                    ? translate('Leiepris inkl. transport/rigg')
-                                    : translate(
-                                        'Prisgrunnlag (tidligere modell)',
-                                      )}
-                                </span>
-                              </div>
-                              <BookingTravelDetails
-                                booking={booking}
-                                home={initialLocation(
-                                  trucks.find(
-                                    (item) => String(item.id) === truck,
-                                  ),
-                                )}
-                                path={base + '/bookings'}
-                                revision={calendarRevision}
-                              />
-                              <div className="owner-booking-details">
-                                <div>
-                                  <dl>
-                                    <dt>{translate('E-post')}</dt>
-                                    <dd>
-                                      <a
-                                        href={`mailto:${booking.contact.email}`}
-                                      >
-                                        {booking.contact.email}
-                                      </a>
-                                    </dd>
-                                    <dt>{translate('Telefon')}</dt>
-                                    <dd>
-                                      <a href={`tel:${booking.contact.phone}`}>
-                                        {booking.contact.phone}
-                                      </a>
-                                    </dd>
-                                    {booking.contact.companyName && (
-                                      <>
-                                        <dt>{translate('Bedrift')}</dt>
-                                        <dd>{booking.contact.companyName}</dd>
-                                      </>
-                                    )}
-                                    <dt>{translate('Referanse')}</dt>
-                                    <dd className="owner-reference">
-                                      {booking.id}
-                                    </dd>
-                                  </dl>
-                                  <ul>
-                                    {booking.quote.lines.map((line) => (
-                                      <li key={line.itemId}>
-                                        <span>
-                                          {booking.quote.pricingModel ===
-                                          'rental-v1'
-                                            ? line.name
-                                            : `${line.quantity} × ${line.name}`}
-                                        </span>
-                                        {booking.quote.pricingModel !==
-                                          'rental-v1' && (
-                                          <strong>
-                                            {formatNok(
-                                              line.lineTotalMinor,
-                                              locale,
-                                            )}
-                                          </strong>
-                                        )}
-                                      </li>
-                                    ))}
-                                  </ul>
-                                  {booking.event.notes && (
-                                    <p className="owner-booking-note">
-                                      {booking.event.notes}
-                                    </p>
-                                  )}
-                                </div>
-                              </div>
-                            </details>
-                            <div className="owner-booking-actions">
-                              {booking.status === 'PENDING' && (
-                                <>
-                                  <button
-                                    data-tone="success"
-                                    disabled={busy}
-                                    className="button button-primary"
-                                    onClick={() =>
-                                      void decide(booking, 'accept')
-                                    }
-                                  >
-                                    <Check size={18} /> {translate('Godkjenn')}
-                                  </button>
-                                  <button
-                                    data-tone="danger"
-                                    disabled={busy}
-                                    className="button button-secondary"
-                                    onClick={() =>
-                                      void decide(booking, 'decline')
-                                    }
-                                  >
-                                    {translate('Avslå')}
-                                  </button>
-                                </>
-                              )}
-                              {bookingTab(booking) === 'UPCOMING' && (
-                                <button
-                                  data-tone="danger"
-                                  disabled={busy}
-                                  className="owner-inline-link"
-                                  onClick={() => void decide(booking, 'cancel')}
-                                >
-                                  {translate('Avlys')}
-                                </button>
-                              )}
-                              <button
-                                data-tone="secondary"
-                                disabled={busy}
-                                className="owner-payment-link"
-                                onClick={() => void inspectPayment(booking)}
-                              >
-                                <Coins size={17} />{' '}
-                                {translate('Betalingsstatus')}
-                              </button>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-                    )}
-                    <div className="owner-pagination">
-                      <button
-                        data-tone="neutral"
-                        aria-label={translate('Forrige side')}
-                        disabled={busy || inboxLoading || page <= 1}
-                        onClick={() => setPage((current) => current - 1)}
-                      >
-                        <ChevronLeft size={19} /> {translate('Forrige')}
-                      </button>
-                      <span>
-                        {translate('Side')} {page} {translate('av')}{' '}
-                        {Math.max(1, totalPages)}
-                      </span>
-                      <button
-                        data-tone="neutral"
-                        disabled={busy || inboxLoading || page >= totalPages}
-                        onClick={() => setPage((current) => current + 1)}
-                      >
-                        {translate('Neste')} <ChevronRight size={19} />
-                      </button>
-                    </div>
-                    <p className="owner-subtle">
-                      {translate(
-                        'Ved godkjenning kontrolleres åpningstid, kapasitet og andre bookinger på nytt.',
-                      )}
-                    </p>
-                  </section>
+                  <BookingInbox
+                    status={status}
+                    overview={overview}
+                    hasUnrefunded={hasUnrefunded}
+                    busy={busy}
+                    setStatus={setStatus}
+                    setPage={setPage}
+                    setQuery={setQuery}
+                    search={search}
+                    setSearch={setSearch}
+                    query={query}
+                    inboxError={inboxError}
+                    inboxLoading={inboxLoading}
+                    total={total}
+                    action={action}
+                    refresh={refresh}
+                    bookings={bookings}
+                    displayStatus={displayStatus}
+                    trucks={trucks}
+                    truck={truck}
+                    base={base}
+                    calendarRevision={calendarRevision}
+                    decide={decide}
+                    inspectPayment={inspectPayment}
+                    page={page}
+                    totalPages={totalPages}
+                  />
                 )}
                 {!limited && (
                   <SellerInbox
@@ -2325,6 +1420,24 @@ function Dashboard({
                 )}
                 {tab === 'settings' && (
                   <>
+                    {routedTruck && (
+                      <TruckAboutForm
+                        key={`${base}-about`}
+                        path={base}
+                        truck={routedTruck}
+                        onDirtyChange={setAboutDirty}
+                        onBusyChange={setAboutBusy}
+                        onSaved={(about) => {
+                          setTrucks((items) =>
+                            items.map((item) =>
+                              item.id === routedTruck.id ? { ...item, ...about } : item,
+                            ),
+                          );
+                          setNotice('Teksten om trucken er lagret.');
+                          reloadCatalogue();
+                        }}
+                      />
+                    )}
                     <TruckLocationForm
                       serviceMinutes={previewMinutes}
                       key={`${base}-location`}
@@ -2342,7 +1455,7 @@ function Dashboard({
                           .catch((cause) => setError(errorMessage(cause)));
                       }}
                     />
-                    <SettingsForm
+                    <TruckSettingsForm
                       onMinutesChange={setPreviewMinutes}
                       key={base}
                       path={`${base}/booking-settings`}
@@ -2437,108 +1550,15 @@ function Dashboard({
           </div>
         )}
         {payment && (
-          <section className="owner-payment-panel service-card">
-            <div className="owner-panel-heading">
-              <div>
-                <span className="owner-kicker">{translate('BETALING')}</span>
-                <h2 ref={paymentHeading} tabIndex={-1}>
-                  {payment.booking.contact.name}
-                </h2>
-              </div>
-              <button
-                data-tone="neutral"
-                className="owner-inline-link"
-                disabled={busy}
-                onClick={() => setPayment(null)}
-              >
-                {translate('Lukk')}
-              </button>
-            </div>
-            {payment.value ? (
-              <>
-                <p className="owner-payment-state">
-                  {translate(paymentLabel(payment.value))}
-                </p>
-                <dl>
-                  <dt>{translate('Autorisert')}</dt>
-                  <dd>{formatNok(payment.value.authorizedMinor, locale)}</dd>
-                  <dt>{translate('Belastet')}</dt>
-                  <dd>{formatNok(payment.value.capturedMinor, locale)}</dd>
-                  <dt>{translate('Frigitt')}</dt>
-                  <dd>{formatNok(payment.value.cancelledMinor, locale)}</dd>
-                  <dt>{translate('Refundert')}</dt>
-                  <dd>{formatNok(payment.value.refundedMinor, locale)}</dd>
-                </dl>
-                <p>
-                  {translate(
-                    'Handlingene gjelder gjenværende beløp hos betalingsleverandøren. Avlysning av en booking utfører ikke automatisk refusjon.',
-                  )}
-                </p>
-                <div className="service-actions">
-                  {canCapture(payment.value) && (
-                    <button
-                      data-tone="success"
-                      disabled={busy}
-                      className="button button-primary"
-                      onClick={() => void paymentAction('capture')}
-                    >
-                      {translate('Belast gjenværende beløp')}
-                    </button>
-                  )}
-                  {canRelease(payment.value) && (
-                    <button
-                      data-tone="danger"
-                      disabled={busy}
-                      className="button button-secondary"
-                      onClick={() => void paymentAction('cancel')}
-                    >
-                      {payment.value.state === 'CREATED'
-                        ? translate('Avbryt betalingsforsøk')
-                        : translate('Frigi reservasjon')}
-                    </button>
-                  )}
-                  {payment.value.capturedMinor >
-                    payment.value.refundedMinor && (
-                    <button
-                      data-tone="danger"
-                      disabled={busy}
-                      className="button button-secondary"
-                      onClick={() => void paymentAction('refund')}
-                    >
-                      {translate('Refunder gjenværende beløp')}
-                    </button>
-                  )}
-                </div>
-              </>
-            ) : (
-              <p>
-                {translate(
-                  'Ingen betaling er opprettet for denne forespørselen.',
-                )}
-              </p>
-            )}
-          </section>
+          <PaymentPanel
+            paymentHeading={paymentHeading}
+            payment={payment}
+            busy={busy}
+            onClose={() => setPayment(null)}
+            paymentAction={paymentAction}
+          />
         )}
       </div>
     </main>
-  );
-}
-
-function TruckBadge({ url }: { url?: string | null }) {
-  const [failed, setFailed] = useState<string>();
-  return url && failed !== url ? (
-    <img
-      className="truck-badge"
-      src={url}
-      alt=""
-      width={64}
-      height={64}
-      loading="lazy"
-      onError={() => setFailed(url)}
-    />
-  ) : (
-    <span className="truck-badge" aria-hidden="true">
-      <Truck size={30} />
-    </span>
   );
 }
