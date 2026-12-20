@@ -31,6 +31,8 @@ export type BusinessOption = Option & {
 };
 
 export type Option = {
+  shortDescription?: string | null;
+  description?: string | null;
   uuid: string;
   isDraft?: boolean;
   isDeactivated?: boolean;

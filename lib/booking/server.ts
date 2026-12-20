@@ -147,7 +147,7 @@ function normalizeTruck(value: unknown): FoodTruck {
     city,
     region,
     description,
-    shortDescription: text('shortDescription', description),
+    shortDescription: text('shortDescription').trim() || text('name'),
     image: text('image', text('imageUrl', '/humbites-mark.png')),
     imageAlt: text('imageAlt', text('name')),
     menu: menu as FoodTruck['menu'],

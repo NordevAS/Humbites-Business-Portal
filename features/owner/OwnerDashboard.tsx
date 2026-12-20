@@ -47,6 +47,7 @@ import {
 import { dateLabel } from '@/lib/booking/date-label';
 import { TruckSettingsForm } from './TruckSettingsForm';
 import { TruckWizard } from './TruckWizard';
+import { TruckAboutForm } from './TruckAboutForm';
 import { TruckLocationForm, initialLocation } from './TruckLocationForm';
 import { BookingAgenda } from './BookingAgenda';
 import { RoutePlanner } from './RoutePlanner';
@@ -224,8 +225,10 @@ function Dashboard({
   const [previewMinutes, setPreviewMinutes] = useState(60);
   const [locationDirty, setLocationDirty] = useState(false);
   const [locationBusy, setLocationBusy] = useState(false);
-  const hasUnsavedEditorChanges = dirty || locationDirty;
-  const anyEditorBusy = editorBusy || locationBusy;
+  const [aboutDirty, setAboutDirty] = useState(false);
+  const [aboutBusy, setAboutBusy] = useState(false);
+  const hasUnsavedEditorChanges = dirty || locationDirty || aboutDirty;
+  const anyEditorBusy = editorBusy || locationBusy || aboutBusy;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<InboxTab>('Ubesvart');
   const [search, setSearch] = useState('');
@@ -454,6 +457,7 @@ function Dashboard({
       return;
     setDirty(false);
     setLocationDirty(false);
+    setAboutDirty(false);
     task();
   }
   function linkGuard(event: MouseEvent<HTMLAnchorElement>, href: string) {
@@ -1425,6 +1429,24 @@ function Dashboard({
                 )}
                 {tab === 'settings' && (
                   <>
+                    {routedTruck && (
+                      <TruckAboutForm
+                        key={`${base}-about`}
+                        path={base}
+                        truck={routedTruck}
+                        onDirtyChange={setAboutDirty}
+                        onBusyChange={setAboutBusy}
+                        onSaved={(about) => {
+                          setTrucks((items) =>
+                            items.map((item) =>
+                              item.id === routedTruck.id ? { ...item, ...about } : item,
+                            ),
+                          );
+                          setNotice('Teksten om trucken er lagret.');
+                          reloadCatalogue();
+                        }}
+                      />
+                    )}
                     <TruckLocationForm
                       serviceMinutes={previewMinutes}
                       key={`${base}-location`}
