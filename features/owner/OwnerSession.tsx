@@ -15,6 +15,7 @@ import {
   errorMessage,
   watchOwnerAccess,
 } from '@/lib/booking/client';
+import type { AboutTranslations } from './truck-about';
 import { businessTrucks } from './business-trucks';
 import { managedBusinesses } from './managed-businesses';
 
@@ -31,6 +32,9 @@ export type BusinessOption = Option & {
 };
 
 export type Option = {
+  aboutTranslations?: AboutTranslations;
+  shortDescription?: string | null;
+  description?: string | null;
   uuid: string;
   isDraft?: boolean;
   isDeactivated?: boolean;

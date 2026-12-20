@@ -1,4 +1,10 @@
 {
+  "Tomme felt viser originalteksten.": "Empty fields use the original text.",
+  "Om trucken": "About the truck",
+  "Tittel": "Title",
+  "Lagre tekst": "Save text",
+  "Teksten om trucken er lagret.": "Truck details saved.",
+  "Beskrivelsen må være minst 3 tegn.": "Description must be at least 3 characters.",
   "SIDEN FINNES IKKE": "PAGE NOT FOUND",
   "Vi fant ikke denne siden.": "We couldn’t find this page.",
   "Gå tilbake til bedriftsdashboardet.": "Return to your business dashboard.",
