@@ -108,10 +108,10 @@ export function OwnerDashboard({ appleEnabled }: { appleEnabled: boolean }) {
       route={ownerRoute(pathname)}
     />
   );
-  return pathname === businessUrl() ? (
-    <TruckLoader loading={checking}>{dashboard}</TruckLoader>
-  ) : (
-    dashboard
+  return (
+    <TruckLoader loading={checking} animateOnMount={pathname === businessUrl()}>
+      {dashboard}
+    </TruckLoader>
   );
 }
 
@@ -128,7 +128,6 @@ function Dashboard({
   const { reloadCatalogue, catalogue } = useCatalogue();
   const {
     user,
-    checking,
     error: sessionError,
     businesses,
     setBusinesses,
@@ -821,14 +820,6 @@ function Dashboard({
       )}
     </>
   );
-  if (checking)
-    return (
-      <main id="main" className="owner-portal business-home">
-        <div className="owner-loading" role="status">
-          {translate('Gjør klart eierverktøyet …')}
-        </div>
-      </main>
-    );
   if (!user)
     return (
       <main id="main" className="owner-entry owner-portal">
