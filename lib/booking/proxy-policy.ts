@@ -82,10 +82,9 @@ export function resolveTarget(method: string, path: string): Target | null {
   const payment = path.match(
     new RegExp(`^owner/payments/(${id})(?:/(capture|cancel|refund))?$`),
   );
-  if (
-    payment &&
-    ((method === 'GET' && !payment[2]) || (method === 'POST' && payment[2]))
-  )
+  if (payment && method === 'GET' && !payment[2])
+    return { path: `me/payments/${payment[1]}`, auth: 'owner' };
+  if (payment && method === 'POST' && payment[2])
     return {
       path: `payments/bookings/${payment[1]}${payment[2] ? `/${payment[2]}` : ''}`,
       auth: 'owner',
