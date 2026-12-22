@@ -828,3 +828,21 @@ test('connecting Google uses an authenticated start and an isolated callback', (
     );
     assert.equal(response.cookies.get('humbites_owner_session'), undefined);
   }));
+
+test('Connect onboarding is scoped to one business and the owner session', () => {
+  for (const method of ['GET', 'POST'])
+    assert.deepEqual(resolveTarget(method, 'owner/businesses/9/connect'), {
+      path: 'me/businesses/9/connect', auth: 'owner',
+    });
+  assert.equal(resolveTarget('DELETE', 'owner/businesses/9/connect'), null);
+  assert.equal(resolveTarget('POST', 'owner/businesses/0/connect'), null);
+});
+
+test('the requests inbox reads payment status using the owner session only', () => {
+  assert.deepEqual(resolveTarget('GET', 'owner/payments/a'), {
+    path: 'me/payments/a',
+    auth: 'owner',
+  });
+  assert.equal(resolveTarget('GET', 'requests/a/payment')?.auth, 'guest');
+  assert.equal(resolveTarget('POST', 'owner/payments/a'), null);
+});

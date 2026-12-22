@@ -41,6 +41,8 @@ export function resolveTarget(method: string, path: string): Target | null {
     return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
+  if (['GET', 'POST'].includes(method) && /^owner\/businesses\/[1-9]\d*\/connect$/.test(path))
+    return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
   if (['PATCH', 'DELETE'].includes(method) && businessTarget)
     return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
@@ -80,10 +82,9 @@ export function resolveTarget(method: string, path: string): Target | null {
   const payment = path.match(
     new RegExp(`^owner/payments/(${id})(?:/(capture|cancel|refund))?$`),
   );
-  if (
-    payment &&
-    ((method === 'GET' && !payment[2]) || (method === 'POST' && payment[2]))
-  )
+  if (payment && method === 'GET' && !payment[2])
+    return { path: `me/payments/${payment[1]}`, auth: 'owner' };
+  if (payment && method === 'POST' && payment[2])
     return {
       path: `payments/bookings/${payment[1]}${payment[2] ? `/${payment[2]}` : ''}`,
       auth: 'owner',

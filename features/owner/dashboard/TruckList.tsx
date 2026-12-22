@@ -1,3 +1,4 @@
+import { ConnectPanel } from '../ConnectPanel';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -143,6 +144,9 @@ export function TruckList({
                     'Matvognen finnes ikke, eller du mangler tilgang.',
                   )}
                 </p>
+              )}
+              {!delegated && trucks.length > 0 && (
+                <ConnectPanel key={business} business={business} />
               )}
               <h2 className="truck-grid-title">
                 {trucks.length

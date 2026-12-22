@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+  margin-block: 16px;
+  border: 1px solid var(--owner-border);
+  border-radius: 20px;
+  background: var(--hb-surface);
+}
+.panel p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
