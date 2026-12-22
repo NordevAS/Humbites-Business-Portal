@@ -1525,7 +1525,7 @@ function Dashboard({
                 )}
                 {tab === 'menu' && (
                   <MenuBuilder
-                    commissionBps={selectedBusiness.commissionBps ?? 1500}
+                    commissionBps={selectedBusiness.commissionBps ?? 1000}
                     key={base}
                     fixedFeeMinor={settings?.fixedFeeMinor ?? 0}
                     initial={settings?.menuBuilder ?? emptyMenu}

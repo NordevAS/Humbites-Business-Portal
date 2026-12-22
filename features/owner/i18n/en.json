@@ -1,4 +1,13 @@
 {
+  "Betalinger ikke aktivert": "Payments not activated",
+  "Venter på verifisering": "Verification pending",
+  "Betalinger aktivert": "Payments activated",
+  "Krever handling": "Action required",
+  "Kunne ikke hente betalingsstatus.": "Could not load payment status.",
+  "Betalinger": "Payments",
+  "Stripe i testmodus · Gjelder alle matvognene i bedriften.": "Stripe test mode · Applies to every food truck in this business.",
+  "Aktiver betalinger": "Activate payments",
+  "Oppdater status": "Refresh status",
   "Tomme felt viser originalteksten.": "Empty fields use the original text.",
   "Om trucken": "About the truck",
   "Tittel": "Title",

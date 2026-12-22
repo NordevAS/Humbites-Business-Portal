@@ -41,6 +41,8 @@ export function resolveTarget(method: string, path: string): Target | null {
     return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   if (['GET', 'POST'].includes(method) && path === 'owner/businesses')
     return { path: 'me/businesses', auth: 'owner' };
+  if (['GET', 'POST'].includes(method) && /^owner\/businesses\/[1-9]\d*\/connect$/.test(path))
+    return { path: path.replace('owner/', 'me/'), auth: 'owner' };
   const businessTarget = path.match(/^owner\/businesses\/([1-9]\d*)$/);
   if (['PATCH', 'DELETE'].includes(method) && businessTarget)
     return { path: `me/businesses/${businessTarget[1]}`, auth: 'owner' };
