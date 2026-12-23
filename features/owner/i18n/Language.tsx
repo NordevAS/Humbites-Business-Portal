@@ -1,10 +1,18 @@
 'use client';
 
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { usePathname } from 'next/navigation';
 import { Languages } from 'lucide-react';
 import { PreferencePicker } from '@/components/PreferencePicker';
 import { translator, type Language } from './translate';
+
+const subscribeToHydration = () => () => {};
 
 const translations = { nb: translator('nb'), en: translator('en') };
 export const LanguageContext = createContext<{
@@ -21,6 +29,12 @@ export function LanguageProvider({
 }) {
   const [preference, setPreference] = useState(initialLanguage);
   const pathname = usePathname();
+  // The URL reported by the router can differ during hydration.
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
+  );
   // The map and confirmation dialog are also used on customer pages.
   const portal =
     /^\/(portal|account|login|register|forgot-password)(\/|$)/.test(pathname);
@@ -34,7 +48,7 @@ export function LanguageProvider({
   }
   return (
     <LanguageContext.Provider
-      value={{ language: portal ? preference : 'nb', change }}
+      value={{ language: !hydrated || portal ? preference : 'nb', change }}
     >
       {children}
     </LanguageContext.Provider>
