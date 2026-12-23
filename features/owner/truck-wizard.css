@@ -112,7 +112,7 @@
 }
 .wizard-actions .primary {
   background: var(--owner-primary-button);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
 }
 .truck-wizard .wizard-position {
   color: var(--owner-danger-text);

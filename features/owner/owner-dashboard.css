@@ -116,7 +116,7 @@
 }
 .owner-shell .owner-sidebar nav button.active {
   background: var(--owner-nav-active);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   border-color: transparent;
 }
 .owner-sidebar nav button > span {
@@ -126,7 +126,7 @@
   font-size: 11px;
   border-radius: 5px;
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   min-width: 21px;
   text-align: center;
   padding: 2px 5px;
@@ -339,7 +339,7 @@
 .owner-welcome .button {
   background: var(--owner-primary-button);
   border-color: var(--owner-primary-button);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   margin-top: 16px;
   font-size: 14px;
 }
@@ -392,7 +392,7 @@
   line-height: 1.5;
 }
 .owner-metrics > * > span svg {
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
 }
 .owner-metrics strong {
   color: var(--owner-heading);
@@ -1639,7 +1639,7 @@ form.capacity-form {
   border-radius: 50%;
   background: transparent;
   box-shadow: none;
-  color: var(--owner-primary);
+  color: var(--owner-primary-text);
   cursor: pointer;
 }
 .capacity-form .capacity-info-trigger svg {
@@ -2144,7 +2144,7 @@ form.capacity-form {
   border: 0;
   border-radius: 8px;
   background: var(--owner-primary-button);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;

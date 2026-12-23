@@ -29,5 +29,5 @@
 }
 .options button[aria-pressed='true'] {
   background: var(--owner-primary-text);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
 }

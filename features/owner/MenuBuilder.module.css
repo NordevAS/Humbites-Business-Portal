@@ -105,7 +105,7 @@
 .builder button.primary {
   background: var(--owner-primary-button);
   border-color: var(--owner-primary-button);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
 }
 .builder button.primary:hover:enabled {
   background: var(--owner-primary-hover);
