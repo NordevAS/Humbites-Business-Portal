@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -51,7 +52,7 @@ export function BusinessList({
       <div className="business-home-inner">
         <header className="business-home-header">
           <Link href={businessUrl()} className="owner-wordmark">
-            Humbites
+            <Image src="/humbites.svg" alt="Humbites" width={122} height={44} />
           </Link>
           <LanguagePicker />
           {accountButton}

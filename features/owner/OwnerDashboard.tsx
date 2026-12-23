@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { BusinessList } from './dashboard/BusinessList';
 import { TruckList } from './dashboard/TruckList';
 import { DashboardSidebar } from './dashboard/DashboardSidebar';
@@ -872,7 +873,7 @@ function Dashboard({
             replace={resetting}
             className="partner-brand"
           >
-            Humbites
+            <Image src="/humbites.svg" alt="Humbites" width={122} height={44} />
           </Link>
           {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
