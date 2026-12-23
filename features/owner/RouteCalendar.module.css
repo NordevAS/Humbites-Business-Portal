@@ -107,7 +107,7 @@
 .panel :global(.rdp-range_start),
 .panel :global(.rdp-range_end) {
   background: var(--hb-ink);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   border-radius: 10px;
 }
 .panel :global(.rdp-range_start):not(:global(.rdp-range_end)) {

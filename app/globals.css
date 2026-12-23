@@ -3211,3 +3211,7 @@ textarea:focus-visible {
     box-shadow: 0 -12px 12px var(--surface);
   }
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}

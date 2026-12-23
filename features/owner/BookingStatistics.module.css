@@ -41,7 +41,7 @@
 .metrics > div,
 .earnings,
 .grid section {
-  background: white;
+  background: var(--hb-surface);
   border: 1px solid var(--owner-border);
   border-radius: 20px;
   padding: clamp(14px, 2cqw, 24px);
@@ -98,7 +98,7 @@
 }
 .ring b {
   width: 75%;
-  background: white;
+  background: var(--hb-surface);
   font-size: 26px;
 }
 .row {

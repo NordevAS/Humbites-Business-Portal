@@ -799,10 +799,20 @@ export function TravelMap({
       <div className={styles.mapFrame}>
         <div
           ref={container}
+          inert={mapState !== 'ready'}
           className={styles.map}
           aria-label={translate('Kart med startpunkt og arrangementssted')}
         />
-        {mapState !== 'ready' && (
+        {mapState === 'loading' && (
+          <div
+            className={styles.mapLoading}
+            role="status"
+            aria-label={translate('Åpner kartet…')}
+          >
+            {translate('Laster kartdata.')}
+          </div>
+        )}
+        {(mapState === 'unconfigured' || mapState === 'error') && (
           <div className={styles.mapMessage}>
             <svg
               viewBox="0 0 48 48"
@@ -831,22 +841,18 @@ export function TravelMap({
               />
             </svg>
             <strong>
-              {mapState === 'loading'
-                ? translate('Åpner kartet…')
-                : mapState === 'unconfigured'
-                  ? translate('Kartet mangler konfigurasjon')
-                  : translate('Kartet kunne ikke lastes')}
+              {mapState === 'unconfigured'
+                ? translate('Kartet mangler konfigurasjon')
+                : translate('Kartet kunne ikke lastes')}
             </strong>
             <span>
-              {mapState === 'loading'
-                ? translate('Laster kartdata.')
-                : mapState === 'unconfigured'
-                  ? translate(
-                      'Du kan fortsatt søke etter adressen, men kartvalg krever at karttjenesten konfigureres.',
-                    )
-                  : translate(
-                      'Kontroller internettforbindelsen og prøv igjen. Du kan fortsatt søke etter en adresse.',
-                    )}
+              {mapState === 'unconfigured'
+                ? translate(
+                    'Du kan fortsatt søke etter adressen, men kartvalg krever at karttjenesten konfigureres.',
+                  )
+                : translate(
+                    'Kontroller internettforbindelsen og prøv igjen. Du kan fortsatt søke etter en adresse.',
+                  )}
             </span>
           </div>
         )}

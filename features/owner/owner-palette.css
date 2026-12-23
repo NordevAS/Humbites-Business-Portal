@@ -16,6 +16,7 @@ body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-pa
   --owner-chart-completed: #119447;
   --owner-chart-cancelled: #374151;
   --owner-primary: #4d6b5b;
+  --owner-on-primary: #ffffff;
   --owner-primary-button: #4d6b5b;
   --owner-primary-hover: #3d5648;
   --owner-primary-text: #4d6b5b;
@@ -177,7 +178,7 @@ body .owner-portal {
   [data-tone='primary'] {
   --fill: var(--owner-primary-button);
   --hover: var(--owner-primary-hover);
-  --label: var(--hb-surface);
+  --label: var(--owner-on-primary);
 }
 :is(.owner-portal, .confirmation-dialog[data-owner-tone], [data-owner-duration])
   [data-tone='secondary'] {
@@ -315,4 +316,49 @@ body .owner-portal .service-banner.error,
   --owner-language-surface: #fff;
   --owner-language-shadow: rgba(43, 33, 25, 0.18);
   --owner-language-highlight: rgba(43, 33, 25, 0.06);
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration], .portal-language-menu),
+html[data-theme="dark"] body .owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor, .business-dialog, .wizard-card) {
+  --owner-nav: var(--hb-surface);
+  --owner-nav-text: #e9ebf0;
+  --owner-nav-muted: #bdc1cb;
+  --owner-nav-hover: #171a20;
+  --owner-nav-active: #20242b;
+  --owner-nav-line: #333842;
+  --owner-dashboard: var(--hb-surface);
+  --hb-cream: #0a0c10;
+  --hb-surface: #101216;
+  --hb-line: #333842;
+  --hb-control: #8599b7;
+  --hb-ink: #f3f4f7;
+  --hb-muted: #bdc1cb;
+  --hb-focus: #9fe6bf;
+  --owner-heading: #fff;
+  --owner-text: #f3f4f7;
+  --owner-primary-text: #a2e2be;
+  --owner-primary-hover: #40604f;
+  --owner-highlight: #20242b;
+  --owner-highlight-hover: #2c313a;
+  --owner-secondary: #20242b;
+  --owner-secondary-hover: #2c313a;
+  --owner-secondary-text: #e9ebf0;
+  --owner-neutral: #aabedb;
+  --owner-neutral-soft: #171a20;
+  --owner-neutral-hover: #2c313a;
+  --owner-disabled: #30343c;
+  --owner-danger: #ff928b;
+  --owner-danger-soft: #512626;
+  --owner-danger-text: #ffb5af;
+  --owner-success-soft: #193e2e;
+  --owner-success-hover: #28543c;
+  --owner-success-text: #a0efbe;
+  --owner-warning-soft: #483519;
+  --owner-warning-hover: #604524;
+  --owner-warning-text: #ffda94;
+  --owner-info-soft: #22384e;
+  --owner-language-border: var(--hb-line);
+  --owner-language-surface: var(--hb-surface);
+  --owner-language-highlight: var(--owner-highlight);
 }

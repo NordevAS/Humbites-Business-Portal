@@ -1,3 +1,4 @@
+import { ThemePicker } from '@/components/ThemePicker';
 import Image from 'next/image';
 import {
   LanguagePicker,
@@ -132,6 +133,11 @@ export function DashboardSidebar({
           ))}
       </nav>
       <div className="owner-sidebar-bottom">
+        <ThemePicker
+          label={translate('Tema')}
+          light={translate('Lys modus')}
+          dark={translate('Mørk modus')}
+        />
         <LanguagePicker />
         {accountButton}
         <button

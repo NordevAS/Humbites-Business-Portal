@@ -99,7 +99,7 @@
   cursor: pointer;
 }
 .account-page button.account-primary {
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   background: var(--owner-primary-button);
   border-color: var(--owner-primary-button);
 }

@@ -27,7 +27,20 @@ export default async function RootLayout({
   const language =
     (await cookies()).get('hb_portal_language')?.value === 'en' ? 'en' : 'nb';
   return (
-    <html lang="nb">
+    <html lang="nb" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              let mode;
+              try { mode = localStorage.getItem("hb-dashboard-theme"); } catch {}
+              const dark = mode === "dark" ||
+                (mode !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+              document.documentElement.dataset.theme = dark ? "dark" : "light";
+            })()`,
+          }}
+        />
+      </head>
       <body>
         <LanguageProvider initialLanguage={language}>
           <ConfirmationProvider>

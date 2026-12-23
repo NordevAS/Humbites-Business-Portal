@@ -90,7 +90,7 @@
 }
 .seller-feed [data-mine='true'] p {
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   border-radius: 16px 16px 3px 16px;
   text-align: left;
 }
@@ -169,7 +169,7 @@
 .chat-count {
   padding: 2px 7px;
   background: var(--owner-primary);
-  color: var(--hb-surface);
+  color: var(--owner-on-primary);
   border-radius: 999px;
   font-size: 12px;
 }

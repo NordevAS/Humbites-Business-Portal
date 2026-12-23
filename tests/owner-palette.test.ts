@@ -24,34 +24,48 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-test('button text maintains 4.5:1 contrast at rest and on hover', () => {
-  const colors = Object.fromEntries(
-    Array.from(
-      palette.matchAll(/--([\w-]+): #([\da-f]{6});/gi),
-      ([, key, hex]) => [key, luminance(hex)],
-    ),
+for (const theme of ['light', 'dark']) {
+  test(
+    theme + ' button text maintains 4.5:1 contrast at rest and on hover',
+    () => {
+      const source =
+        theme === 'light'
+          ? palette.split('html[data-theme="dark"]')[0]
+          : palette;
+      const colors = Object.fromEntries(
+        Array.from(
+          source.matchAll(/--([\w-]+): #([\da-f]{6});/gi),
+          ([, key, hex]) => [key, luminance(hex)],
+        ),
+      );
+      for (const tone of [
+        'primary',
+        'secondary',
+        'neutral',
+        'success',
+        'warning',
+        'danger',
+      ]) {
+        const rule = palette
+          .split("[data-tone='" + tone + "']")[1]
+          .split('}')[0];
+        const vars = Object.fromEntries(
+          Array.from(
+            rule.matchAll(/--([\w-]+): var\(--([\w-]+)\)/g),
+            ([, key, name]) => [key, colors[name]],
+          ),
+        );
+        for (const state of ['fill', 'hover']) {
+          const text =
+            state === 'hover'
+              ? (vars['hover-label'] ?? vars.label)
+              : vars.label;
+          const bg = vars[state];
+          const ratio =
+            (Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05);
+          assert.ok(ratio >= 4.5, tone + ' ' + state + ' contrast ' + ratio);
+        }
+      }
+    },
   );
-  for (const tone of [
-    'primary',
-    'secondary',
-    'neutral',
-    'success',
-    'warning',
-    'danger',
-  ]) {
-    const rule = palette.split("[data-tone='" + tone + "']")[1].split('}')[0];
-    const vars = Object.fromEntries(
-      Array.from(
-        rule.matchAll(/--([\w-]+): var\(--([\w-]+)\)/g),
-        ([, key, name]) => [key, colors[name]],
-      ),
-    );
-    for (const state of ['fill', 'hover']) {
-      const text =
-        state === 'hover' ? (vars['hover-label'] ?? vars.label) : vars.label;
-      const bg = vars[state];
-      const ratio = (Math.max(text, bg) + 0.05) / (Math.min(text, bg) + 0.05);
-      assert.ok(ratio >= 4.5, tone + ' ' + state + ' contrast ' + ratio);
-    }
-  }
-});
+}

@@ -33,7 +33,7 @@
   margin: 16px 0;
   border: 1px solid var(--owner-border);
   border-radius: 16px;
-  background: white;
+  background: var(--hb-surface);
 }
 .row {
   padding: 16px;
