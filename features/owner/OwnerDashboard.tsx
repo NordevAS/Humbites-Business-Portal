@@ -413,6 +413,48 @@ function Dashboard({
   useEffect(() => {
     if (payment) paymentHeading.current?.focus();
   }, [payment]);
+  useEffect(() => {
+    if (!base) return;
+    let active = true;
+    let timer: number;
+    let latest = 0;
+    const schedule = (event?: Event) => {
+      if (document.hidden) return;
+      if (event instanceof CustomEvent) {
+        if (event.detail.path !== base + '/messages') return;
+        if (event.detail.truck && String(event.detail.truck) !== truck) return;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const request = ++latest;
+        const sequence = coreSequence.current;
+        void api<{ data: OwnerOverview }>(base + '/overview')
+          .then(({ data }) => {
+            if (active && request === latest && sequence === coreSequence.current)
+              setOverview(data);
+          })
+          .catch(() => {}); // Keep the last overview during a network outage.
+        setCalendarRevision((revision) => revision + 1);
+        if (tab === 'inbox') {
+          void loadInbox().catch((error) => {
+            if (active && error.name !== 'AbortError')
+              setInboxError(errorMessage(error));
+          });
+        }
+      }, 200);
+    };
+    window.addEventListener('booking-refresh', schedule);
+    document.addEventListener('visibilitychange', schedule);
+    const fallback = window.setInterval(schedule, 60000);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      window.clearInterval(fallback);
+      window.removeEventListener('booking-refresh', schedule);
+      document.removeEventListener('visibilitychange', schedule);
+    };
+  }, [base, truck, tab, loadInbox]);
+
   async function refresh() {
     if (tab === 'messages') {
       setMessageRefresh((value) => value + 1);
