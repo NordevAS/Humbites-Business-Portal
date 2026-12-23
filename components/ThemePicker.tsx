@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { SunMoon } from 'lucide-react';
+import { Moon, Sun, SunMoon } from 'lucide-react';
 import { PreferencePicker } from './PreferencePicker';
 
 const storageKey = 'hb-dashboard-theme';
@@ -61,9 +61,9 @@ export function ThemePicker({
       icon={SunMoon}
       value={mode ?? 'auto'}
       options={[
-        { value: 'auto', label: 'Auto' },
-        { value: 'light', label: light },
-        { value: 'dark', label: dark },
+        { value: 'auto', label: 'Auto', icon: SunMoon },
+        { value: 'light', label: light, icon: Sun },
+        { value: 'dark', label: dark, icon: Moon },
       ]}
       onChange={choose}
     />

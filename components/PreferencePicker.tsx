@@ -8,7 +8,7 @@ type PreferencePickerProps<T extends string> = {
   label: string;
   icon: LucideIcon;
   value: T;
-  options: { value: T; label: string; lang?: string }[];
+  options: { value: T; label: string; lang?: string; icon?: LucideIcon }[];
   onChange: (value: T) => void;
 };
 
@@ -32,7 +32,11 @@ export function PreferencePicker<T extends string>({
         className="portal-language"
         aria-label={`${label}: ${current?.label}`}
       >
-        <PickerIcon size={18} aria-hidden="true" />
+        {current?.icon ? (
+          <current.icon size={18} aria-hidden="true" />
+        ) : (
+          <PickerIcon size={18} aria-hidden="true" />
+        )}
         <span>{current?.label}</span>
         <Icon name="chevron" size={14} />
       </Select.Trigger>
@@ -51,9 +55,16 @@ export function PreferencePicker<T extends string>({
                 key={option.value}
                 value={option.value}
                 lang={option.lang}
-                className="portal-language-option"
+                className={
+                  option.icon
+                    ? 'portal-language-option theme-option'
+                    : 'portal-language-option'
+                }
               >
-                <Select.ItemText>{option.label}</Select.ItemText>
+                <Select.ItemText>
+                  {option.icon && <option.icon size={18} aria-hidden="true" />}
+                  <span>{option.label}</span>
+                </Select.ItemText>
                 <Select.ItemIndicator>
                   <Icon name="check" size={16} />
                 </Select.ItemIndicator>
