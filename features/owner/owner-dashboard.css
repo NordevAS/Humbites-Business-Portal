@@ -2256,8 +2256,8 @@ form.capacity-form {
 
 .owner-sidebar-logo {
   display: block;
-  width: 122px;
-  height: 44px;
-  background-color: var(--owner-nav-text);
+  width: 150px;
+  height: 30px;
+  background-color: #fff;
   mask: url('/humbites.svg') center / contain no-repeat;
 }
