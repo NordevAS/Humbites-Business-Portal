@@ -57,6 +57,9 @@
   line-height: 1;
   color: var(--hb-ink);
 }
+html[data-theme="dark"] .owner-portal :is(.owner-wordmark, .partner-brand) img[src*="humbites-pin-black"] {
+  filter: brightness(0) invert(1);
+}
 @media (max-width: 680px) {
   .owner-portal .owner-wordmark {
     font-size: 26px;
