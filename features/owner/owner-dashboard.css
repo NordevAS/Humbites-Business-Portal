@@ -1896,9 +1896,10 @@ form.capacity-form {
   align-items: center;
   gap: 8px;
 }
-.business-prefix {gap: 4px;}
+.business-prefix {gap: 4px; flex: none;}
 .business-phone .fi {border-radius: 50%; font-size: 24px; flex: none;}
 .business-phone .country-trigger {
+  white-space: nowrap;
   border: none;
   background: transparent;
   padding: 0 58px 0 0;
