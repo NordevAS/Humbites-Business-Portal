@@ -65,7 +65,7 @@ export function DashboardSidebar({
         className="owner-wordmark"
         aria-label={translate('Humbites bedriftsdashboard')}
       >
-        <Image src="/humbites-bue-white.svg" alt="" width={150} height={30} />
+        <Image src="/humbites-pin-white.svg" alt="" width={150} height={31} />
       </Link>
       <BusinessTruckSwitcher
         disabled={busy || anyEditorBusy}
