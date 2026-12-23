@@ -321,13 +321,13 @@ body .owner-portal .service-banner.error,
 html[data-theme="dark"],
 html[data-theme="dark"] body :is(.owner-portal, .confirmation-dialog[data-owner-tone], .capacity-info-panel, [data-owner-duration], .portal-language-menu),
 html[data-theme="dark"] body .owner-portal :is(form, [data-owner-form], .service-form, .schedule-editor, .business-dialog, .wizard-card) {
-  --owner-nav: #030407;
+  --owner-nav: var(--hb-surface);
   --owner-nav-text: #e9ebf0;
   --owner-nav-muted: #bdc1cb;
   --owner-nav-hover: #171a20;
   --owner-nav-active: #20242b;
   --owner-nav-line: #333842;
-  --owner-dashboard: #050609;
+  --owner-dashboard: var(--hb-surface);
   --hb-cream: #0a0c10;
   --hb-surface: #101216;
   --hb-line: #333842;
