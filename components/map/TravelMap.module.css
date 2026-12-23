@@ -43,15 +43,47 @@
   isolation: isolate;
   overflow: hidden;
   height: 340px;
-  background: #f5f1e9;
+  background: light-dark(#f5f1e9, var(--hb-surface));
   border-block: 1px solid var(--line, #e8ddd1);
 }
 .compact .mapFrame {
   height: var(--compact-map-height, 260px);
 }
 .map {
+  isolation: isolate;
   position: absolute;
   inset: 0;
+}
+.mapLoading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  text-align: center;
+  background: light-dark(#f5f7f5, #101216);
+  color: light-dark(#000, #fff);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.mapLoading::before {
+  content: '';
+  width: min(190px, 65%);
+  height: min(144px, 60%);
+  background: url('/Humbites-zoom-loading.svg') center / contain no-repeat;
+}
+:global(html[data-theme='dark']) .mapLoading::before {
+  filter: invert(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mapLoading::before {
+    background-image: url('/humbites-pin-black.svg');
+    height: min(52px, 48%);
+  }
 }
 .mapMessage {
   position: absolute;
@@ -63,10 +95,14 @@
   gap: 10px;
   text-align: center;
   padding: 28px;
-  background: radial-gradient(ellipse at 65% 30%, #fffaf1, #f1ebdf);
+  background: radial-gradient(
+    ellipse at 65% 30%,
+    light-dark(#fffaf1, var(--hb-surface)),
+    light-dark(#f1ebdf, var(--hb-cream))
+  );
 }
 .mapMessage svg {
-  color: #a5724d;
+  color: light-dark(#a5724d, var(--hb-ink));
   margin-bottom: 7px;
 }
 .mapMessage strong {
@@ -124,7 +160,7 @@
 .unavailable button {
   border: 0;
   background: transparent;
-  color: var(--action, #bf4927);
+  color: light-dark(var(--action, #bf4927), var(--hb-focus));
   text-decoration: underline;
   cursor: pointer;
   white-space: nowrap;

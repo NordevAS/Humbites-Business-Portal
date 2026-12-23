@@ -657,14 +657,21 @@
   outline-offset: 2px;
   font-size: 14px;
 }
+.owner-search input::placeholder {
+  color: var(--owner-muted);
+  opacity: 1;
+}
 .owner-search button {
-  background: var(--hb-ink);
-  color: var(--owner-highlight);
+  background: var(--owner-primary-button);
+  color: var(--owner-on-primary);
   font-weight: 700;
   font-size: 12px;
   min-height: 36px;
   padding: 8px 13px;
   border-radius: 5px;
+}
+.owner-search button:enabled:hover {
+  background: var(--owner-primary-hover);
 }
 .owner-request-tabs {
   display: flex;

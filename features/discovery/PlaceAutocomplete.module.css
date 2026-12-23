@@ -54,7 +54,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--action, #bf4927);
+  color: light-dark(var(--action, #bf4927), var(--hb-ink));
   cursor: pointer;
 }
 .locationButton:hover:not(:disabled) {
@@ -147,7 +147,7 @@
   gap: 12px;
   margin: 0;
   cursor: text;
-  box-shadow: inset 0 -1px #a18b75;
+  box-shadow: inset 0 -1px light-dark(#a18b75, var(--hb-control));
 }
 .standalone .searchControl {
   flex-wrap: wrap;
@@ -157,13 +157,13 @@
   flex: 0 0 100%;
   margin: 0;
   display: block;
-  color: #574638;
+  color: light-dark(#574638, var(--hb-ink));
   font-size: 14px;
   font-weight: 650;
 }
 .addressLabel > svg {
   flex: none;
-  color: #705e4c;
+  color: light-dark(#705e4c, var(--hb-muted));
 }
 .standalone .addressLabel > span {
   flex: 1;
@@ -179,19 +179,23 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #302419;
+  color: light-dark(#302419, var(--hb-ink));
   font: inherit;
   font-size: 16px;
   font-weight: 500;
   pointer-events: auto;
+}
+:global(html[data-theme="dark"]) .root .searchControl input::placeholder {
+  color: var(--hb-muted);
+  opacity: 1;
 }
 .standalone .locationButton {
   position: static;
   transform: none;
   flex: 0 0 40px;
   height: 40px;
-  background: #f8f2e7;
-  color: #493826;
+  background: light-dark(#f8f2e7, var(--owner-neutral-soft));
+  color: light-dark(#493826, var(--hb-ink));
 }
 .standalone .locationButton svg {
   width: 20px;
@@ -202,11 +206,11 @@
   box-shadow: none;
 }
 .standalone .addressLabel:focus-within {
-  box-shadow: inset 0 -2px #d49b21;
+  box-shadow: inset 0 -2px light-dark(#d49b21, var(--hb-focus));
 }
 .root.standalone .popup {
-  background: #fffdf9;
-  border: 1px solid #e7dccd;
+  background: light-dark(#fffdf9, var(--hb-surface));
+  border: 1px solid light-dark(#e7dccd, var(--hb-line));
   box-shadow: 0 8px 24px #30241920;
   max-height: min(280px, 42vh);
   overscroll-behavior: contain;
@@ -221,7 +225,7 @@
 }
 .standalone .popup li svg {
   flex: none;
-  color: #816e58;
+  color: light-dark(#816e58, var(--hb-muted));
 }
 .standalone .popup li strong {
   font-weight: 500;
@@ -229,5 +233,5 @@
 .standalone .popup li:hover,
 .standalone .popup li[aria-selected='true'] {
   outline: none;
-  background: #fff2c2;
+  background: light-dark(#fff2c2, var(--owner-highlight));
 }
