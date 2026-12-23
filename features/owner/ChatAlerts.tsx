@@ -65,7 +65,17 @@ export function useLive(path: string, incoming: Update['sender']) {
         current.onmessage = ({ data }) => {
           if (!active) return;
           delay = 1500;
-          const update: Update = JSON.parse(data);
+          const update: Update & { bookingChanged?: boolean } =
+            JSON.parse(data);
+          // An empty acknowledgement also catches changes missed while offline.
+          if (update.bookingChanged || !Object.keys(update).length) {
+            window.dispatchEvent(
+              new CustomEvent('booking-refresh', {
+                detail: { path, truck: update.truck },
+              }),
+            );
+            if (update.bookingChanged) return;
+          }
           refreshChat();
           if (
             update.messageId &&
