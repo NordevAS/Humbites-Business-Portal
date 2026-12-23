@@ -52,7 +52,7 @@ export function BusinessList({
       <div className="business-home-inner">
         <header className="business-home-header">
           <Link href={businessUrl()} className="owner-wordmark">
-            <Image src="/humbites.svg" alt="Humbites" width={122} height={44} />
+            <Image src="/humbites-pin-black.svg" alt="Humbites" width={150} height={31} />
           </Link>
           <LanguagePicker />
           {accountButton}
