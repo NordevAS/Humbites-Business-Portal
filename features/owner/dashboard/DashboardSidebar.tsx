@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import {
   LanguagePicker,
   usePortalLanguage,
@@ -64,7 +65,7 @@ export function DashboardSidebar({
         className="owner-wordmark"
         aria-label={translate('Humbites bedriftsdashboard')}
       >
-        <span className="owner-sidebar-logo" aria-hidden="true" />
+        <Image src="/humbites-bue-white.svg" alt="" width={150} height={30} />
       </Link>
       <BusinessTruckSwitcher
         disabled={busy || anyEditorBusy}

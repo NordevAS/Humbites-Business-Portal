@@ -873,7 +873,7 @@ function Dashboard({
             replace={resetting}
             className="partner-brand"
           >
-            <Image src="/humbites.svg" alt="Humbites" width={150} height={30} />
+            <Image src="/humbites-bue-black.svg" alt="Humbites" width={150} height={30} />
           </Link>
           {linking === 'google' || (appleEnabled && linking === 'apple') ? (
             <ConfirmLink provider={linking} />
