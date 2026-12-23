@@ -2229,6 +2229,13 @@ form.capacity-form {
   text-align: left;
   cursor: pointer;
 }
+.portal-language-option svg {
+  display: block;
+}
+.portal-language-option:focus-visible {
+  outline: 2px solid var(--hb-focus);
+  outline-offset: -2px;
+}
 .portal-language-option[data-highlighted],
 .portal-language-option[data-state="checked"] {
   background: var(--owner-language-highlight);
