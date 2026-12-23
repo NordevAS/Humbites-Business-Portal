@@ -2254,10 +2254,10 @@ form.capacity-form {
   column-gap: 12px;
 }
 
-.owner-sidebar > .owner-wordmark img {
+.owner-sidebar-logo {
   display: block;
-  box-sizing: content-box;
-  background: #fff;
-  padding: 3px 10px;
-  border-radius: 8px;
+  width: 122px;
+  height: 44px;
+  background-color: var(--owner-nav-text);
+  mask: url('/humbites.svg') center / contain no-repeat;
 }
